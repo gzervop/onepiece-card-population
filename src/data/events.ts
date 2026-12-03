@@ -106,7 +106,7 @@ export const events: EventSeries[] = [
     url: 'https://en.onepiece-cardgame.com/events/store-tournament-op18.html',
     collectedOn: '2026-12-03',
     notes: ['Held at stores from Nov 20 to Dec 17, 2026. The official site does not publish how many stores or players took part, so the population is unknown.'],
-    locations: [],
+    locations: [], storeEventPeriod: { from: '2026-11-20', to: '2026-12-17' },
     prizeTiers: [
       { label: 'Participation', playersPerEvent: null, items: [{ printingId: 'P-161', copiesPerPlayer: 1 }] },
       { label: 'Winner + 1 lucky prize', playersPerEvent: 2, items: [{ printingId: 'P-161_win', copiesPerPlayer: 1 }] },
@@ -239,3 +239,43 @@ events.push({
     { label: 'Champion', playersPerEvent: 1, items: one('OP12-020_serial') },
   ],
 })
+
+// Extra Grand Battle
+events.push(
+  {
+    id: 'egb-l-2026', name: 'Large Scale Extra Grand Battle 2026', kind: 'Extra Grand Battle',
+    url: 'https://en.onepiece-cardgame.com/events/extra-grand-battle-l-2026.html', collectedOn: '2026-12-03',
+    notes: ['Preliminary side events at BCG Fest Dallas and Utrecht (September 2026) are not counted: the page doesn\'t list their prizes.'],
+    locations: [
+      ...many(NA, [['2026-11-08', 'Pomona, CA', 'USA'], ['2026-11-14', 'Niagara Falls, ON', 'Canada'], ['2026-11-14', 'Knoxville, TN', 'USA'], ['2026-11-22', 'Oklahoma City, OK', 'USA']]),
+      ...many(EU, [['2026-10-04', 'London', 'UK'], ['2026-11-07', 'Utrecht', 'Netherlands'], ['2026-11-08', 'Porto', 'Portugal'], ['2026-11-15', 'Bordeaux', 'France'], ['2026-11-22', 'Bristol', 'UK'], ['2026-11-29', 'Elche', 'Spain']]),
+      ...many(OC, [['2026-11-07', 'Sydney', 'Australia']]),
+      ...many(LA, [['2026-10-25', 'Monterrey', 'Mexico'], ['2026-11-14', 'São Paulo', 'Brazil']]),
+    ],
+    prizeTiers: [
+      { label: 'Top 64', playersPerEvent: 64, items: one('OP13-002_egb26') },
+      { label: 'Top 16', playersPerEvent: 16, items: one('OP11-040_egb26') },
+      { label: 'Top 8', playersPerEvent: 8, items: one('OP14-033_egb26') },
+      { label: 'Top 4', playersPerEvent: 4, items: one('EB02-006_serial') },
+    ],
+  },
+  {
+    id: 'egb-store-may-2026', name: 'Extra Grand Battle for Stores 2026 May', kind: 'Extra Grand Battle',
+    url: 'https://en.onepiece-cardgame.com/events/2026/extra-grand-battle-may/', collectedOn: '2026-12-03',
+    notes: ['Held at stores, May 15–31, 2026 (32-player events). The official site doesn\'t say how many stores ran it, so the count is unknown.'],
+    locations: [], storeEventPeriod: { from: '2026-05-15', to: '2026-05-31' },
+    prizeTiers: [
+      { label: 'Top 4', playersPerEvent: 4, items: one('OP14-033_egb-store') },
+      { label: 'Champion', playersPerEvent: 1, items: one('EB02-006_serial') },
+    ],
+  },
+  {
+    id: 'egb-store-sep-2026', name: 'Extra Grand Battle for Stores 2026 September–October', kind: 'Extra Grand Battle',
+    url: 'https://en.onepiece-cardgame.com/events/extra-battle-sep-2026.html', collectedOn: '2026-12-03',
+    notes: ['Held at stores, September 25 – October 11, 2026 (32-player events). The official site doesn\'t say how many stores ran it, so the count is unknown.'],
+    locations: [], storeEventPeriod: { from: '2026-09-25', to: '2026-10-11' },
+    prizeTiers: [
+      { label: 'Champion', playersPerEvent: 1, items: one('OP14-033_egb-store') },
+    ],
+  },
+)

@@ -95,3 +95,12 @@ printings.push(
   alt('ST21-015_2nd', 'ST21-015', 'Roronoa Zoro', 'CS 25-26 2nd Place Trophy Card', PRIZE + 'ST21-015_2nd.png', 'Trophy'),
   alt('ST21-015_3rd', 'ST21-015', 'Roronoa Zoro', 'CS 25-26 3rd Place Trophy Card', PRIZE + 'ST21-015_3rd.png', 'Trophy'),
 )
+
+// Extra Grand Battle
+printings.push(
+  alt('OP13-002_egb26', 'OP13-002', 'Portgas.D.Ace', 'Extra Grand Battle 2026 Top 64 Alt-Art', NEWS + '2026/09/01/eh48Mhvyge37CuGO/batch_OP13-002.webp'),
+  alt('OP11-040_egb26', 'OP11-040', 'Monkey.D.Luffy', 'Extra Grand Battle 2026 Top 16 Alt-Art', NEWS + '2026/09/01/QYmsH9xTEatXEqgz/batch_OP11-040.webp'),
+  alt('OP14-033_egb26', 'OP14-033', 'Perona', 'Extra Grand Battle 2026 Top 8 Alt-Art (textured holo)', NEWS + '2026/09/01/GWuaJ9XBWTMn4JNF/batch_OP14-033.webp'),
+  alt('OP14-033_egb-store', 'OP14-033', 'Perona', 'Extra Grand Battle for Stores 2026 (no texture, differs from the large-scale version)', NEWS + '2026/07/22/WvhsJX2yza1tcTTK/batch_OP14-033.webp'),
+  alt('EB02-006_serial', 'EB02-006', 'Yamato', 'Serial Number Card, each copy has a unique number', PRIZE + 'EB02-006.png', 'Serial number'),
+)

@@ -11,6 +11,9 @@ Web app that lists One Piece Card Game prize cards with how many copies were giv
 
 To add a new event, add it to `events.ts` and its prize cards to `printings.ts`.
 
+## Images
+Card images load from the official site. A few older ones are blocked by the official site from showing on other websites; the deploy workflow runs `scripts/mirror-images.mjs` to copy just those into the build (`public/mirror/`, not committed).
+
 ## Run
 ```
 npm install

@@ -38,7 +38,7 @@ export interface Printing {
   description?: string
 }
 
-export type EventKind = 'Treasure Cup' | 'Regionals' | 'Finals' | 'Store event'
+export type EventKind = 'Treasure Cup' | 'Regionals' | 'Extra Grand Battle' | 'Finals' | 'Store event'
 
 export interface EventLocation {
   date: string // ISO date of the first day
@@ -82,5 +82,7 @@ export interface EventSeries {
    */
   locations: EventLocation[]
   prizeTiers: PrizeTier[]
+  /** For store events with no listed locations: the period they ran, used by the date filters. */
+  storeEventPeriod?: { from: string; to: string }
   notes?: string[]
 }

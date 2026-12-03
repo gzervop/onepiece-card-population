@@ -1,6 +1,6 @@
 import { events } from '../data/events'
 import { printings } from '../data/printings'
-import type { EventSeries, Printing, PrizeTier, Region } from '../data/types'
+import type { EventLocation, EventSeries, Printing, PrizeTier, Region } from '../data/types'
 
 export interface ObtainLine {
   event: EventSeries
@@ -9,6 +9,10 @@ export interface ObtainLine {
   /** Events counted (locations with the standard prize line-up). */
   eventCount: number
   regions: Region[]
+  /** The counted locations (one per event day). */
+  locations: EventLocation[]
+  /** Copies per event: players in the tier x copies each; null if unknown. */
+  perEvent: number | null
   /** Events in eventCount that were added manually (not on the official page). */
   manualCount: number
   /** null when the official site doesn't give enough to count. */
@@ -34,6 +38,8 @@ function linesFor(p: Printing): ObtainLine[] {
         out.push({
           event, tier, copiesPerPlayer: item.copiesPerPlayer,
           eventCount: counted.length,
+          locations: counted,
+          perEvent: tier.playersPerEvent === null ? null : tier.playersPerEvent * item.copiesPerPlayer,
           regions: [...new Set(counted.map(l => l.region))],
           manualCount: counted.filter(l => l.source === 'manual').length,
           copies: known ? tier.playersPerEvent! * item.copiesPerPlayer * counted.length : null,
@@ -55,4 +61,20 @@ export function buildCards(): CardView[] {
       partial: obtain.some(o => o.copies === null),
     }
   })
+}
+
+/** All yyyy-mm months an event ran in (from its locations, or its store period). */
+export function eventMonths(e: EventSeries): string[] {
+  const out = new Set(e.locations.map(l => l.date.slice(0, 7)))
+  if (e.storeEventPeriod) {
+    let [y, m] = e.storeEventPeriod.from.slice(0, 7).split('-').map(Number)
+    const end = e.storeEventPeriod.to.slice(0, 7)
+    for (let i = 0; i < 36; i++) {
+      const ym = `${y}-${String(m).padStart(2, '0')}`
+      out.add(ym)
+      if (ym >= end) break
+      m++; if (m > 12) { m = 1; y++ }
+    }
+  }
+  return [...out].sort()
 }

@@ -20,6 +20,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Copy images the official site blocks from other websites
+        run: node scripts/mirror-images.mjs
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

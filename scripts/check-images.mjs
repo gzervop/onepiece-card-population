@@ -2,12 +2,9 @@
 // Run in GitHub Actions (the official site is reachable there): node scripts/check-images.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 
-const src = readFileSync('src/data/printings.ts', 'utf8')
-const consts = Object.fromEntries([...src.matchAll(/const (\w+) = '([^']+)'/g)].map(m => [m[1], m[2]]))
-const urls = []
-for (const m of src.matchAll(/id: '([^']+)'[\s\S]*?imageUrl: ([^}\n]+)/g)) urls.push([m[1], m[2]])
-for (const m of src.matchAll(/alt\('([^']+)',[^\n]*?, ((?:NEWS|PRIZE) \+ '[^']+')/g)) urls.push([m[1], m[2]])
-const resolve = expr => expr.trim().replace(/,$/, '').split('+').map(s => s.trim()).map(s => s.startsWith("'") ? s.slice(1, -1) : consts[s] ?? '').join('')
+import { printingImages } from './image-urls.mjs'
+const urls = printingImages().map(({ id, url }) => [id, `'${url}'`])
+const resolve = expr => expr.slice(1, -1)
 
 const UA = { 'user-agent': 'Mozilla/5.0 (card image checker)' }
 const lines = ['id\tstatus\tcontent-type\turl']

@@ -1,21 +1,47 @@
 import { useEffect, useMemo, useState } from 'react'
 import { events } from './data/events'
 import type { EventKind, Region, Variant } from './data/types'
-import { buildCards, type CardView } from './lib/population'
+import mirrored from './data/mirrored.json'
+import { buildCards, eventMonths, type CardView, type ObtainLine } from './lib/population'
 
+const MIRROR = mirrored as Record<string, string>
+/** Local copy for images the official site blocks on other websites, else the official URL. */
+const imgSrc = (c: CardView) => MIRROR[c.id] ?? c.imageUrl
 const ALL_CARDS = buildCards()
-const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Finals', 'Store event']
+const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store event']
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))]
 const REGIONS: Region[] = ['North America', 'Europe', 'Oceania', 'Latin America']
 const TIERS = [...new Set(events.flatMap(e => e.prizeTiers.map(t => t.label)))]
 
 type Sort = 'rarest' | 'common' | 'number' | 'name'
 interface Filters {
-  q: string; kinds: EventKind[]; variants: Variant[]; eventId: string; region: string
+  q: string; kind: EventKind | ''; year: string; month: string; variants: Variant[]; eventId: string; region: string
   tier: string; maxPop: string; sort: Sort
 }
-const EMPTY: Filters = { q: '', kinds: [], variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest' }
-const KEY = 'op-collector-filters'
+const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest' }
+const KEY = 'op-collector-filters-v2'
+
+/** Does this way of getting a card match the event type / year / month filters? */
+function lineMatches(o: ObtainLine, f: Filters) {
+  if (f.kind && o.event.kind !== f.kind) return false
+  if (!f.year) return true
+  const prefix = f.month ? `${f.year}-${f.month}` : f.year
+  return eventMonths(o.event).some(m => m.startsWith(prefix))
+}
+
+/** Copies given out within the selected type / year / month; null if none can be counted. */
+function selectionPopulation(c: CardView, f: Filters): number | null {
+  const prefix = f.year ? (f.month ? `${f.year}-${f.month}` : f.year) : ''
+  let total: number | null = null
+  for (const o of c.obtain) {
+    if (!lineMatches(o, f) || o.perEvent === null || o.locations.length === 0) continue
+    const n = o.locations.filter(l => l.date.startsWith(prefix)).length
+    total = (total ?? 0) + o.perEvent * n
+  }
+  return total
+}
+const narrowed = (f: Filters) => !!(f.kind || f.year)
 
 function loadFilters(): Filters {
   try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return EMPTY }
@@ -31,7 +57,7 @@ function applyFilters(cards: CardView[], f: Filters) {
   const out = cards.filter(c => {
     if (q && !`${c.name} ${c.cardNumber} ${c.description ?? ''}`.toLowerCase().includes(q)) return false
     if (f.variants.length && !f.variants.includes(c.variant)) return false
-    if (f.kinds.length && !c.obtain.some(o => f.kinds.includes(o.event.kind))) return false
+    if ((f.kind || f.year) && !c.obtain.some(o => lineMatches(o, f))) return false
     if (f.eventId && !c.obtain.some(o => o.event.id === f.eventId)) return false
     if (f.region && !c.obtain.some(o => o.regions.includes(f.region as Region))) return false
     if (f.tier && !c.obtain.some(o => o.tier.label === f.tier)) return false
@@ -59,7 +85,7 @@ function CardImage({ card, withLink = false }: { card: CardView; withLink?: bool
       </div>
     )
   }
-  return <img src={card.imageUrl} alt={`${card.name} ${card.cardNumber}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+  return <img src={imgSrc(card)} alt={`${card.name} ${card.cardNumber}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
 }
 
 function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
@@ -110,6 +136,13 @@ export default function App() {
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)) } catch { /* storage unavailable */ } }, [f])
   const shown = useMemo(() => applyFilters(ALL_CARDS, f), [f])
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF(prev => ({ ...prev, [k]: v }))
+  const kindEvents = events.filter(e => !f.kind || e.kind === f.kind)
+  const years = [...new Set(kindEvents.flatMap(e => eventMonths(e).map(m => m.slice(0, 4))))].sort()
+  const months = f.year ? [...new Set(kindEvents.flatMap(e => eventMonths(e)).filter(m => m.startsWith(f.year)).map(m => m.slice(5, 7)))].sort() : []
+  const eventOptions = kindEvents.filter(e => !f.year || eventMonths(e).some(m => m.startsWith(f.month ? `${f.year}-${f.month}` : f.year)))
+  const pickKind = (k: EventKind | '') => setF(prev => ({ ...prev, kind: k, year: '', month: '', eventId: '' }))
+  const pickYear = (y: string) => setF(prev => ({ ...prev, year: prev.year === y ? '' : y, month: '', eventId: '' }))
+  const pickMonth = (m: string) => setF(prev => ({ ...prev, month: prev.month === m ? '' : m, eventId: '' }))
   const active = JSON.stringify({ ...f, sort: '' }) !== JSON.stringify({ ...EMPTY, sort: '' })
 
   return (
@@ -123,11 +156,25 @@ export default function App() {
 
       <main className="wrap">
         <section className="filters" aria-label="Filters">
+          <div className="tabs" role="group" aria-label="Event type">
+            <button className="tab" aria-pressed={f.kind === ''} onClick={() => pickKind('')}>All</button>
+            {KINDS.map(k => <button key={k} className="tab" aria-pressed={f.kind === k} onClick={() => pickKind(k)}>{k}</button>)}
+          </div>
+          <div className="row chips" role="group" aria-label="Year">
+            <span className="lbl">Year</span>
+            {years.map(y => <button key={y} className="chip" aria-pressed={f.year === y} onClick={() => pickYear(y)}>{y}</button>)}
+          </div>
+          {f.year && (
+            <div className="row chips" role="group" aria-label="Month">
+              <span className="lbl">Month</span>
+              {months.map(m => <button key={m} className="chip" aria-pressed={f.month === m} onClick={() => pickMonth(m)}>{MONTHS[Number(m) - 1]}</button>)}
+            </div>
+          )}
           <input className="search" type="search" placeholder="Search name or card number" value={f.q} onChange={e => set('q', e.target.value)} />
           <div className="row">
             <select value={f.eventId} onChange={e => set('eventId', e.target.value)} aria-label="Event">
-              <option value="">All events</option>
-              {events.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+              <option value="">{f.kind ? `All ${f.kind} events` : 'All events'}</option>
+              {eventOptions.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
             </select>
             <select value={f.tier} onChange={e => set('tier', e.target.value)} aria-label="Prize tier">
               <option value="">Any prize tier</option>
@@ -145,9 +192,8 @@ export default function App() {
               <option value="name">Name</option>
             </select>
           </div>
-          <div className="row chips" role="group" aria-label="Event type">
-            {KINDS.map(k => <button key={k} className="chip" aria-pressed={f.kinds.includes(k)} onClick={() => set('kinds', toggle(f.kinds, k))}>{k}</button>)}
-            <span className="sep" />
+          <div className="row chips" role="group" aria-label="Variant">
+            <span className="lbl">Variant</span>
             {VARIANTS.map(v => <button key={v} className="chip" aria-pressed={f.variants.includes(v)} onClick={() => set('variants', toggle(f.variants, v))}>{v}</button>)}
           </div>
           <p className="count">
@@ -168,6 +214,7 @@ export default function App() {
                     <span className="meta">{c.cardNumber} · {c.variant}</span>
                     <span className="name">{c.name}</span>
                     <span className="pop"><b>{fmt(c.population)}</b> {c.population !== null && (c.partial ? 'copies, at least' : 'copies')}</span>
+                    {narrowed(f) && <span className="sel">{fmt(selectionPopulation(c, f))} in this selection</span>}
                     <span className="from">{[...new Set(c.obtain.map(o => `${o.event.name} · ${o.tier.label}`))].join('; ')}</span>
                   </div>
                 </button>
