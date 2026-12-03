@@ -12,7 +12,7 @@ export const events: EventSeries[] = [
     kind: 'Treasure Cup',
     url: 'https://en.onepiece-cardgame.com/events/treasure-cup-august-2026.html',
     collectedOn: '2026-12-03',
-    notes: ['The page says Gen Con 2026 has a different prize line-up, so it is left out of the counts.'],
+    notes: ['Gen Con 2026 had a different prize line-up, so it is counted separately as "Treasure Cup August 2026 (Gen Con version)".'],
     locations: [
       loc('2026-07-30', 'Indianapolis, IN', 'USA', NA, false),
       loc('2026-08-09', 'Oklahoma City, OK', 'USA', NA),
@@ -223,3 +223,18 @@ events.push(
     ],
   },
 )
+
+// Gen Con 2026 ran its own smaller Treasure Cup with a different prize line-up.
+// Its Regionals Season 2 event (Aug 1, Indianapolis) is already counted in 'regionals-s2-26-27'.
+events.push({
+  id: 'tc-aug-2026-gencon', name: 'Treasure Cup August 2026 (Gen Con version)', kind: 'Treasure Cup',
+  url: 'https://en.onepiece-cardgame.com/events/gencon2026.html', collectedOn: '2026-12-03',
+  notes: ['Side Event 3 at Gen Con 2026. Prize tiers are smaller than a normal Treasure Cup: the Top 64 card goes to the Top 16, the Top 16 card to the Top 4, the Top 8 card to the Top 2, and the serial card to the Champion.'],
+  locations: [loc('2026-07-30', 'Indianapolis, IN (Gen Con)', 'USA', NA)],
+  prizeTiers: [
+    { label: 'Top 16', playersPerEvent: 16, items: one('OP15-092_tc-aug26') },
+    { label: 'Top 4', playersPerEvent: 4, items: one('OP15-113_tc-aug26') },
+    { label: 'Top 2', playersPerEvent: 2, items: one('OP16-032_tc-aug26') },
+    { label: 'Champion', playersPerEvent: 1, items: one('OP12-020_serial') },
+  ],
+})
