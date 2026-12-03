@@ -1,0 +1,221 @@
+import type { EventLocation, EventSeries, Region } from './types'
+
+const loc = (date: string, city: string, country: string, region: Region, standardPrizes = true): EventLocation =>
+  ({ date, city, country, region, standardPrizes })
+
+const NA: Region = 'North America', EU: Region = 'Europe', OC: Region = 'Oceania', LA: Region = 'Latin America'
+
+export const events: EventSeries[] = [
+  {
+    id: 'tc-aug-2026',
+    name: 'Treasure Cup August 2026',
+    kind: 'Treasure Cup',
+    url: 'https://en.onepiece-cardgame.com/events/treasure-cup-august-2026.html',
+    collectedOn: '2026-12-03',
+    notes: ['The page says Gen Con 2026 has a different prize line-up, so it is left out of the counts.'],
+    locations: [
+      loc('2026-07-30', 'Indianapolis, IN', 'USA', NA, false),
+      loc('2026-08-09', 'Oklahoma City, OK', 'USA', NA),
+      loc('2026-08-15', 'Calgary, AB', 'Canada', NA),
+      loc('2026-08-29', 'Kissimmee, FL', 'USA', NA),
+      loc('2026-09-13', 'Hampton, VA', 'USA', NA),
+      loc('2026-09-27', 'Gatineau, QC', 'Canada', NA),
+      loc('2026-08-16', 'Zagreb', 'Croatia', EU),
+      loc('2026-08-23', 'Malmö', 'Sweden', EU),
+      loc('2026-09-06', 'Utrecht', 'Netherlands', EU),
+      loc('2026-09-13', 'Athens', 'Greece', EU),
+      loc('2026-09-27', 'Prague', 'Czechia', EU),
+      loc('2026-08-30', 'Auckland', 'New Zealand', OC),
+      loc('2026-09-06', 'Brisbane', 'Australia', OC),
+      loc('2026-08-15', 'Santiago', 'Chile', LA),
+      loc('2026-09-19', 'Mexico City', 'Mexico', LA),
+    ],
+    prizeTiers: [
+      { label: 'Top 64', playersPerEvent: 64, items: [{ printingId: 'OP15-092_tc-aug26', copiesPerPlayer: 1 }] },
+      { label: 'Top 16', playersPerEvent: 16, items: [{ printingId: 'OP15-113_tc-aug26', copiesPerPlayer: 1 }] },
+      { label: 'Top 8', playersPerEvent: 8, items: [{ printingId: 'OP16-032_tc-aug26', copiesPerPlayer: 1 }] },
+      { label: 'Top 4', playersPerEvent: 4, items: [{ printingId: 'OP12-020_serial', copiesPerPlayer: 1 }] },
+    ],
+  },
+  {
+    id: 'tc-dec-2026',
+    name: 'Treasure Cup December 2026',
+    kind: 'Treasure Cup',
+    url: 'https://en.onepiece-cardgame.com/events/treasure-cup-dec-2026.html',
+    collectedOn: '2026-12-03',
+    locations: [
+      loc('2026-12-06', 'Peoria, IL', 'USA', NA),
+      loc('2026-12-12', 'Montréal, QC', 'Canada', NA),
+      loc('2026-12-12', 'Kissimmee, FL', 'USA', NA),
+      loc('2026-12-19', 'Monroeville, PA', 'USA', NA),
+      loc('2027-01-09', 'Orlando, FL', 'USA', NA),
+      loc('2026-12-06', 'Munich', 'Germany', EU),
+      loc('2026-12-06', 'Utrecht', 'Netherlands', EU),
+      loc('2026-12-13', 'Rungis', 'France', EU),
+      loc('2027-01-15', 'London', 'UK', EU),
+      loc('2026-12-20', 'Flemington, VIC', 'Australia', OC),
+      loc('2027-01-22', 'Melbourne, VIC', 'Australia', OC),
+      loc('2026-12-05', 'Santiago', 'Chile', LA),
+      loc('2026-12-05', 'Mexico City', 'Mexico', LA),
+    ],
+    prizeTiers: [
+      { label: 'Top 64', playersPerEvent: 64, items: [{ printingId: 'OP16-015_tc-dec26', copiesPerPlayer: 1 }] },
+      { label: 'Top 16', playersPerEvent: 16, items: [{ printingId: 'OP17-027_tc-dec26', copiesPerPlayer: 1 }] },
+      { label: 'Top 8', playersPerEvent: 8, items: [{ printingId: 'ST32-003_tc-dec26', copiesPerPlayer: 1 }] },
+    ],
+  },
+  {
+    id: 'regionals-s2-26-27',
+    name: 'Regionals Season 2 (26-27)',
+    kind: 'Regionals',
+    url: 'https://en.onepiece-cardgame.com/events/regional-season2-26-27.html',
+    collectedOn: '2026-12-03',
+    locations: [
+      loc('2026-08-01', 'Indianapolis, IN', 'USA', NA), loc('2026-08-08', 'Oklahoma City, OK', 'USA', NA),
+      loc('2026-08-15', 'Calgary, AB', 'Canada', NA), loc('2026-08-29', 'Kissimmee, FL', 'USA', NA),
+      loc('2026-09-12', 'Hampton, VA', 'USA', NA), loc('2026-09-26', 'Gatineau, QC', 'Canada', NA),
+      loc('2026-11-07', 'Pomona, CA', 'USA', NA), loc('2026-11-14', 'Niagara Falls, ON', 'Canada', NA),
+      loc('2026-11-14', 'Knoxville, TN', 'USA', NA), loc('2026-11-21', 'Oklahoma City, OK', 'USA', NA),
+      loc('2026-12-06', 'Peoria, IL', 'USA', NA), loc('2026-12-12', 'Montréal, QC', 'Canada', NA),
+      loc('2026-12-12', 'Kissimmee, FL', 'USA', NA), loc('2026-12-19', 'Monroeville, PA', 'USA', NA),
+      loc('2026-08-15', 'Zagreb', 'Croatia', EU), loc('2026-08-22', 'Malmö', 'Sweden', EU),
+      loc('2026-09-05', 'Utrecht', 'Netherlands', EU), loc('2026-09-12', 'Athens', 'Greece', EU),
+      loc('2026-09-26', 'Prague', 'Czechia', EU), loc('2026-10-03', 'London', 'UK', EU),
+      loc('2026-11-07', 'Porto', 'Portugal', EU), loc('2026-11-14', 'Bordeaux', 'France', EU),
+      loc('2026-11-21', 'Bristol', 'UK', EU), loc('2026-11-28', 'Elche', 'Spain', EU),
+      loc('2026-12-05', 'Munich', 'Germany', EU), loc('2026-12-05', 'Utrecht', 'Netherlands', EU),
+      loc('2026-12-12', 'Rungis', 'France', EU),
+      loc('2026-08-29', 'Auckland', 'New Zealand', OC), loc('2026-09-05', 'Brisbane', 'Australia', OC),
+      loc('2026-11-07', 'Sydney', 'Australia', OC), loc('2026-12-19', 'Flemington, VIC', 'Australia', OC),
+      loc('2026-09-19', 'Mexico City', 'Mexico', LA), loc('2026-09-26', 'Santiago', 'Chile', LA),
+      loc('2026-10-24', 'Monterrey', 'Mexico', LA), loc('2026-11-14', 'São Paulo', 'Brazil', LA),
+      loc('2026-12-05', 'Santiago', 'Chile', LA), loc('2026-12-05', 'Mexico City', 'Mexico', LA),
+    ],
+    prizeTiers: [
+      { label: 'Top 64', playersPerEvent: 64, items: [{ printingId: 'OP15-108_rs2', copiesPerPlayer: 1 }] },
+      { label: 'Top 32', playersPerEvent: 32, items: ['OP07-015_F', 'OP08-047_F', 'OP14-026_F', 'OP14-107_F'].map(printingId => ({ printingId, copiesPerPlayer: 1 })) },
+      { label: 'Top 16', playersPerEvent: 16, items: [{ printingId: 'OP15-109_rs2', copiesPerPlayer: 1 }] },
+      { label: 'Top 8', playersPerEvent: 8, items: [{ printingId: 'OP15-119_rs2', copiesPerPlayer: 1 }, { printingId: 'EB04-061_serial', copiesPerPlayer: 1 }] },
+      { label: 'Champion', playersPerEvent: 1, items: ['OP07-015_C', 'OP08-047_C', 'OP14-026_C', 'OP14-107_C'].map(printingId => ({ printingId, copiesPerPlayer: 1 })) },
+    ],
+  },
+  {
+    id: 'store-op18',
+    name: 'OP-18 Release Store Tournament',
+    kind: 'Store event',
+    url: 'https://en.onepiece-cardgame.com/events/store-tournament-op18.html',
+    collectedOn: '2026-12-03',
+    notes: ['Held at stores from Nov 20 to Dec 17, 2026. The official site does not publish how many stores or players took part, so the population is unknown.'],
+    locations: [],
+    prizeTiers: [
+      { label: 'Participation', playersPerEvent: null, items: [{ printingId: 'P-161', copiesPerPlayer: 1 }] },
+      { label: 'Winner + 1 lucky prize', playersPerEvent: 2, items: [{ printingId: 'P-161_win', copiesPerPlayer: 1 }] },
+    ],
+  },
+]
+
+// ---- Past events (from https://en.onepiece-cardgame.com/events/list_end.php) ----
+type L = [date: string, city: string, country: string]
+const many = (region: Region, rows: L[]) => rows.map(([d, c, k]) => loc(d, c, k, region))
+const one = (printingId: string) => [{ printingId, copiesPerPlayer: 1 }]
+const set = (...ids: string[]) => ids.map(printingId => ({ printingId, copiesPerPlayer: 1 }))
+
+events.push(
+  {
+    id: 'tc-nov-2025', name: 'Treasure Cup November 2025', kind: 'Treasure Cup',
+    url: 'https://en.onepiece-cardgame.com/events/2025/treasure_cup_november/', collectedOn: '2026-12-03',
+    notes: ['North America and Oceania rounds were played online. The cancelled Santiago event (Dec 6) is left out.'],
+    locations: [
+      ...many(NA, [['2025-11-02', 'Online', 'USA/Canada'], ['2025-11-09', 'Online', 'USA/Canada'], ['2025-11-16', 'Online', 'USA/Canada'], ['2025-11-23', 'Online', 'USA/Canada']]),
+      ...many(OC, [['2025-11-15', 'Online', 'Oceania'], ['2025-11-23', 'Online', 'Oceania']]),
+      ...many(EU, [['2025-11-02', 'Warsaw', 'Poland'], ['2025-11-08', 'Hof', 'Germany'], ['2025-11-16', 'Sabadell', 'Spain'], ['2025-11-23', 'Edinburgh', 'UK']]),
+      ...many(LA, [['2025-11-07', 'Mexico City', 'Mexico'], ['2025-11-08', 'São Paulo', 'Brazil'], ['2025-12-27', 'San Isidro', 'Peru'], ['2025-12-27', 'Santiago', 'Chile']]),
+    ],
+    prizeTiers: [
+      { label: 'Top 64', playersPerEvent: 64, items: one('OP12-015_tc-nov25') },
+      { label: 'Top 16', playersPerEvent: 16, items: one('OP12-031_tc-nov25') },
+      { label: 'Top 8', playersPerEvent: 8, items: one('OP10-005_tc-nov25') },
+      { label: 'Top 4', playersPerEvent: 4, items: one('OP12-020_serial') },
+    ],
+  },
+  {
+    id: 'tc-mar-2026', name: 'Treasure Cup March 2026', kind: 'Treasure Cup',
+    url: 'https://en.onepiece-cardgame.com/events/2026/treasure_cup_march/', collectedOn: '2026-12-03',
+    locations: [
+      ...many(NA, [['2026-03-22', 'Mesquite, TX', 'USA'], ['2026-03-29', 'Pomona, CA', 'USA']]),
+      ...many(OC, [['2026-03-22', 'Melbourne, VIC', 'Australia']]),
+      ...many(EU, [['2026-03-22', 'Bonn', 'Germany'], ['2026-04-12', 'Lille', 'France']]),
+      ...many(LA, [['2026-03-29', 'Santiago', 'Chile'], ['2026-03-29', 'Naucalpan de Juárez', 'Mexico']]),
+    ],
+    prizeTiers: [
+      { label: 'Top 64', playersPerEvent: 64, items: one('OP13-016_tc-mar26') },
+      { label: 'Top 16', playersPerEvent: 16, items: one('OP13-119_tc-mar26') },
+      { label: 'Top 8', playersPerEvent: 8, items: one('OP13-118_tc-mar26') },
+      { label: 'Top 4', playersPerEvent: 4, items: one('OP12-020_serial') },
+    ],
+  },
+  {
+    id: 'tc-may-2026', name: 'Treasure Cup May 2026', kind: 'Treasure Cup',
+    url: 'https://en.onepiece-cardgame.com/events/treasure-cup-may-2026.html', collectedOn: '2026-12-03',
+    notes: ['São Paulo had two separate events (May and July); both are counted.'],
+    locations: [
+      ...many(NA, [['2026-05-16', 'Toronto, ON', 'Canada'], ['2026-05-22', 'Orlando, FL', 'USA'], ['2026-06-13', 'Toronto, ON', 'Canada'], ['2026-06-14', 'Los Angeles, CA', 'USA'], ['2026-06-20', 'Peoria, IL', 'USA'], ['2026-06-27', 'Toronto, ON', 'Canada'], ['2026-07-11', 'Hampton, VA', 'USA'], ['2026-07-25', 'Peoria, IL', 'USA']]),
+      ...many(OC, [['2026-05-10', 'Brisbane', 'Australia'], ['2026-05-24', 'Hurstville', 'Australia'], ['2026-06-07', 'Perth', 'Australia']]),
+      ...many(EU, [['2026-05-03', 'Warsaw', 'Poland'], ['2026-05-10', 'Sabadell', 'Spain'], ['2026-05-24', 'Venice', 'Italy'], ['2026-06-07', 'Lucca', 'Italy'], ['2026-06-28', 'Labège', 'France'], ['2026-07-04', 'Bielefeld', 'Germany'], ['2026-07-12', 'Utrecht', 'Netherlands'], ['2026-07-19', 'Wolverhampton', 'UK'], ['2026-07-26', 'Sofia', 'Bulgaria']]),
+      ...many(LA, [['2026-05-02', 'São Paulo', 'Brazil'], ['2026-05-17', 'Mérida', 'Mexico'], ['2026-06-07', 'Santiago', 'Chile'], ['2026-06-21', 'Mexico City', 'Mexico'], ['2026-07-18', 'São Paulo', 'Brazil'], ['2026-07-26', 'Puebla', 'Mexico']]),
+    ],
+    prizeTiers: [
+      { label: 'Top 64', playersPerEvent: 64, items: one('OP14-031_tc-may26') },
+      { label: 'Top 16', playersPerEvent: 16, items: one('OP13-108_tc-may26') },
+      { label: 'Top 8', playersPerEvent: 8, items: one('OP15-060_tc-may26') },
+      { label: 'Top 4', playersPerEvent: 4, items: one('OP12-020_serial') },
+    ],
+  },
+  {
+    id: 'regionals-s2-25-26', name: 'Regionals Season 2 (25-26)', kind: 'Regionals',
+    url: 'https://en.onepiece-cardgame.com/events/2025/championship/offline_regional_season2.php', collectedOn: '2026-12-03',
+    notes: ['The Finalist and Champion card sets on this page have no card numbers, so they are not listed yet. The cancelled Santiago event (Dec 6) is left out.'],
+    locations: [
+      ...many(NA, [['2025-08-01', 'Indianapolis, IN', 'USA'], ['2025-09-06', 'Kissimmee, FL', 'USA'], ['2025-09-06', 'Toronto, ON', 'Canada'], ['2025-10-04', 'Peoria, IL', 'USA'], ['2025-10-18', 'Los Angeles, CA', 'USA'], ['2025-11-01', 'New Orleans, LA', 'USA'], ['2025-11-08', 'San Diego, CA', 'USA'], ['2025-11-09', 'College Park, MD', 'USA'], ['2025-11-22', 'Miami, FL', 'USA'], ['2025-12-06', 'Toronto, ON', 'Canada'], ['2025-12-06', 'Fort Worth, TX', 'USA'], ['2025-12-13', 'Pasadena, CA', 'USA'], ['2025-12-13', 'Peoria, IL', 'USA']]),
+      ...many(EU, [['2025-08-02', 'Rungis', 'France'], ['2025-08-09', 'Porto', 'Portugal'], ['2025-08-16', 'Manchester', 'UK'], ['2025-08-23', 'Berlin', 'Germany'], ['2025-08-30', 'Bologna', 'Italy'], ['2025-09-06', 'Madrid', 'Spain'], ['2025-09-20', 'Athens', 'Greece'], ['2025-09-27', 'Zagreb', 'Croatia'], ['2025-09-27', 'Seville', 'Spain'], ['2025-10-11', 'Busto Arsizio', 'Italy'], ['2025-10-11', 'Vaulx-en-Velin', 'France'], ['2025-10-18', 'Bonn', 'Germany'], ['2025-11-01', 'Warsaw', 'Poland'], ['2025-11-08', 'Utrecht', 'Netherlands'], ['2025-11-15', 'Bordeaux', 'France'], ['2025-11-22', 'Edinburgh', 'UK']]),
+      ...many(OC, [['2025-08-16', 'Adelaide', 'Australia'], ['2025-08-30', 'Auckland', 'New Zealand'], ['2025-09-27', 'Brisbane', 'Australia'], ['2025-11-08', 'Hurstville', 'Australia'], ['2025-12-13', 'Melbourne', 'Australia']]),
+      ...many(LA, [['2025-08-02', 'São Paulo', 'Brazil'], ['2025-08-30', 'Santiago', 'Chile'], ['2025-09-27', 'Santiago', 'Chile'], ['2025-09-27', 'Mexico City', 'Mexico'], ['2025-11-07', 'Mexico City', 'Mexico'], ['2025-11-08', 'São Paulo', 'Brazil'], ['2025-12-27', 'San Isidro', 'Peru']]),
+    ],
+    prizeTiers: [
+      { label: 'Top 64', playersPerEvent: 64, items: one('OP09-013_rs2-25') },
+      { label: 'Top 16', playersPerEvent: 16, items: one('OP09-009_rs2-25') },
+      { label: 'Top 8', playersPerEvent: 8, items: set('OP09-004_rs2-25', 'OP07-119_serial') },
+    ],
+  },
+  {
+    id: 'regionals-s1-26-27', name: 'Regionals Season 1 (26-27)', kind: 'Regionals',
+    url: 'https://en.onepiece-cardgame.com/events/regional-season1-26-27.html', collectedOn: '2026-12-03',
+    locations: [
+      ...many(NA, [['2026-03-21', 'Mesquite, TX', 'USA'], ['2026-03-28', 'Pomona, CA', 'USA'], ['2026-05-16', 'Toronto, ON', 'Canada'], ['2026-05-23', 'Orlando, FL', 'USA'], ['2026-06-13', 'Toronto, ON', 'Canada'], ['2026-06-13', 'Los Angeles, CA', 'USA'], ['2026-06-20', 'Peoria, IL', 'USA'], ['2026-06-27', 'Toronto, ON', 'Canada'], ['2026-07-11', 'Hampton, VA', 'USA'], ['2026-07-25', 'Peoria, IL', 'USA']]),
+      ...many(EU, [['2026-03-21', 'Bonn', 'Germany'], ['2026-04-11', 'Lille', 'France'], ['2026-05-02', 'Warsaw', 'Poland'], ['2026-05-09', 'Sabadell', 'Spain'], ['2026-05-23', 'Venice', 'Italy'], ['2026-06-06', 'Lucca', 'Italy'], ['2026-06-27', 'Labège', 'France'], ['2026-07-04', 'Bielefeld', 'Germany'], ['2026-07-11', 'Utrecht', 'Netherlands'], ['2026-07-18', 'Wolverhampton', 'UK'], ['2026-07-25', 'Sofia', 'Bulgaria']]),
+      ...many(OC, [['2026-03-21', 'Melbourne', 'Australia'], ['2026-05-09', 'Brisbane', 'Australia'], ['2026-05-23', 'Hurstville', 'Australia'], ['2026-06-06', 'Perth', 'Australia']]),
+      ...many(LA, [['2026-03-28', 'Santiago', 'Chile'], ['2026-03-28', 'Naucalpan de Juárez', 'Mexico'], ['2026-05-02', 'São Paulo', 'Brazil'], ['2026-05-16', 'Mérida', 'Mexico'], ['2026-06-06', 'Santiago', 'Chile'], ['2026-06-20', 'Mexico City', 'Mexico'], ['2026-07-18', 'São Paulo', 'Brazil'], ['2026-07-25', 'Puebla', 'Mexico']]),
+    ],
+    prizeTiers: [
+      { label: 'Top 64', playersPerEvent: 64, items: one('OP14-112_rs1') },
+      { label: 'Top 32', playersPerEvent: 32, items: set('OP07-113_F1', 'OP07-113_F2', 'OP12-089_F', 'ST12-003_F') },
+      { label: 'Top 16', playersPerEvent: 16, items: one('OP14-120_rs1') },
+      { label: 'Top 8', playersPerEvent: 8, items: set('OP14-119_rs1', 'EB04-061_serial') },
+      { label: 'Champion', playersPerEvent: 1, items: set('OP07-113_C1', 'OP07-113_C2', 'OP12-089_C', 'ST12-003_C') },
+    ],
+  },
+  {
+    id: 'finals-s2-25-26', name: 'Championship 25-26 Finals Season 2', kind: 'Finals',
+    url: 'https://en.onepiece-cardgame.com/events/2025/championship/finals_season2.php', collectedOn: '2026-12-03',
+    notes: ['One Finals per region: Düsseldorf, Las Vegas, Melbourne, Santiago and Mexico City. The page notes some Las Vegas prizes may have changed.'],
+    locations: [
+      loc('2025-12-13', 'Düsseldorf', 'Germany', EU), loc('2026-02-14', 'Las Vegas, NV', 'USA', NA),
+      loc('2026-01-24', 'Melbourne', 'Australia', OC), loc('2025-12-27', 'Santiago', 'Chile', LA), loc('2026-01-17', 'Mexico City', 'Mexico', LA),
+    ],
+    prizeTiers: [
+      { label: '1st Place', playersPerEvent: 1, items: one('ST21-015_1st') },
+      { label: '2nd Place', playersPerEvent: 1, items: one('ST21-015_2nd') },
+      { label: '3rd Place', playersPerEvent: 1, items: one('ST21-015_3rd') },
+    ],
+  },
+)

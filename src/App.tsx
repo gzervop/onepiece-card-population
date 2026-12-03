@@ -1,0 +1,183 @@
+import { useEffect, useMemo, useState } from 'react'
+import { events } from './data/events'
+import type { EventKind, Region, Variant } from './data/types'
+import { buildCards, type CardView } from './lib/population'
+
+const ALL_CARDS = buildCards()
+const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Finals', 'Store event']
+const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))]
+const REGIONS: Region[] = ['North America', 'Europe', 'Oceania', 'Latin America']
+const TIERS = [...new Set(events.flatMap(e => e.prizeTiers.map(t => t.label)))]
+
+type Sort = 'rarest' | 'common' | 'number' | 'name'
+interface Filters {
+  q: string; kinds: EventKind[]; variants: Variant[]; eventId: string; region: string
+  tier: string; maxPop: string; sort: Sort
+}
+const EMPTY: Filters = { q: '', kinds: [], variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest' }
+const KEY = 'op-collector-filters'
+
+function loadFilters(): Filters {
+  try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return EMPTY }
+}
+
+const fmt = (n: number | null) => (n === null ? 'Unknown' : n.toLocaleString())
+
+function toggle<T>(list: T[], v: T) { return list.includes(v) ? list.filter(x => x !== v) : [...list, v] }
+
+function applyFilters(cards: CardView[], f: Filters) {
+  const q = f.q.trim().toLowerCase()
+  const max = f.maxPop === '' ? null : Number(f.maxPop)
+  const out = cards.filter(c => {
+    if (q && !`${c.name} ${c.cardNumber} ${c.description ?? ''}`.toLowerCase().includes(q)) return false
+    if (f.variants.length && !f.variants.includes(c.variant)) return false
+    if (f.kinds.length && !c.obtain.some(o => f.kinds.includes(o.event.kind))) return false
+    if (f.eventId && !c.obtain.some(o => o.event.id === f.eventId)) return false
+    if (f.region && !c.obtain.some(o => o.regions.includes(f.region as Region))) return false
+    if (f.tier && !c.obtain.some(o => o.tier.label === f.tier)) return false
+    if (max !== null && (c.population === null || c.population > max)) return false
+    return true
+  })
+  const pop = (c: CardView, dir: 1 | -1) => (c.population === null ? Infinity : c.population * dir)
+  out.sort((a, b) =>
+    f.sort === 'rarest' ? pop(a, 1) - pop(b, 1)
+    : f.sort === 'common' ? pop(a, -1) - pop(b, -1)
+    : f.sort === 'name' ? a.name.localeCompare(b.name)
+    : a.cardNumber.localeCompare(b.cardNumber))
+  return out
+}
+
+function CardImage({ card }: { card: CardView }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) {
+    return (
+      <div className="ph" aria-label={`${card.name} image unavailable`}>
+        <span className="ph-num">{card.cardNumber}</span>
+        <span>{card.variant}</span>
+      </div>
+    )
+  }
+  return <img src={card.imageUrl} alt={`${card.name} ${card.cardNumber}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+}
+
+function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="dt" onClick={e => e.stopPropagation()}>
+        <button className="close" onClick={onClose} aria-label="Close">×</button>
+        <div className="sheet-img"><CardImage card={card} /></div>
+        <div className="sheet-body">
+          <p className="meta">{card.cardNumber} · {card.variant}{card.colors ? ` · ${card.colors.join('/')}` : ''}</p>
+          <h2 id="dt">{card.name}</h2>
+          {card.description && <p>{card.description}</p>}
+          <div className="big">
+            <span className="big-n">{fmt(card.population)}</span>
+            <span>{card.partial && card.population !== null ? 'copies at least' : 'copies given out'}</span>
+          </div>
+          <h3>How to get it</h3>
+          <ul className="obtain">
+            {card.obtain.map((o, i) => (
+              <li key={i}>
+                <a href={o.event.url} target="_blank" rel="noreferrer">{o.event.name}</a>
+                <span className="tier">{o.tier.label}</span>
+                <span className="calc">
+                  {o.copies === null
+                    ? 'Not countable from the official site'
+                    : `${o.tier.playersPerEvent} ${o.tier.playersPerEvent === 1 ? "player" : "players"} × ${o.copiesPerPlayer} × ${o.eventCount} events = ${o.copies.toLocaleString()}`}
+                </span>
+                {o.regions.length > 0 && <span className="regions">{o.regions.join(', ')}</span>}
+                {o.event.notes?.map(n => <span key={n} className="note">{n}</span>)}
+              </li>
+            ))}
+          </ul>
+          <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image</a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function App() {
+  const [f, setF] = useState<Filters>(loadFilters)
+  const [open, setOpen] = useState<CardView | null>(null)
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)) } catch { /* storage unavailable */ } }, [f])
+  const shown = useMemo(() => applyFilters(ALL_CARDS, f), [f])
+  const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF(prev => ({ ...prev, [k]: v }))
+  const active = JSON.stringify({ ...f, sort: '' }) !== JSON.stringify({ ...EMPTY, sort: '' })
+
+  return (
+    <>
+      <header className="top">
+        <div className="wrap">
+          <h1>One Piece card population</h1>
+          <p className="lede">How many copies of each prize card were given out, counted from the official event pages: players who reach the tier × copies each × number of events.</p>
+        </div>
+      </header>
+
+      <main className="wrap">
+        <section className="filters" aria-label="Filters">
+          <input className="search" type="search" placeholder="Search name or card number" value={f.q} onChange={e => set('q', e.target.value)} />
+          <div className="row">
+            <select value={f.eventId} onChange={e => set('eventId', e.target.value)} aria-label="Event">
+              <option value="">All events</option>
+              {events.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+            </select>
+            <select value={f.tier} onChange={e => set('tier', e.target.value)} aria-label="Prize tier">
+              <option value="">Any prize tier</option>
+              {TIERS.map(t => <option key={t}>{t}</option>)}
+            </select>
+            <select value={f.region} onChange={e => set('region', e.target.value)} aria-label="Region">
+              <option value="">All regions</option>
+              {REGIONS.map(r => <option key={r}>{r}</option>)}
+            </select>
+            <input type="number" min={0} inputMode="numeric" placeholder="Max population" value={f.maxPop} onChange={e => set('maxPop', e.target.value)} aria-label="Max population" />
+            <select value={f.sort} onChange={e => set('sort', e.target.value as Sort)} aria-label="Sort">
+              <option value="rarest">Rarest first</option>
+              <option value="common">Most common first</option>
+              <option value="number">Card number</option>
+              <option value="name">Name</option>
+            </select>
+          </div>
+          <div className="row chips" role="group" aria-label="Event type">
+            {KINDS.map(k => <button key={k} className="chip" aria-pressed={f.kinds.includes(k)} onClick={() => set('kinds', toggle(f.kinds, k))}>{k}</button>)}
+            <span className="sep" />
+            {VARIANTS.map(v => <button key={v} className="chip" aria-pressed={f.variants.includes(v)} onClick={() => set('variants', toggle(f.variants, v))}>{v}</button>)}
+          </div>
+          <p className="count">
+            {shown.length} of {ALL_CARDS.length} cards
+            {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort })}>Clear filters</button>}
+          </p>
+        </section>
+
+        {shown.length === 0 ? (
+          <p className="empty">No cards match these filters.</p>
+        ) : (
+          <ul className="grid">
+            {shown.map(c => (
+              <li key={c.id}>
+                <button className="card" onClick={() => setOpen(c)}>
+                  <div className="img"><CardImage card={c} /></div>
+                  <div className="info">
+                    <span className="meta">{c.cardNumber} · {c.variant}</span>
+                    <span className="name">{c.name}</span>
+                    <span className="pop"><b>{fmt(c.population)}</b> {c.population !== null && (c.partial ? 'copies, at least' : 'copies')}</span>
+                    <span className="from">{[...new Set(c.obtain.map(o => `${o.event.name} · ${o.tier.label}`))].join('; ')}</span>
+                  </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <footer className="foot">
+          Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Card names and images belong to their rights holders; images load from the official site.
+        </footer>
+      </main>
+      {open && <Detail card={open} onClose={() => setOpen(null)} />}
+    </>
+  )
+}
