@@ -134,6 +134,7 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
 export default function App() {
   const [f, setF] = useState<Filters>(loadFilters)
   const [open, setOpen] = useState<CardView | null>(null)
+  const [showFilters, setShowFilters] = useState(false)
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)) } catch { /* storage unavailable */ } }, [f])
   const shown = useMemo(() => applyFilters(ALL_CARDS, f), [f])
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF(prev => ({ ...prev, [k]: v }))
@@ -155,54 +156,82 @@ export default function App() {
         </div>
       </header>
 
-      <main className="wrap">
-        <section className="filters" aria-label="Filters">
-          <div className="tabs" role="group" aria-label="Event type">
-            <button className="tab" aria-pressed={f.kind === ''} onClick={() => pickKind('')}>All</button>
-            {KINDS.map(k => <button key={k} className="tab" aria-pressed={f.kind === k} onClick={() => pickKind(k)}>{k}</button>)}
+      <main className="wrap layout">
+        <aside id="filters" className={`filters${showFilters ? ' open' : ''}`} aria-label="Filters">
+          <div className="side-head">
+            <h2>Filters</h2>
+            {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort })}>Clear all</button>}
           </div>
-          <div className="row chips" role="group" aria-label="Year">
-            <span className="lbl">Year</span>
-            {years.map(y => <button key={y} className="chip" aria-pressed={f.year === y} onClick={() => pickYear(y)}>{y}</button>)}
-          </div>
-          {f.year && (
-            <div className="row chips" role="group" aria-label="Month">
-              <span className="lbl">Month</span>
-              {months.map(m => <button key={m} className="chip" aria-pressed={f.month === m} onClick={() => pickMonth(m)}>{MONTHS[Number(m) - 1]}</button>)}
+          <input className="search" type="search" placeholder="Search name or card number" value={f.q} onChange={e => set('q', e.target.value)} aria-label="Search" />
+          <fieldset>
+            <legend>Event type</legend>
+            <div className="chips">
+              <button className="chip" aria-pressed={f.kind === ''} onClick={() => pickKind('')}>All</button>
+              {KINDS.map(k => <button key={k} className="chip" aria-pressed={f.kind === k} onClick={() => pickKind(k)}>{k}</button>)}
             </div>
+          </fieldset>
+          <fieldset>
+            <legend>Year</legend>
+            <div className="chips">
+              {years.map(y => <button key={y} className="chip" aria-pressed={f.year === y} onClick={() => pickYear(y)}>{y}</button>)}
+            </div>
+          </fieldset>
+          {f.year && (
+            <fieldset>
+              <legend>Month</legend>
+              <div className="chips">
+                {months.map(m => <button key={m} className="chip" aria-pressed={f.month === m} onClick={() => pickMonth(m)}>{MONTHS[Number(m) - 1]}</button>)}
+              </div>
+            </fieldset>
           )}
-          <input className="search" type="search" placeholder="Search name or card number" value={f.q} onChange={e => set('q', e.target.value)} />
-          <div className="row">
-            <select value={f.eventId} onChange={e => set('eventId', e.target.value)} aria-label="Event">
+          <label className="field">Event
+            <select value={f.eventId} onChange={e => set('eventId', e.target.value)}>
               <option value="">{f.kind ? `All ${f.kind} events` : 'All events'}</option>
               {eventOptions.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
             </select>
-            <select value={f.tier} onChange={e => set('tier', e.target.value)} aria-label="Prize tier">
+          </label>
+          <label className="field">Prize tier
+            <select value={f.tier} onChange={e => set('tier', e.target.value)}>
               <option value="">Any prize tier</option>
               {TIERS.map(t => <option key={t}>{t}</option>)}
             </select>
-            <select value={f.region} onChange={e => set('region', e.target.value)} aria-label="Region">
+          </label>
+          <label className="field">Region
+            <select value={f.region} onChange={e => set('region', e.target.value)}>
               <option value="">All regions</option>
               {REGIONS.map(r => <option key={r}>{r}</option>)}
             </select>
-            <input type="number" min={0} inputMode="numeric" placeholder="Max population" value={f.maxPop} onChange={e => set('maxPop', e.target.value)} aria-label="Max population" />
-            <select value={f.sort} onChange={e => set('sort', e.target.value as Sort)} aria-label="Sort">
-              <option value="rarest">Rarest first</option>
-              <option value="common">Most common first</option>
-              <option value="number">Card number</option>
-              <option value="name">Name</option>
-            </select>
-          </div>
-          <div className="row chips" role="group" aria-label="Variant">
-            <span className="lbl">Variant</span>
-            {VARIANTS.map(v => <button key={v} className="chip" aria-pressed={f.variants.includes(v)} onClick={() => set('variants', toggle(f.variants, v))}>{v}</button>)}
-          </div>
-          <p className="count">
-            {shown.length} of {ALL_CARDS.length} cards
-            {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort })}>Clear filters</button>}
-          </p>
-        </section>
+          </label>
+          <label className="field">Max population
+            <input type="number" min={0} inputMode="numeric" placeholder="No limit" value={f.maxPop} onChange={e => set('maxPop', e.target.value)} />
+          </label>
+          <fieldset>
+            <legend>Variant</legend>
+            <div className="chips">
+              {VARIANTS.map(v => <button key={v} className="chip" aria-pressed={f.variants.includes(v)} onClick={() => set('variants', toggle(f.variants, v))}>{v}</button>)}
+            </div>
+          </fieldset>
+          <button className="done" onClick={() => setShowFilters(false)}>Show {shown.length} cards</button>
+        </aside>
 
+        <div className="results">
+          <div className="bar">
+            <button className="toggle" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters(v => !v)}>
+              Filters{active ? ' •' : ''}
+            </button>
+            <p className="count">
+              {shown.length} of {ALL_CARDS.length} cards
+              {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort })}>Clear filters</button>}
+            </p>
+            <label className="sort">Sort
+              <select value={f.sort} onChange={e => set('sort', e.target.value as Sort)}>
+                <option value="rarest">Rarest first</option>
+                <option value="common">Most common first</option>
+                <option value="number">Card number</option>
+                <option value="name">Name</option>
+              </select>
+            </label>
+          </div>
         {shown.length === 0 ? (
           <p className="empty">No cards match these filters.</p>
         ) : (
@@ -226,6 +255,7 @@ export default function App() {
         <footer className="foot">
           Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Card names and images belong to their rights holders; images load from the official site.
         </footer>
+        </div>
       </main>
       {open && <Detail card={open} onClose={() => setOpen(null)} />}
     </>
