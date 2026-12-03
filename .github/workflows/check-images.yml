@@ -6,6 +6,10 @@ on:
         description: Extra event page URLs to save (space separated)
         required: false
         default: ''
+      extra_files:
+        description: Image URLs to save into reports/files (space separated)
+        required: false
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -20,6 +24,15 @@ jobs:
       - run: node scripts/dump-pages.mjs
         env:
           EXTRA_PAGES: ${{ inputs.extra_pages }}
+      - name: Save extra files
+        env:
+          EXTRA_FILES: ${{ inputs.extra_files }}
+        run: |
+          mkdir -p reports/files
+          for u in $EXTRA_FILES; do
+            n=$(echo "$u" | sed -E 's#^https?://[^/]+/##; s#[/?]#_#g')
+            curl -sfL -A 'Mozilla/5.0' -o "reports/files/$n" "$u" || echo "failed $u"
+          done
       - name: Save report to the image-report branch
         run: |
           git config user.name "github-actions[bot]"
