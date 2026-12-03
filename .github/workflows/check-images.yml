@@ -1,5 +1,11 @@
 name: Check card images
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      extra_pages:
+        description: Extra event page URLs to save (space separated)
+        required: false
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -12,6 +18,8 @@ jobs:
           node-version: 22
       - run: node scripts/check-images.mjs
       - run: node scripts/dump-pages.mjs
+        env:
+          EXTRA_PAGES: ${{ inputs.extra_pages }}
       - name: Save report to the image-report branch
         run: |
           git config user.name "github-actions[bot]"

@@ -2,7 +2,8 @@
 // Run in GitHub Actions (the official site is reachable there).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 const ev = readFileSync('src/data/events.ts', 'utf8')
-const pages = [...new Set([...ev.matchAll(/url: '([^']+)'/g)].map(m => m[1]))]
+const extra = (process.env.EXTRA_PAGES ?? '').split(/\s+/).filter(Boolean)
+const pages = [...new Set([...[...ev.matchAll(/url: '([^']+)'/g)].map(m => m[1]), ...extra])]
 mkdirSync('reports/pages', { recursive: true })
 for (const page of pages) {
   const html = await (await fetch(page, { headers: { 'user-agent': 'Mozilla/5.0 (event page reader)' } })).text()
