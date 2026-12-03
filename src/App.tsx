@@ -8,13 +8,7 @@ const MIRROR = mirrored as Record<string, string>
 /** Local copy for images the official site blocks on other websites, else the official URL. */
 const imgSrc = (c: CardView) => MIRROR[c.id] ?? c.imageUrl
 const ALL_CARDS = buildCards()
-// The four event types you pick first. Store events only show under "All event types".
-const KINDS: { kind: EventKind; label: string }[] = [
-  { kind: 'Regionals', label: 'Regionals' },
-  { kind: 'Treasure Cup', label: 'Treasure Cups' },
-  { kind: 'Extra Grand Battle', label: 'Extra Grand Battles' },
-  { kind: 'Finals', label: 'Finals' },
-]
+const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store event']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))]
 const REGIONS: Region[] = ['North America', 'Europe', 'Oceania', 'Latin America']
@@ -26,7 +20,7 @@ interface Filters {
   tier: string; maxPop: string; sort: Sort
 }
 const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest' }
-const KEY = 'op-collector-filters-v3'
+const KEY = 'op-collector-filters-v2'
 
 /** Does this way of getting a card match the event type / year / month filters? */
 function lineMatches(o: ObtainLine, f: Filters) {
@@ -64,6 +58,7 @@ function applyFilters(cards: CardView[], f: Filters) {
     if (q && !`${c.name} ${c.cardNumber} ${c.description ?? ''}`.toLowerCase().includes(q)) return false
     if (f.variants.length && !f.variants.includes(c.variant)) return false
     if ((f.kind || f.year) && !c.obtain.some(o => lineMatches(o, f))) return false
+    if (f.eventId && !c.obtain.some(o => o.event.id === f.eventId)) return false
     if (f.region && !c.obtain.some(o => o.regions.includes(f.region as Region))) return false
     if (f.tier && !c.obtain.some(o => o.tier.label === f.tier)) return false
     if (max !== null && (c.population === null || c.population > max)) return false
@@ -145,6 +140,7 @@ export default function App() {
   const kindEvents = events.filter(e => !f.kind || e.kind === f.kind)
   const years = [...new Set(kindEvents.flatMap(e => eventMonths(e).map(m => m.slice(0, 4))))].sort()
   const months = f.year ? [...new Set(kindEvents.flatMap(e => eventMonths(e)).filter(m => m.startsWith(f.year)).map(m => m.slice(5, 7)))].sort() : []
+  const eventOptions = kindEvents.filter(e => !f.year || eventMonths(e).some(m => m.startsWith(f.month ? `${f.year}-${f.month}` : f.year)))
   const pickKind = (k: EventKind | '') => setF(prev => ({ ...prev, kind: k, year: '', month: '', eventId: '' }))
   const pickYear = (y: string) => setF(prev => ({ ...prev, year: prev.year === y ? '' : y, month: '', eventId: '' }))
   const pickMonth = (m: string) => setF(prev => ({ ...prev, month: prev.month === m ? '' : m, eventId: '' }))
@@ -161,18 +157,14 @@ export default function App() {
 
       <main className="wrap">
         <section className="filters" aria-label="Filters">
-          <div className="row">
-            <select className="type" value={f.kind} onChange={e => pickKind(e.target.value as EventKind | '')} aria-label="Event type">
-              <option value="">All event types</option>
-              {KINDS.map(k => <option key={k.kind} value={k.kind}>{k.label}</option>)}
-            </select>
+          <div className="tabs" role="group" aria-label="Event type">
+            <button className="tab" aria-pressed={f.kind === ''} onClick={() => pickKind('')}>All</button>
+            {KINDS.map(k => <button key={k} className="tab" aria-pressed={f.kind === k} onClick={() => pickKind(k)}>{k}</button>)}
           </div>
-          {f.kind && (
-            <div className="row chips" role="group" aria-label="Year">
-              <span className="lbl">Year</span>
-              {years.map(y => <button key={y} className="chip" aria-pressed={f.year === y} onClick={() => pickYear(y)}>{y}</button>)}
-            </div>
-          )}
+          <div className="row chips" role="group" aria-label="Year">
+            <span className="lbl">Year</span>
+            {years.map(y => <button key={y} className="chip" aria-pressed={f.year === y} onClick={() => pickYear(y)}>{y}</button>)}
+          </div>
           {f.year && (
             <div className="row chips" role="group" aria-label="Month">
               <span className="lbl">Month</span>
@@ -181,6 +173,10 @@ export default function App() {
           )}
           <input className="search" type="search" placeholder="Search name or card number" value={f.q} onChange={e => set('q', e.target.value)} />
           <div className="row">
+            <select value={f.eventId} onChange={e => set('eventId', e.target.value)} aria-label="Event">
+              <option value="">{f.kind ? `All ${f.kind} events` : 'All events'}</option>
+              {eventOptions.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+            </select>
             <select value={f.tier} onChange={e => set('tier', e.target.value)} aria-label="Prize tier">
               <option value="">Any prize tier</option>
               {TIERS.map(t => <option key={t}>{t}</option>)}
