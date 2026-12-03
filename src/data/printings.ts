@@ -174,3 +174,9 @@ printings.push(
   alt('OP09-076_rs1-25', 'OP09-076', 'Roronoa Zoro', 'CS25-26 Regionals Season 1 Top 16', PRIZE + 'OP09-076_Regional.png?v2'),
   alt('OP09-065_rs1-25', 'OP09-065', 'Sanji', 'CS25-26 Regionals Season 1 Top 8', PRIZE + 'OP09-065_Regional.png?v2'),
 )
+
+// Populations set by hand (replace the calculated total).
+const overrides: Record<string, Printing['populationOverride']> = {
+  'EB02-006_serial': { value: 5000, note: 'Set by hand on 3 Dec 2026' },
+}
+for (const p of printings) if (overrides[p.id]) p.populationOverride = overrides[p.id]

@@ -25,6 +25,8 @@ export interface CardView extends Printing {
   population: number | null
   /** True when at least one way to get the card can't be counted. */
   partial: boolean
+  /** The calculated total, kept when a hand-set population replaces it. */
+  calculated: number | null
 }
 
 function linesFor(p: Printing): ObtainLine[] {
@@ -54,11 +56,13 @@ export function buildCards(): CardView[] {
   return printings.map(p => {
     const obtain = linesFor(p)
     const known = obtain.filter(o => o.copies !== null)
+    const calculated = known.length ? known.reduce((s, o) => s + o.copies!, 0) : null
     return {
       ...p,
       obtain,
-      population: known.length ? known.reduce((s, o) => s + o.copies!, 0) : null,
-      partial: obtain.some(o => o.copies === null),
+      calculated,
+      population: p.populationOverride ? p.populationOverride.value : calculated,
+      partial: !p.populationOverride && obtain.some(o => o.copies === null),
     }
   })
 }

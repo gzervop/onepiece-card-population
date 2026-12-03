@@ -36,6 +36,8 @@ export interface Printing {
   colors?: Color[]
   /** Free text from the official page, e.g. "Treasure Cup August 2026 Top 8 Alt-Art". */
   description?: string
+  /** A population set by hand; replaces the calculated total. */
+  populationOverride?: { value: number; note: string }
 }
 
 export type EventKind = 'Treasure Cup' | 'Regionals' | 'Extra Grand Battle' | 'Finals' | 'Store event'

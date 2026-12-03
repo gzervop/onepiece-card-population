@@ -12,7 +12,10 @@ export const events: EventSeries[] = [
     kind: 'Treasure Cup',
     url: 'https://en.onepiece-cardgame.com/events/treasure-cup-august-2026.html',
     collectedOn: '2026-12-03',
-    notes: ['Gen Con 2026 had a different prize line-up, so it is counted separately as "Treasure Cup August 2026 (Gen Con version)".'],
+    notes: [
+      'Gen Con 2026 had a different prize line-up, so it is counted separately as "Treasure Cup August 2026 (Gen Con version)".',
+      'Includes the BCG Fest side event Treasure Cups: Utrecht on Saturday Sept 5 (Sunday Sept 6 was already listed) and 3 in Dallas (Sept 19, and two on Sept 20). Source: bcgfest-u-sideevents.html and bcgfest-d-sideevents.html.',
+    ],
     locations: [
       loc('2026-07-30', 'Indianapolis, IN', 'USA', NA, false),
       loc('2026-08-09', 'Oklahoma City, OK', 'USA', NA),
@@ -20,8 +23,12 @@ export const events: EventSeries[] = [
       loc('2026-08-29', 'Kissimmee, FL', 'USA', NA),
       loc('2026-09-13', 'Hampton, VA', 'USA', NA),
       loc('2026-09-27', 'Gatineau, QC', 'Canada', NA),
+      { ...loc('2026-09-19', 'Dallas, TX (BCG Fest, Sat)', 'USA', NA), sourceNote: 'BCG Fest Dallas side event' },
+      { ...loc('2026-09-20', 'Dallas, TX (BCG Fest, Sun 9:00)', 'USA', NA), sourceNote: 'BCG Fest Dallas side event' },
+      { ...loc('2026-09-20', 'Dallas, TX (BCG Fest, Sun 9:45)', 'USA', NA), sourceNote: 'BCG Fest Dallas side event' },
       loc('2026-08-16', 'Zagreb', 'Croatia', EU),
       loc('2026-08-23', 'Malmö', 'Sweden', EU),
+      { ...loc('2026-09-05', 'Utrecht (BCG Fest, Sat)', 'Netherlands', EU), sourceNote: 'BCG Fest Utrecht side event' },
       loc('2026-09-06', 'Utrecht', 'Netherlands', EU),
       loc('2026-09-13', 'Athens', 'Greece', EU),
       loc('2026-09-27', 'Prague', 'Czechia', EU),
@@ -241,12 +248,15 @@ events.push({
 })
 
 // Extra Grand Battle
+const at2 = (r: Region, d: string, c: string, k: string) => ({ ...loc(d, c, k, r), sourceNote: 'BCG Fest side event' })
 events.push(
   {
     id: 'egb-l-2026', name: 'Large Scale Extra Grand Battle 2026', kind: 'Extra Grand Battle',
     url: 'https://en.onepiece-cardgame.com/events/extra-grand-battle-l-2026.html', collectedOn: '2026-12-03',
-    notes: ['Preliminary side events at BCG Fest Dallas and Utrecht (September 2026) are not counted: the page doesn\'t list their prizes.'],
+    notes: ['Includes the BCG Fest side event EGBs with the same prizes: 2 in Utrecht (Sept 5 and 6) and 3 in Dallas (Sept 19, and two on Sept 20). Source: bcgfest-u-sideevents.html and bcgfest-d-sideevents.html.'],
     locations: [
+      at2(EU, '2026-09-05', 'Utrecht (BCG Fest, Sat)', 'Netherlands'), at2(EU, '2026-09-06', 'Utrecht (BCG Fest, Sun)', 'Netherlands'),
+      at2(NA, '2026-09-19', 'Dallas, TX (BCG Fest, Sat)', 'USA'), at2(NA, '2026-09-20', 'Dallas, TX (BCG Fest, Sun 9:00)', 'USA'), at2(NA, '2026-09-20', 'Dallas, TX (BCG Fest, Sun 9:45)', 'USA'),
       ...many(NA, [['2026-11-08', 'Pomona, CA', 'USA'], ['2026-11-14', 'Niagara Falls, ON', 'Canada'], ['2026-11-14', 'Knoxville, TN', 'USA'], ['2026-11-22', 'Oklahoma City, OK', 'USA']]),
       ...many(EU, [['2026-10-04', 'London', 'UK'], ['2026-11-07', 'Utrecht', 'Netherlands'], ['2026-11-08', 'Porto', 'Portugal'], ['2026-11-15', 'Bordeaux', 'France'], ['2026-11-22', 'Bristol', 'UK'], ['2026-11-29', 'Elche', 'Spain']]),
       ...many(OC, [['2026-11-07', 'Sydney', 'Australia']]),
