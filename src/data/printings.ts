@@ -104,3 +104,73 @@ printings.push(
   alt('OP14-033_egb-store', 'OP14-033', 'Perona', 'Extra Grand Battle for Stores 2026 (no texture, differs from the large-scale version)', NEWS + '2026/07/22/WvhsJX2yza1tcTTK/batch_OP14-033.webp'),
   alt('EB02-006_serial', 'EB02-006', 'Yamato', 'Serial Number Card, each copy has a unique number', PRIZE + 'EB02-006.png', 'Serial number'),
 )
+
+// ---- Older events (2023 – 2025) ----
+const SITE = 'https://en.onepiece-cardgame.com'
+const T23 = SITE + '/images/events/2023/officialevents/treasure_cup_february/'
+const TA23 = SITE + '/images/events/2023/treasure_cup_august/'
+const CH23 = SITE + '/images/events/2023/championship/prize/'
+const F24 = SITE + '/images/prize/offline_regional_finalist_cardset_2024_vol2/'
+const W24 = SITE + '/images/prize/offline_regional_winner_cardset_2024_vol2/'
+printings.push(
+  // Treasure Cups 2023
+  alt('ST01-006_tc23', 'ST01-006', 'Tony Tony.Chopper', 'Treasure Cup 2023 Top 64 Alt-Art (also a side event prize)', T23 + 'card_02.png'),
+  alt('ST01-002_tc23', 'ST01-002', 'Usopp', 'Treasure Cup 2023 Top 16 Alt-Art', T23 + 'card_01.png'),
+  alt('ST01-013_tc23', 'ST01-013', 'Roronoa Zoro', 'Treasure Cup 2023 Top 8 Alt-Art', T23 + 'card_03.png'),
+  alt('ST01-001_serial', 'ST01-001', 'Monkey.D.Luffy', 'Serial Number Card, each copy has a unique number', T23 + 'card_04.png', 'Serial number'),
+  alt('OP02-018_tc23', 'OP02-018', 'Marco', 'Treasure Cup 2023 Top 64 Alt-Art', TA23 + 'card_01.png'),
+  alt('ST04-005_tc23', 'ST04-005', 'Queen', 'Treasure Cup 2023 Top 16 Alt-Art', TA23 + 'card_02.png'),
+  alt('OP01-025_tc23', 'OP01-025', 'Roronoa Zoro', 'Treasure Cup 2023 Top 8 Alt-Art', TA23 + 'card_03.png'),
+  alt('OP01-120_serial', 'OP01-120', 'Shanks', 'Serial Number Card, each copy has a unique number (the official pages call it ST01-120)', PRIZE + 'op01-120.png?1', 'Serial number'),
+  // Treasure Cups 2024
+  alt('OP02-098_tc24', 'OP02-098', 'Koby', 'Treasure Cup February 2024 Top 64 Alt-Art', SITE + '/images/events/2024/treasure_cup_feb/OP02-098.png'),
+  alt('ST06-012_tc24', 'ST06-012', 'Monkey.D.Garp', 'Treasure Cup February 2024 Top 16 Alt-Art', SITE + '/images/events/2024/treasure_cup_feb/ST06-012.png'),
+  alt('OP01-121_tc24', 'OP01-121', 'Yamato', 'Treasure Cup May 2024 Top 64', PRIZE + 'op01-121.png'),
+  alt('ST07-010_tc24', 'ST07-010', 'Charlotte Linlin', 'Treasure Cup May 2024 Top 16', PRIZE + 'st07-010.png'),
+  alt('OP01-094_tc24', 'OP01-094', 'Kaido', 'Treasure Cup May 2024 Top 8', PRIZE + 'op01-094.png'),
+  alt('ST12-008_tc24', 'ST12-008', 'Roronoa Zoro', 'Treasure Cup August 2024 Top 64', PRIZE + 'st12-008.png?v2'),
+  alt('OP06-093_tc24', 'OP06-093', 'Perona', 'Treasure Cup August 2024 Top 16', PRIZE + 'op06-093.png?v2'),
+  alt('OP01-070_tc24', 'OP01-070', 'Dracule Mihawk', 'Treasure Cup August 2024 Top 8', PRIZE + 'op01-070.png?v2'),
+  alt('EB01-006_tc24', 'EB01-006', 'Tony Tony.Chopper', 'Treasure Cup November 2024 Top 64', PRIZE + 'eb01-006.png?v2'),
+  alt('EB01-012_tc24', 'EB01-012', 'Cavendish', 'Treasure Cup November 2024 Top 16', PRIZE + 'eb01-012.png?v2'),
+  alt('OP06-069_tc24', 'OP06-069', 'Vinsmoke Reiju', 'Treasure Cup November 2024 Top 8', PRIZE + 'op06-069.png?v2'),
+  // Treasure Cups 2025
+  alt('ST18-003_tc25', 'ST18-003', 'San-Gorou', 'Treasure Cup February 2025 Top 64', PRIZE + 'ST18-003.png'),
+  alt('OP08-084_tc25', 'OP08-084', 'Jack', 'Treasure Cup February 2025 Top 16', PRIZE + 'OP08-084.png'),
+  alt('OP09-002_tc25', 'OP09-002', 'Uta', 'Treasure Cup February 2025 Top 8', PRIZE + 'OP09-002.png'),
+  alt('EB01-048_tc25', 'EB01-048', 'Laboon', 'Treasure Cup May 2025 Top 64 Alt-Art', PRIZE + 'EB01-048.png'),
+  alt('OP08-067_tc25', 'OP08-067', 'Charlotte Pudding', 'Treasure Cup May 2025 Top 16 Alt-Art', PRIZE + 'OP08-067.png'),
+  alt('OP09-069_tc25', 'OP09-069', 'Trafalgar Law', 'Treasure Cup May 2025 Top 8 Alt-Art', PRIZE + 'OP09-069.png'),
+  alt('OP11-004_tc25', 'OP11-004', 'Kujyaku', 'Treasure Cup August 2025 Top 64', PRIZE + 'OP11-004.png'),
+  alt('OP11-010_tc25', 'OP11-010', 'Hibari', 'Treasure Cup August 2025 Top 16', PRIZE + 'OP11-010.png'),
+  alt('OP11-119_tc25', 'OP11-119', 'Koby', 'Treasure Cup August 2025 Top 8', PRIZE + 'OP11-119.png'),
+  // Championship 2023 Regionals
+  alt('OP02-114_rg23', 'OP02-114', 'Borsalino', 'Championship 2023 Regionals (Aug–Sep) Alt-Art', CH23 + 'OP02-114.png?v2'),
+  alt('OP02-096_rg23', 'OP02-096', 'Kuzan', 'Championship 2023 Regionals (Aug–Sep) Alt-Art', CH23 + 'OP02-096.png?v2'),
+  alt('OP02-099_rg23', 'OP02-099', 'Sakazuki', 'Championship 2023 Regionals (Aug–Sep) Alt-Art', CH23 + 'OP02-099.png?v2'),
+  alt('OP02-008_rg23', 'OP02-008', 'Jozu', 'Championship 2023 Regionals (Oct–Dec) Alt-Art', CH23 + 'OP02-008.png'),
+  alt('OP03-013_rg23', 'OP03-013', 'Marco', 'Championship 2023 Regionals (Oct–Dec) Alt-Art', CH23 + 'OP03-013.png'),
+  alt('OP02-004_rg23', 'OP02-004', 'Edward.Newgate', 'Championship 2023 Regionals (Oct–Dec) Alt-Art', CH23 + 'OP02-004.png'),
+  // Championship 2024 Regionals
+  alt('ST10-013_rg24', 'ST10-013', 'Eustass"Captain"Kid', 'Championship 2024 Regionals (Mar–May) Top 64', PRIZE + 'st10-013.png?1'),
+  alt('ST10-010_rg24', 'ST10-010', 'Trafalgar Law', 'Championship 2024 Regionals (Mar–May) Top 16', PRIZE + 'st10-010.png?1'),
+  alt('ST10-006_rg24', 'ST10-006', 'Monkey.D.Luffy', 'Championship 2024 Regionals (Mar–May) Top 8', PRIZE + 'st10-006.png?1'),
+  alt('OP03-112_rg24', 'OP03-112', 'Charlotte Pudding', 'Championship 2024 Regionals (Jun–Oct) Top 64', PRIZE + 'op03-112.png?1'),
+  alt('OP03-123_rg24', 'OP03-123', 'Charlotte Katakuri', 'Championship 2024 Regionals (Jun–Oct) Top 16', PRIZE + 'op03-123.png?1'),
+  alt('OP03-114_rg24', 'OP03-114', 'Charlotte Linlin', 'Championship 2024 Regionals (Jun–Oct) Top 8', PRIZE + 'op03-114.png?1'),
+  alt('ST03-008_F24', 'ST03-008', 'Trafalgar Law', 'Offline Regional Finalist Card Set 2024 Vol. 2', F24 + 'st03-008_off_f.png', 'Finalist'),
+  alt('P-001_F24', 'P-001', 'Monkey.D.Luffy', 'Offline Regional Finalist Card Set 2024 Vol. 2', F24 + 'p-001_off_f.png', 'Finalist'),
+  alt('P-003_F24', 'P-003', 'Eustass"Captain"Kid', 'Offline Regional Finalist Card Set 2024 Vol. 2', F24 + 'p-003_off_f.png', 'Finalist'),
+  alt('P-041_F24', 'P-041', 'Monkey.D.Luffy', 'Offline Regional Finalist Card Set 2024 Vol. 2', F24 + 'p-041_off_f.png', 'Finalist'),
+  alt('ST03-008_C24', 'ST03-008', 'Trafalgar Law', 'Offline Regional Champion Card Set 2024 Vol. 2', W24 + 'st03-008_off_w.png', 'Champion'),
+  alt('P-001_C24', 'P-001', 'Monkey.D.Luffy', 'Offline Regional Champion Card Set 2024 Vol. 2', W24 + 'p-001_off_w.png', 'Champion'),
+  alt('P-003_C24', 'P-003', 'Eustass"Captain"Kid', 'Offline Regional Champion Card Set 2024 Vol. 2', W24 + 'p-003_off_w.png', 'Champion'),
+  alt('P-041_C24', 'P-041', 'Monkey.D.Luffy', 'Offline Regional Champion Card Set 2024 Vol. 2', W24 + 'p-041_off_w.png', 'Champion'),
+  alt('OP03-116_rg24', 'OP03-116', 'Shirahoshi', 'Championship 2024 Regionals (Oct–Jan) Top 64', PRIZE + 'OP03-116.png?1'),
+  alt('OP05-086_rg24', 'OP05-086', 'Nefeltari Vivi', 'Championship 2024 Regionals (Oct–Jan) Top 16', PRIZE + 'OP05-086.png?1'),
+  alt('OP05-091_rg24', 'OP05-091', 'Rebecca', 'Championship 2024 Regionals (Oct–Jan) Top 8', PRIZE + 'OP05-091.png?1'),
+  // Championship 25-26 Regionals Season 1
+  alt('OP09-050_rs1-25', 'OP09-050', 'Nami', 'CS25-26 Regionals Season 1 Top 64', PRIZE + 'OP09-050_Regional.png?v2'),
+  alt('OP09-076_rs1-25', 'OP09-076', 'Roronoa Zoro', 'CS25-26 Regionals Season 1 Top 16', PRIZE + 'OP09-076_Regional.png?v2'),
+  alt('OP09-065_rs1-25', 'OP09-065', 'Sanji', 'CS25-26 Regionals Season 1 Top 8', PRIZE + 'OP09-065_Regional.png?v2'),
+)
