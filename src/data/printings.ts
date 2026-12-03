@@ -176,11 +176,54 @@ printings.push(
 )
 
 // Populations set by hand (replace the calculated total).
+// Regional Finalist Card Sets 25-26 Season 1 (Top 32). Offline and online sets have different stamps.
+const FO25 = SITE + '/images/prize/offline_regional_finalist_cardset_25-26_season1/'
+const FN25 = SITE + '/images/prize/online_regional_finalist_cardset_25-26_season1/'
+const fin25: [string, string, string, Printing['colors']][] = [
+  ['01', 'EB01-043', 'Spandine', ['Black']], ['02', 'OP07-021', 'Urouge', ['Green']],
+  ['03', 'OP09-106', 'Nico Olvia', ['Yellow']], ['04', 'P-078', 'Adio', ['Green']],
+]
+for (const [n, num, name, colors] of fin25) {
+  printings.push({ id: `${num}_F25`, cardNumber: num, name, variant: 'Finalist', category: 'Character', colors,
+    description: 'Offline Regional Finalist Card Set 25-26 Season 1', imageUrl: FO25 + n + '.png' })
+  printings.push({ id: `${num}_OF25`, cardNumber: num, name, variant: 'Finalist', category: 'Character', colors,
+    description: 'Online Regional Finalist Card Set 25-26 Season 1 (online stamp)', imageUrl: FN25 + n + '.png' })
+}
+
+// CS 25-26 Finalist Card Set 1 (Finals Season 1). 6 cards per pack, one of each.
+const CSF1 = SITE + '/images/prize/cs25-26_finalist_card_set/'
+const csf1: [string, string, string, Printing['colors']][] = [
+  ['01', 'OP07-066', 'Tony Tony.Chopper', ['Purple']], ['02', 'OP07-109', 'Monkey.D.Luffy', ['Yellow']],
+  ['03', 'OP10-033', 'Nami', ['Green']], ['04', 'OP10-092', 'Perona', ['Black']],
+  ['05', 'ST15-005', 'Portgas.D.Ace', ['Red']], ['06', 'ST17-003', 'Buggy', ['Blue']],
+]
+for (const [n, num, name, colors] of csf1)
+  printings.push({ id: `${num}_CSF1`, cardNumber: num, name, variant: 'Finalist', category: 'Character', colors,
+    description: 'CS 25-26 Finalist Card Set 1 (Finals Season 1)', imageUrl: CSF1 + n + '.png?v2' })
+
+// Serial cards that come as random pulls from packs. They can't be counted from the official pages.
+printings.push(
+  { id: 'OP08-106_serial', cardNumber: 'OP08-106', name: 'Nami', variant: 'Serial number', category: 'Character', colors: ['Yellow'],
+    description: 'Serial Number Card, random pull from the CS 26-27 Celebration Pack',
+    imageUrl: NEWS + '2026/07/30/gAhC44oXjIIvlwBS/batch_OP_serial_nami.webp',
+    otherSources: [
+      { label: 'CS 26-27 Celebration Pack (random pull)', url: 'https://en.onepiece-cardgame.com/events/26-27_Finals_Season_2.html', note: 'Packs are given at Finals (Top 512 and other tiers) and on the Finals side-event prize wall. 2 cards per pack.' },
+    ] },
+  { id: 'OP07-109_serial', cardNumber: 'OP07-109', name: 'Monkey.D.Luffy', variant: 'Serial number', category: 'Character', colors: ['Yellow'],
+    description: 'Serial Number Card, random pull from the Championship 2024 Event Pack',
+    imageUrl: SITE + '/images/prize/cs2024_event_pack/02.png',
+    otherSources: [
+      { label: 'Championship 2024 Event Pack (random pull)', url: 'https://en.onepiece-cardgame.com/events/2024/championship/finals.php', note: 'Event Packs (2 cards per pack) were given at the Championship 2024 Finals: 2 per player for participation, more for higher placings.' },
+    ] },
+)
+
 const overrides: Record<string, Printing['populationOverride']> = {}
 for (const p of printings) if (overrides[p.id]) p.populationOverride = overrides[p.id]
 
 // Notes shown next to the population.
 const popNotes: Record<string, string> = {
   'EB02-006_serial': '(Also given in Local EGB)',
+  'OP08-106_serial': '(Given in random packs)',
+  'OP07-109_serial': '(Given in random packs)',
 }
 for (const p of printings) if (popNotes[p.id]) p.populationNote = popNotes[p.id]

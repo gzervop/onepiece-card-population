@@ -9,6 +9,7 @@ const at = (region: Region, date: string, city: string, country = ''): EventLoca
 const web = (region: Region, date: string): EventLocation => ({ date, city: 'Online', country: 'Online', region })
 const one = (printingId: string) => [{ printingId, copiesPerPlayer: 1 }]
 const set = (...ids: string[]) => ids.map(printingId => ({ printingId, copiesPerPlayer: 1 }))
+const FIN25 = ['EB01-043_F25', 'OP07-021_F25', 'OP09-106_F25', 'P-078_F25']
 const B = 'https://en.onepiece-cardgame.com/events/'
 const ON = '2026-12-03'
 
@@ -148,7 +149,7 @@ export const olderEvents: EventSeries[] = [
       { label: 'Top 8', playersPerEvent: 8, items: set('OP05-091_rg24', 'OP01-120_serial') },
     ] },
   { id: 'rg-25-26-s1', name: 'Regionals Season 1 (25-26)', kind: 'Regionals', url: B + '2025/championship/offline_regional_season1.php', collectedOn: ON,
-    notes: ['Includes two pre-season Regionals at ONE PIECE DAY Dallas (March 8 and 9, 2025). The Finalist and Champion card sets have no card numbers on the page, so they are not listed yet.'],
+    notes: ['Includes two pre-season Regionals at ONE PIECE DAY Dallas (March 8 and 9, 2025). The Champion card set is not listed yet.'],
     locations: [at(NA, '2025-03-08', 'Dallas, TX', 'USA'), at(NA, '2025-03-09', 'Dallas, TX', 'USA'), at(NA, '2025-04-12', 'Pasadena, CA', 'USA'), at(NA, '2025-04-12', 'Virginia Beach, VA', 'USA'), at(NA, '2025-04-19', 'Peoria, IL', 'USA'),
       at(NA, '2025-04-26', 'Montréal, QC', 'Canada'), at(NA, '2025-06-07', 'Shreveport, LA', 'USA'), at(NA, '2025-06-14', 'Oviedo, FL', 'USA'), at(NA, '2025-06-21', 'Las Vegas, NV', 'USA'), at(NA, '2025-06-28', 'Toronto, ON', 'Canada'),
       at(EU, '2025-03-22', 'Glasgow', 'UK'), at(EU, '2025-03-29', 'Munich', 'Germany'), at(EU, '2025-03-29', 'Elche', 'Spain'), at(EU, '2025-04-12', 'Peristeri', 'Greece'), at(EU, '2025-04-12', 'London', 'UK'), at(EU, '2025-04-19', 'Rungis', 'France'),
@@ -157,6 +158,7 @@ export const olderEvents: EventSeries[] = [
       at(OC, '2025-03-22', 'Brisbane', 'Australia'), at(OC, '2025-04-26', 'Perth', 'Australia'), at(OC, '2025-06-21', 'Hurstville', 'Australia')],
     prizeTiers: [
       { label: 'Top 64', playersPerEvent: 64, items: one('OP09-050_rs1-25') },
+      { label: 'Top 32', playersPerEvent: 32, items: set(...FIN25) },
       { label: 'Top 16', playersPerEvent: 16, items: one('OP09-076_rs1-25') },
       { label: 'Top 8', playersPerEvent: 8, items: set('OP09-065_rs1-25', 'OP07-119_serial') },
     ] },
@@ -206,6 +208,7 @@ export const olderEvents: EventSeries[] = [
     locations: [web(NA, '2025-05-03'), web(NA, '2025-05-10'), web(NA, '2025-05-24'), web(NA, '2025-05-31'), web(OC, '2025-05-03'), web(OC, '2025-06-01')],
     prizeTiers: [
       { label: 'Top 64', playersPerEvent: 64, items: one('OP09-050_rs1-25') },
+      { label: 'Top 32', playersPerEvent: 32, items: set(...FIN25.map(id => id.replace('_F25', '_OF25'))) },
       { label: 'Top 16', playersPerEvent: 16, items: one('OP09-076_rs1-25') },
       { label: 'Top 8', playersPerEvent: 8, items: set('OP09-065_rs1-25', 'OP07-119_serial') },
     ] },

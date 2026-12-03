@@ -8,7 +8,7 @@ const MIRROR = mirrored as Record<string, string>
 /** Local copy for images the official site blocks on other websites, else the official URL. */
 const imgSrc = (c: CardView) => MIRROR[c.id] ?? c.imageUrl
 const ALL_CARDS = buildCards()
-const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store event']
+const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store Championship', 'Store event']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))]
 const REGIONS: Region[] = ['North America', 'Europe', 'Oceania', 'Latin America']
@@ -122,6 +122,13 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
                 </span>
                 {o.regions.length > 0 && <span className="regions">{o.regions.join(', ')}</span>}
                 {o.event.notes?.map(n => <span key={n} className="note">{n}</span>)}
+              </li>
+            ))}
+            {card.otherSources?.map((o, i) => (
+              <li key={`o${i}`}>
+                {o.url ? <a href={o.url} target="_blank" rel="noreferrer">{o.label}</a> : <b>{o.label}</b>}
+                <span className="calc">Random pull, not countable from the official site</span>
+                {o.note && <span className="note">{o.note}</span>}
               </li>
             ))}
           </ul>
@@ -246,7 +253,7 @@ export default function App() {
                     <span className="name">{c.name}</span>
                     <span className="pop"><b>{fmt(c.population)}</b> {c.populationOverride ? 'copies, set by hand' : c.population !== null && (c.partial ? 'copies, at least' : 'copies')}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
                     {narrowed(f) && <span className="sel">{fmt(selectionPopulation(c, f))} in this selection</span>}
-                    <span className="from">{[...new Set(c.obtain.map(o => `${o.event.name} · ${o.tier.label}`))].join('; ')}</span>
+                    <span className="from">{[...new Set([...c.obtain.map(o => `${o.event.name} · ${o.tier.label}`), ...(c.otherSources ?? []).map(o => o.label)])].join('; ')}</span>
                   </div>
                 </button>
               </li>

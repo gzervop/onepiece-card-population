@@ -40,9 +40,11 @@ export interface Printing {
   populationOverride?: { value: number; note: string }
   /** Short note shown next to the population, e.g. "(Also given in Local EGB)". */
   populationNote?: string
+  /** Ways to get the card that can't be counted, e.g. a random pull from an event pack. */
+  otherSources?: { label: string; url?: string; note?: string }[]
 }
 
-export type EventKind = 'Treasure Cup' | 'Regionals' | 'Extra Grand Battle' | 'Finals' | 'Store event'
+export type EventKind = 'Treasure Cup' | 'Regionals' | 'Extra Grand Battle' | 'Finals' | 'Store Championship' | 'Store event'
 
 export interface EventLocation {
   date: string // ISO date of the first day

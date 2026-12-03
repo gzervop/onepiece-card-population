@@ -62,7 +62,7 @@ export function buildCards(): CardView[] {
       obtain,
       calculated,
       population: p.populationOverride ? p.populationOverride.value : calculated,
-      partial: !p.populationOverride && obtain.some(o => o.copies === null),
+      partial: !p.populationOverride && (obtain.some(o => o.copies === null) || !!p.otherSources?.length),
     }
   })
 }
