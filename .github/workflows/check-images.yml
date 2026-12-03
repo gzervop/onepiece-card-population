@@ -1,0 +1,21 @@
+name: Check card images
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-images.mjs
+      - name: Save report to the image-report branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git checkout -B image-report
+          git add -f reports
+          git commit -m "Image check report"
+          git push -f origin image-report
