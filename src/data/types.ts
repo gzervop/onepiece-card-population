@@ -38,6 +38,8 @@ export interface Printing {
   description?: string
   /** A population set by hand; replaces the calculated total. */
   populationOverride?: { value: number; note: string }
+  /** Short note shown next to the population, e.g. "(Also given in Local EGB)". */
+  populationNote?: string
 }
 
 export type EventKind = 'Treasure Cup' | 'Regionals' | 'Extra Grand Battle' | 'Finals' | 'Store event'

@@ -176,7 +176,11 @@ printings.push(
 )
 
 // Populations set by hand (replace the calculated total).
-const overrides: Record<string, Printing['populationOverride']> = {
-  'EB02-006_serial': { value: 5000, note: 'Set by hand on 3 Dec 2026' },
-}
+const overrides: Record<string, Printing['populationOverride']> = {}
 for (const p of printings) if (overrides[p.id]) p.populationOverride = overrides[p.id]
+
+// Notes shown next to the population.
+const popNotes: Record<string, string> = {
+  'EB02-006_serial': '(Also given in Local EGB)',
+}
+for (const p of printings) if (popNotes[p.id]) p.populationNote = popNotes[p.id]

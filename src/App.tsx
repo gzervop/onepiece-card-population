@@ -106,6 +106,7 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
           <div className="big">
             <span className="big-n">{fmt(card.population)}</span>
             <span>{card.populationOverride ? 'copies (set by hand)' : card.partial && card.population !== null ? 'copies at least' : 'copies given out'}</span>
+            {card.populationNote && <span className="pnote">{card.populationNote}</span>}
           </div>
           {card.populationOverride && <p className="manual">{card.populationOverride.note}. Calculated from the event pages: {fmt(card.calculated)}{card.partial || card.obtain.some(o => o.copies === null) ? ' (at least)' : ''}.</p>}
           <h3>How to get it</h3>
@@ -243,7 +244,7 @@ export default function App() {
                   <div className="info">
                     <span className="meta">{c.cardNumber} · {c.variant}</span>
                     <span className="name">{c.name}</span>
-                    <span className="pop"><b>{fmt(c.population)}</b> {c.populationOverride ? 'copies, set by hand' : c.population !== null && (c.partial ? 'copies, at least' : 'copies')}</span>
+                    <span className="pop"><b>{fmt(c.population)}</b> {c.populationOverride ? 'copies, set by hand' : c.population !== null && (c.partial ? 'copies, at least' : 'copies')}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
                     {narrowed(f) && <span className="sel">{fmt(selectionPopulation(c, f))} in this selection</span>}
                     <span className="from">{[...new Set(c.obtain.map(o => `${o.event.name} · ${o.tier.label}`))].join('; ')}</span>
                   </div>
