@@ -9,6 +9,8 @@ export interface ObtainLine {
   /** Events counted (locations with the standard prize line-up). */
   eventCount: number
   regions: Region[]
+  /** Events in eventCount that were added manually (not on the official page). */
+  manualCount: number
   /** null when the official site doesn't give enough to count. */
   copies: number | null
 }
@@ -33,6 +35,7 @@ function linesFor(p: Printing): ObtainLine[] {
           event, tier, copiesPerPlayer: item.copiesPerPlayer,
           eventCount: counted.length,
           regions: [...new Set(counted.map(l => l.region))],
+          manualCount: counted.filter(l => l.source === 'manual').length,
           copies: known ? tier.playersPerEvent! * item.copiesPerPlayer * counted.length : null,
         })
       }

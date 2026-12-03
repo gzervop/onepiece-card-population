@@ -47,6 +47,9 @@ export interface EventLocation {
   region: Region
   /** False when the page says this location gives out different prizes. */
   standardPrizes?: boolean
+  /** 'manual' = added by us, not listed on the official page. Defaults to 'official'. */
+  source?: 'official' | 'manual'
+  sourceNote?: string
 }
 
 export interface PrizeItem {

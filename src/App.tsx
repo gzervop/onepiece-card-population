@@ -47,13 +47,15 @@ function applyFilters(cards: CardView[], f: Filters) {
   return out
 }
 
-function CardImage({ card }: { card: CardView }) {
+function CardImage({ card, withLink = false }: { card: CardView; withLink?: boolean }) {
   const [failed, setFailed] = useState(false)
   if (failed) {
     return (
       <div className="ph" aria-label={`${card.name} image unavailable`}>
         <span className="ph-num">{card.cardNumber}</span>
         <span>{card.variant}</span>
+        <span className="ph-note">This image can't be shown here</span>
+        {withLink && <a className="ph-link" href={card.imageUrl} target="_blank" rel="noreferrer">View on official site</a>}
       </div>
     )
   }
@@ -70,7 +72,7 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
     <div className="overlay" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="dt" onClick={e => e.stopPropagation()}>
         <button className="close" onClick={onClose} aria-label="Close">×</button>
-        <div className="sheet-img"><CardImage card={card} /></div>
+        <div className="sheet-img"><CardImage card={card} withLink /></div>
         <div className="sheet-body">
           <p className="meta">{card.cardNumber} · {card.variant}{card.colors ? ` · ${card.colors.join('/')}` : ''}</p>
           <h2 id="dt">{card.name}</h2>
@@ -88,7 +90,7 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
                 <span className="calc">
                   {o.copies === null
                     ? 'Not countable from the official site'
-                    : `${o.tier.playersPerEvent} ${o.tier.playersPerEvent === 1 ? "player" : "players"} × ${o.copiesPerPlayer} × ${o.eventCount} events = ${o.copies.toLocaleString()}`}
+                    : `${o.tier.playersPerEvent} ${o.tier.playersPerEvent === 1 ? "player" : "players"} × ${o.copiesPerPlayer} × ${o.eventCount} events = ${o.copies.toLocaleString()}${o.manualCount ? ` (includes ${o.manualCount} events added manually)` : ''}`}
                 </span>
                 {o.regions.length > 0 && <span className="regions">{o.regions.join(', ')}</span>}
                 {o.event.notes?.map(n => <span key={n} className="note">{n}</span>)}

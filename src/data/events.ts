@@ -157,8 +157,12 @@ events.push(
   {
     id: 'tc-may-2026', name: 'Treasure Cup May 2026', kind: 'Treasure Cup',
     url: 'https://en.onepiece-cardgame.com/events/treasure-cup-may-2026.html', collectedOn: '2026-12-03',
-    notes: ['São Paulo had two separate events (May and July); both are counted.'],
+    notes: [
+      'São Paulo had two separate events (May and July); both are counted.',
+      'Includes 3 Europe events on 29, 30 and 31 May 2026 that are not listed on the official page (added manually).',
+    ],
     locations: [
+      ...[29, 30, 31].map(d => ({ ...loc(`2026-05-${d}`, 'Not listed', 'Europe', EU), source: 'manual' as const, sourceNote: 'Not on the official page; added manually' })),
       ...many(NA, [['2026-05-16', 'Toronto, ON', 'Canada'], ['2026-05-22', 'Orlando, FL', 'USA'], ['2026-06-13', 'Toronto, ON', 'Canada'], ['2026-06-14', 'Los Angeles, CA', 'USA'], ['2026-06-20', 'Peoria, IL', 'USA'], ['2026-06-27', 'Toronto, ON', 'Canada'], ['2026-07-11', 'Hampton, VA', 'USA'], ['2026-07-25', 'Peoria, IL', 'USA']]),
       ...many(OC, [['2026-05-10', 'Brisbane', 'Australia'], ['2026-05-24', 'Hurstville', 'Australia'], ['2026-06-07', 'Perth', 'Australia']]),
       ...many(EU, [['2026-05-03', 'Warsaw', 'Poland'], ['2026-05-10', 'Sabadell', 'Spain'], ['2026-05-24', 'Venice', 'Italy'], ['2026-06-07', 'Lucca', 'Italy'], ['2026-06-28', 'Labège', 'France'], ['2026-07-04', 'Bielefeld', 'Germany'], ['2026-07-12', 'Utrecht', 'Netherlands'], ['2026-07-19', 'Wolverhampton', 'UK'], ['2026-07-26', 'Sofia', 'Bulgaria']]),
