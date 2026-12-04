@@ -89,25 +89,28 @@ function CardImage({ card, withLink = false }: { card: CardView; withLink?: bool
   return <img src={imgSrc(card)} alt={`${card.name} ${card.cardNumber}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
 }
 
-function RelatedList({ title, cards, onPick }: { title: string; cards: CardView[]; onPick: (c: CardView) => void }) {
+function RelatedStrip({ title, cards, onPick }: { title: string; cards: CardView[]; onPick: (c: CardView) => void }) {
   if (!cards.length) return null
   return (
-    <>
-      <h3>{title}</h3>
-      <ul className="related">
+    <section className="d-sec">
+      <h3>{title} <span className="d-count">{cards.length}</span></h3>
+      <ul className="strip">
         {cards.map(c => (
           <li key={c.id}>
-            <button onClick={() => onPick(c)}>
-              <span className="rel-img"><CardImage card={c} /></span>
-              <span className="rel-text"><b>{c.cardNumber} {c.name}</b><span>{c.variant} · {c.description}</span><span className="rel-n">{fmt(c.population)} copies</span></span>
+            <button onClick={() => onPick(c)} title={`${c.cardNumber} ${c.name} · ${c.description ?? c.variant}`}>
+              <span className="strip-img"><CardImage card={c} /></span>
+              <span className="strip-num">{c.cardNumber}</span>
+              <span className={`vchip v-${slug(c.variant)}`}>{c.variant}</span>
+              <span className="strip-n">{fmt(c.population)}</span>
             </button>
           </li>
         ))}
       </ul>
-    </>
+    </section>
   )
 }
 
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 const SET_VARIANTS = new Set(['Finalist', 'Champion', 'Winner promo'])
 function relatedOf(card: CardView) {
   const variants = ALL_CARDS.filter(c => c.id !== card.id && c.cardNumber === card.cardNumber)
@@ -117,55 +120,110 @@ function relatedOf(card: CardView) {
   return { variants, sameSet }
 }
 
+function ObtainRow({ o }: { o: ObtainLine }) {
+  const estimated = o.copies === null && o.est
+  const value = o.copies !== null ? o.copies.toLocaleString() : o.est ? `~${o.est.mid.toLocaleString()}` : '?'
+  const calc = o.copies === null
+    ? o.est ? `${o.tier.playersPerEvent} × ${o.copiesPerPlayer} × ~${o.event.estimate!.events} events (range ${o.est.low.toLocaleString()}–${o.est.high.toLocaleString()})` : 'Not countable from the official site'
+    : `${o.tier.playersPerEvent} ${o.tier.playersPerEvent === 1 ? 'player' : 'players'} × ${o.copiesPerPlayer} × ${o.eventCount} ${o.eventCount === 1 ? 'event' : 'events'}${o.manualCount ? ` (incl. ${o.manualCount} added by hand)` : ''}`
+  return (
+    <li className={estimated ? 'is-est' : o.copies === null ? 'is-unknown' : ''}>
+      <div className="row-main">
+        <div className="row-what">
+          <a href={o.event.url} target="_blank" rel="noreferrer">{o.event.name}</a>
+          <div className="row-tags">
+            <span className="tag tag-tier">{o.tier.label}</span>
+            <span className="tag">{o.event.kind}</span>
+            {estimated && <span className="tag tag-est">Estimate</span>}
+            {o.regions.map(r => <span key={r} className="tag tag-region">{r}</span>)}
+          </div>
+        </div>
+        <div className="row-n">{value}<small>copies</small></div>
+      </div>
+      <div className="row-calc">{calc}</div>
+      {o.event.notes && o.event.notes.length > 0 && (
+        <details className="row-notes"><summary>Notes</summary>{o.event.notes.map(n => <p key={n}>{n}</p>)}</details>
+      )}
+    </li>
+  )
+}
+
 function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void; onPick: (c: CardView) => void }) {
   const { variants, sameSet } = relatedOf(card)
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = '' }
   }, [onClose])
+  const counted = card.obtain.filter(o => o.copies !== null)
+  const sorted = [...card.obtain].sort((x, y) => (y.copies ?? y.est?.mid ?? -1) - (x.copies ?? x.est?.mid ?? -1))
+  const popLabel = card.populationOverride
+    ? (card.populationOverride.note.startsWith('Serial print run') ? 'Serial print run' : 'Set by hand')
+    : card.partial && card.population !== null ? 'Counted, at least' : 'Counted copies'
   return (
     <div className="overlay" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="dt" onClick={e => e.stopPropagation()}>
-        <button className="close" onClick={onClose} aria-label="Close">×</button>
-        <div className="sheet-img"><CardImage card={card} withLink /></div>
-        <div className="sheet-body">
-          <p className="meta">{card.cardNumber} · {card.variant}{card.colors ? ` · ${card.colors.join('/')}` : ''}</p>
-          <h2 id="dt">{card.name}</h2>
-          {card.description && <p>{card.description}</p>}
-          <div className="big">
-            <span className="big-n">{fmt(card.population)}</span>
-            <span>{card.populationOverride ? (card.populationOverride.note.startsWith('Serial print run') ? 'copies (serial print run)' : 'copies (set by hand)') : card.partial && card.population !== null ? 'copies at least' : 'copies given out'}</span>
-            {card.populationNote && <span className="pnote">{card.populationNote}</span>}
+        <header className="d-head">
+          <div className="d-title">
+            <p className="d-meta">
+              <span className="d-num">{card.cardNumber}</span>
+              <span className={`vchip v-${slug(card.variant)}`}>{card.variant}</span>
+              {card.colors?.map(c => <span key={c} className={`dot c-${slug(c)}`} title={c} />)}
+            </p>
+            <h2 id="dt">{card.name}</h2>
           </div>
-          {card.estimate && <p className="est">Estimate including Store Championships and side events: ~{card.estimate.mid.toLocaleString()} (range {card.estimate.low.toLocaleString()}–{card.estimate.high.toLocaleString()}). This is a rough estimate, not an official count.</p>}
-          {card.populationOverride && <p className="manual">{card.populationOverride.note}. Calculated from the event pages: {fmt(card.calculated)}{card.partial || card.obtain.some(o => o.copies === null) ? ' (at least)' : ''}.</p>}
-          <h3>How to get it</h3>
-          <ul className="obtain">
-            {card.obtain.map((o, i) => (
-              <li key={i}>
-                <a href={o.event.url} target="_blank" rel="noreferrer">{o.event.name}</a>
-                <span className="tier">{o.tier.label}</span>
-                <span className="calc">
-                  {o.copies === null
-                    ? o.est ? `Estimate: ${o.tier.playersPerEvent} × ${o.copiesPerPlayer} × ~${o.event.estimate!.events} events = ~${o.est.mid.toLocaleString()} (${o.est.low.toLocaleString()}–${o.est.high.toLocaleString()})` : 'Not countable from the official site'
-                    : `${o.tier.playersPerEvent} ${o.tier.playersPerEvent === 1 ? "player" : "players"} × ${o.copiesPerPlayer} × ${o.eventCount} events = ${o.copies.toLocaleString()}${o.manualCount ? ` (includes ${o.manualCount} events added manually)` : ''}`}
-                </span>
-                {o.regions.length > 0 && <span className="regions">{o.regions.join(', ')}</span>}
-                {o.event.notes?.map(n => <span key={n} className="note">{n}</span>)}
-              </li>
-            ))}
-            {card.otherSources?.map((o, i) => (
-              <li key={`o${i}`}>
-                {o.url ? <a href={o.url} target="_blank" rel="noreferrer">{o.label}</a> : <b>{o.label}</b>}
-                <span className="calc">Not countable from the official site</span>
-                {o.note && <span className="note">{o.note}</span>}
-              </li>
-            ))}
-          </ul>
-          <RelatedList title="Given together in the same set" cards={sameSet} onPick={onPick} />
-          <RelatedList title="Other versions of this card" cards={variants} onPick={onPick} />
-          {card.imageUrl.startsWith("http") && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image</a>}
+          <button className="close" onClick={onClose} aria-label="Close">×</button>
+        </header>
+        <div className="d-grid">
+          <aside className="d-side">
+            <div className="sheet-img"><CardImage card={card} withLink /></div>
+            {card.imageUrl.startsWith('http') && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image ↗</a>}
+          </aside>
+          <div className="d-main">
+            {card.description && <p className="d-desc">{card.description}</p>}
+            <div className="stats">
+              <div className="stat stat-main">
+                <span className="stat-n">{fmt(card.population)}</span>
+                <span className="stat-l">{popLabel}</span>
+                {card.populationNote && <span className="stat-s">{card.populationNote}</span>}
+              </div>
+              {card.estimate && (
+                <div className="stat stat-est">
+                  <span className="stat-n">~{card.estimate.mid.toLocaleString()}</span>
+                  <span className="stat-l">With estimates</span>
+                  <span className="stat-s">Range {card.estimate.low.toLocaleString()}–{card.estimate.high.toLocaleString()}</span>
+                </div>
+              )}
+              <div className="stat">
+                <span className="stat-n">{card.obtain.length + (card.otherSources?.length ?? 0)}</span>
+                <span className="stat-l">{card.obtain.length + (card.otherSources?.length ?? 0) === 1 ? 'Way to get it' : 'Ways to get it'}</span>
+                <span className="stat-s">{counted.length} counted</span>
+              </div>
+            </div>
+            {card.populationOverride && <p className="manual">{card.populationOverride.note}. Calculated from the event pages: {fmt(card.calculated)}{card.partial || card.obtain.some(o => o.copies === null) ? ' (at least)' : ''}.</p>}
+            {card.estimate && <p className="est">Estimates cover events whose number isn’t published, like Store Championships and side events. They are rough, not official counts.</p>}
+            <section className="d-sec">
+              <h3>How to get it</h3>
+              <ul className="obtain">
+                {sorted.map((o, i) => <ObtainRow key={i} o={o} />)}
+                {card.otherSources?.map((o, i) => (
+                  <li key={`o${i}`} className="is-unknown">
+                    <div className="row-main">
+                      <div className="row-what">
+                        {o.url ? <a href={o.url} target="_blank" rel="noreferrer">{o.label}</a> : <b>{o.label}</b>}
+                        <div className="row-tags"><span className="tag">Not countable</span></div>
+                      </div>
+                      <div className="row-n">?<small>copies</small></div>
+                    </div>
+                    {o.note && <div className="row-calc">{o.note}</div>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <RelatedStrip title="Given together in the same set" cards={sameSet} onPick={onPick} />
+            <RelatedStrip title="Other versions of this card" cards={variants} onPick={onPick} />
+          </div>
         </div>
       </div>
     </div>
