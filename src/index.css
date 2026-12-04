@@ -128,3 +128,13 @@ h1{font:400 clamp(38px,6vw,68px)/1 'Pirata One',Anton,serif;margin:0 0 10px;text
 .done{background:var(--sea)!important}
 .chip[aria-pressed=true],.filters .chip[aria-pressed=true]{color:light-dark(#fff,#0b1724)}
 @media(max-width:600px){.sun{right:-20px;bottom:30px;opacity:.6}.gulls{display:none}.head{align-items:flex-start}.wheel{width:48px;margin-top:6px}.kicker{font-size:11px}}
+
+/* Header art (supplied by the site owner) */
+.top{background:linear-gradient(180deg,#0d2a4a 0%,#173f66 100%)}
+.hero{position:absolute;top:0;right:0;bottom:0;width:min(55%,900px);background:url(./assets/header.webp) 38% 12%/cover no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%);mask-image:linear-gradient(90deg,transparent 0,#000 22%)}
+.top::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgb(13 42 74/.9) 0,rgb(13 42 74/.6) 45%,rgb(13 42 74/0) 62%);pointer-events:none}
+.head{z-index:1}.waves{z-index:1}
+h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
+.lede{text-shadow:0 1px 3px rgb(0 0 0/.6)}
+@media(max-width:700px){.hero{width:100%;-webkit-mask-image:none;mask-image:none;background-position:36% 28%}.top::after{background:rgb(13 42 74/.62)}}

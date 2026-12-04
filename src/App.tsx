@@ -160,10 +160,7 @@ export default function App() {
   return (
     <>
       <header className="top">
-        <div className="sky" aria-hidden="true">
-          <span className="sun" />
-          <svg className="gulls" viewBox="0 0 120 40"><path d="M10 20q6-7 12 0q6-7 12 0M60 10q5-6 10 0q5-6 10 0M92 26q4-5 8 0q4-5 8 0" /></svg>
-        </div>
+        <div className="hero" aria-hidden="true" />
         <div className="wrap head">
           <svg className="wheel" viewBox="0 0 100 100" aria-hidden="true">
             <g fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
