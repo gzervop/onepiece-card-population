@@ -12,6 +12,11 @@ const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', '
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Other alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card']
 const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))].sort((a, b) => VARIANT_ORDER.indexOf(a) - VARIANT_ORDER.indexOf(b))
+const VARIANT_GROUPS: { label: string; match: (v: Variant) => boolean }[] = [
+  { label: 'Alt arts', match: v => v.endsWith('alt art') },
+  { label: 'Finalist, champion and promo cards', match: v => ['Finalist', 'Champion', 'Promo', 'Winner promo'].includes(v) },
+  { label: 'Serials, trophies and others', match: v => !v.endsWith('alt art') && !['Finalist', 'Champion', 'Promo', 'Winner promo'].includes(v) },
+]
 const REGIONS: Region[] = ['North America', 'Europe', 'Oceania', 'Latin America', 'Japan']
 const TIERS = [...new Set(events.flatMap(e => e.prizeTiers.map(t => t.label)))]
 
@@ -308,9 +313,17 @@ export default function App() {
           </fieldset>
           <fieldset>
             <legend>Variant</legend>
-            <div className="chips">
-              {VARIANTS.map(v => <button key={v} className="chip" aria-pressed={f.variants.includes(v)} onClick={() => set('variants', toggle(f.variants, v))}>{v}</button>)}
-            </div>
+            {VARIANT_GROUPS.map(g => {
+              const vs = VARIANTS.filter(v => g.match(v))
+              return vs.length > 0 && (
+                <div key={g.label} className="subgroup">
+                  <div className="sublabel">{g.label}</div>
+                  <div className="chips">
+                    {vs.map(v => <button key={v} className="chip" aria-pressed={f.variants.includes(v)} onClick={() => set('variants', toggle(f.variants, v))}>{v.replace(/ alt art$/, '')}</button>)}
+                  </div>
+                </div>
+              )
+            })}
           </fieldset>
           <fieldset>
             <legend>Year</legend>

@@ -645,5 +645,22 @@ events.push(
   uncutSide('side-uncut-finals-26-27-s1', 'Side event prize wall: Finals 26-27 Season 1 (uncut sheets)', SC + 'Finals-2026s1-side.html', 'finals-s1-26-27', ['UNCUT_OP-13', 'UNCUT_OP14-EB04', 'UNCUT_OP-15']),
 )
 
+// Casual store events, added only for their Winner promos. Store counts aren't published, so they're not countable.
+const storeWin = (id: string, name: string, url: string, from: string, to: string, items: { printingId: string; copiesPerPlayer: number }[], note: string): EventSeries =>
+  ({ id, name, kind: 'Store event', url, collectedOn: '2026-12-04', notes: [note, 'Held at stores; the official site doesn\'t publish how many, so the population is unknown.'],
+    locations: [], storeEventPeriod: { from, to }, prizeTiers: [{ label: 'Winner (each store)', playersPerEvent: 1, items }] })
+const pack = (ids: string[]) => ids.map(printingId => ({ printingId, copiesPerPlayer: 1 / ids.length }))
+events.push(
+  storeWin('store-spr-2022', 'Super Pre-Release Event 2022', SC + '2022/officialevents/super_pre-release.php', '2022-09-30', '2022-10-06', one('P-001_spr22'), 'The Winner got the Silver Foil P-001 Luffy; every player got the regular P-001.'),
+  storeWin('store-pr-op04', 'OP-04 Pre-Release Tournament', SC + '2023/store_tournament_op04', '2023-09-15', '2023-09-21', one('P-036_pr04'), 'The Winner got the Silver Foil + Gold Stamp P-036 Luffy.'),
+  storeWin('store-1st-anniv', '1st Anniversary Tournament', SC + '2023/1st_anniversary_tournament', '2023-12-08', '2023-12-29', one('P-041_1st'), 'The Winner got the Silver Foil + Gold Stamp P-041 Luffy.'),
+  storeWin('store-pr-op06', 'OP-06 Pre-Release Tournament', SC + '2024/store_tournament_op06/', '2024-03-08', '2024-03-14', one('P-045_pr06'), 'The Winner got the Silver Foil + Gold Stamp P-045 Zoro.'),
+  storeWin('store-ny-2025', '2025 New Year Event', SC + '2025/new_year_event/', '2025-01-17', '2025-02-16', one('ST01-007_ny25'), 'The Winner got the ST01-007 Nami Winner version.'),
+  storeWin('store-bdp-st23-28', 'Beginners Deck Party [ST-23]~[ST-28]', SC + '2025/deckbattle_st23-28/', '2025-06-06', '2025-06-27',
+    pack(['OP06-101_bdp', 'EB01-027_bdp', 'ST16-005_bdp', 'OP09-002_bdp', 'OP09-069_bdp', 'OP10-085_bdp']), 'The Winner got 1 Winner Pack (1 card, 6 types, silver foil).'),
+  storeWin('store-3rd-anniv', '3rd Anniversary Event', SC + '2025/store_tournament_op13/', '2025-10-31', '2025-11-20', ['ST01-012_3rd', 'OP07-053_3rd', 'OP09-027_3rd'].map(printingId => ({ printingId, copiesPerPlayer: 1 })), 'The page lists 3 Silver Foil + Gold Stamp cards under Winner (Luffy, Ace, Sabo).'),
+  storeWin('store-heroines-2026', 'Heroines Battle', SC + '2026/heroines-battle/', '2026-02-27', '2026-03-22', pack(['P-111_hb', 'P-112_hb', 'P-113_hb']), 'The Winner got 1 Winner Pack (1 card, 3 types).'),
+)
+
 // Random packs at the Championship Finals, shown as equal-odds estimates (see packs.ts).
 events.push(...packEvents(events))

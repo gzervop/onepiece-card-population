@@ -391,6 +391,25 @@ printings.push(
     ] },
 )
 
+// Winner promos from casual store events (added on request; store counts aren't published, so they're not countable).
+const EV = SITE + '/images/events/'
+const wp = (id: string, num: string, name: string, desc: string, img: string, cat: Printing['category'] = 'Character'): Printing =>
+  ({ id, cardNumber: num, name, variant: 'Winner promo', category: cat, description: desc, imageUrl: img })
+printings.push(
+  wp('P-001_spr22', 'P-001', 'Monkey.D.Luffy', 'Super Pre-Release Event 2022 Winner Card (Silver Foil Ver.)', EV + '2022/officialevents/super_pre-release/card_06.png', 'Leader'),
+  wp('P-036_pr04', 'P-036', 'Monkey.D.Luffy', 'OP-04 Pre-Release Tournament Winner (Silver Foil + Gold Stamp)', EV + '2023/store_tournament_op04/card_02.png?1'),
+  wp('P-041_1st', 'P-041', 'Monkey.D.Luffy', '1st Anniversary Tournament Winner (Silver Foil + Gold Stamp)', PRIZE + 'P-041.png?v2'),
+  wp('P-045_pr06', 'P-045', 'Roronoa Zoro', 'OP-06 Pre-Release Tournament Winner (Silver Foil + Gold Stamp)', EV + '2024/store_tournament_op06/card_02.png?1'),
+  wp('ST01-007_ny25', 'ST01-007', 'Nami', '2025 New Year Event Winner', PRIZE + 'ST01-007_win.png?v2'),
+  wp('ST01-012_3rd', 'ST01-012', 'Monkey.D.Luffy', '3rd Anniversary Event Winner (Silver Foil + Gold Stamp)', EV + '2025/store_tournament_op13/card_01.png'),
+  wp('OP07-053_3rd', 'OP07-053', 'Portgas.D.Ace', '3rd Anniversary Event Winner (Silver Foil + Gold Stamp)', EV + '2025/store_tournament_op13/card_02.png'),
+  wp('OP09-027_3rd', 'OP09-027', 'Sabo', '3rd Anniversary Event Winner (Silver Foil + Gold Stamp)', EV + '2025/store_tournament_op13/card_03.png'),
+  ...([['P-111', 'Nico Robin'], ['P-112', 'Nami'], ['P-113', 'Jewelry Bonney']] as const).map(([n, name]) =>
+    wp(`${n}_hb`, n, name, 'Heroines Battle Winner Pack (random pull, 3 cards in the pack)', PRIZE + `winner_pack_eb03/${n}.png`)),
+  ...([['OP06-101', 'O-Nami'], ['EB01-027', 'Mr.1(Daz.Bonez)'], ['ST16-005', 'Monkey.D.Luffy'], ['OP09-002', 'Uta'], ['OP09-069', 'Trafalgar Law'], ['OP10-085', 'Jesus Burgess']] as const).map(([n, name], i) =>
+    wp(`${n}_bdp`, n, name, 'Beginners Deck Party [ST-23]~[ST-28] Winner Pack (random pull, 6 cards in the pack, silver foil)', PRIZE + `winner_pack_st23-28/0${i + 1}.png`)),
+)
+
 printings.push(...packPrintings)
 
 const overrides: Record<string, Printing['populationOverride']> = {
