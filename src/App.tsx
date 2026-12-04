@@ -180,6 +180,12 @@ export default function App() {
             </div>
           </fieldset>
           <fieldset>
+            <legend>Variant</legend>
+            <div className="chips">
+              {VARIANTS.map(v => <button key={v} className="chip" aria-pressed={f.variants.includes(v)} onClick={() => set('variants', toggle(f.variants, v))}>{v}</button>)}
+            </div>
+          </fieldset>
+          <fieldset>
             <legend>Year</legend>
             <div className="chips">
               {years.map(y => <button key={y} className="chip" aria-pressed={f.year === y} onClick={() => pickYear(y)}>{y}</button>)}
@@ -214,12 +220,6 @@ export default function App() {
           <label className="field">Max population
             <input type="number" min={0} inputMode="numeric" placeholder="No limit" value={f.maxPop} onChange={e => set('maxPop', e.target.value)} />
           </label>
-          <fieldset>
-            <legend>Variant</legend>
-            <div className="chips">
-              {VARIANTS.map(v => <button key={v} className="chip" aria-pressed={f.variants.includes(v)} onClick={() => set('variants', toggle(f.variants, v))}>{v}</button>)}
-            </div>
-          </fieldset>
           <button className="done" onClick={() => setShowFilters(false)}>Show {shown.length} cards</button>
         </aside>
 
