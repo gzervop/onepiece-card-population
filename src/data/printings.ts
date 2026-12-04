@@ -343,8 +343,8 @@ printings.push(
   alt('OP12-031_stc25', 'OP12-031', 'Tashigi', 'Store Treasure Cup November 2025 Alt-Art (store version)', STC + 'OP12-031_store.png?v2'),
   alt('OP13-120_stc25', 'OP13-120', 'Sabo', 'Store Treasure Cup November 2025 Champion', STC + 'OP13-120_store.png?v2'),
   alt('OP13-119_stc26', 'OP13-119', 'Portgas.D.Ace', 'Store Treasure Cup March 2026 Alt-Art (store version)', STC + 'OP13-119_store.png'),
-  alt('P-001_sc23', 'P-001', 'Monkey.D.Luffy', 'Store Championship Wave 1 2023 Winner Trophy Card', SC23 + 'P-001.png?v2', 'Trophy'),
-  alt('P-003_sc23', 'P-003', 'Eustass"Captain"Kid', 'Store Championship Wave 2 2023 Winner Trophy Card', SC23 + 'P-003.png', 'Trophy'),
+  alt('P-001_sc23', 'P-001', 'Monkey.D.Luffy', 'Store Championship Wave 1 2023 Winner Card', SC23 + 'P-001.png?v2', 'Winner promo'),
+  alt('P-003_sc23', 'P-003', 'Eustass"Captain"Kid', 'Store Championship Wave 2 2023 Winner Card', SC23 + 'P-003.png', 'Winner promo'),
   ...(['1st', '2nd', '3rd'] as const).map((place, i) => alt(`OP07-109_wf24-${place}`, 'OP07-109', 'Monkey.D.Luffy', `Championship 2024 World Final ${place} Place Prize (${['gold', 'silver', 'bronze'][i]})`, STC + `world-final/WF_EN_0${i + 1}${['gold', 'silver', 'bronze'][i]}.png`, 'Trophy')),
 )
 
