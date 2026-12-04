@@ -555,7 +555,9 @@ events.push(
 // each listing at each venue is assumed to give out about 2 copies (range 1 to 4).
 const SIDE_PER_VENUE = { mid: 2, low: 1, high: 4 }
 const sideBase = (id: string, from?: string, to?: string) => {
-  const locs = events.find(e => e.id === id)!.locations.filter(l => (!from || l.date >= from) && (!to || l.date < to))
+  const all = events.find(e => e.id === id)!.locations.filter(l => (!from || l.date >= from) && (!to || l.date < to))
+  // One side-event venue-day per venue and date, even when the main event was split into several tournaments.
+  const locs = [...new Map(all.map(l => [`${l.date}|${l.city.replace(/\s*\(.*tournament \d+\)$/, '')}`, l])).values()]
   const dates = locs.map(l => l.date).sort()
   return { n: locs.length, period: { from: dates[0], to: dates[dates.length - 1] } }
 }
