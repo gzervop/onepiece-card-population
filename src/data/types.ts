@@ -21,6 +21,7 @@ export type Variant =
   | 'Winner promo'
   | 'Trophy'
   | 'Uncut sheet'
+  | 'Jumbo card'
 
 export type Category = 'Leader' | 'Character' | 'Event' | 'Stage'
 export type Color = 'Red' | 'Green' | 'Blue' | 'Purple' | 'Black' | 'Yellow'

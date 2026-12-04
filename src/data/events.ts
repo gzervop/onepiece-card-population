@@ -229,6 +229,7 @@ events.push(
     notes: ['Two Finals: Europe (CS-International, Rungis, Aug 2-3, 2025) and North America (BCG Fest Dallas, Sept 20-21, 2025). Prize tiers stack: the Top 8 also get the Top 16 prizes, and 2nd-4th place also get the Top 8 and Top 16 prizes. The Winner Card Set and the random packs are not counted.'],
     locations: [loc('2025-08-02', 'Rungis', 'France', EU), loc('2025-09-20', 'Dallas, TX (BCG Fest)', 'USA', NA)],
     prizeTiers: [
+      { label: 'Top 8', playersPerEvent: 8, items: one('JUMBO_OP09-061') },
       { label: 'Top 16', playersPerEvent: 16, items: CSF1.map(id => ({ printingId: id, copiesPerPlayer: 2 })) },
       { label: 'Top 8', playersPerEvent: 8, items: CSF1.map(id => ({ printingId: id, copiesPerPlayer: 3 })) },
       { label: '2nd-4th Place', playersPerEvent: 3, items: CSF1.map(id => ({ printingId: id, copiesPerPlayer: 3 })) },
@@ -246,6 +247,7 @@ events.push(
       loc('2026-01-24', 'Melbourne', 'Australia', OC), loc('2025-12-27', 'Santiago', 'Chile', LA), loc('2026-01-17', 'Mexico City', 'Mexico', LA),
     ],
     prizeTiers: [
+      { label: 'Top 8', playersPerEvent: 8, items: one('JUMBO_OP13-003') },
       { label: '1st Place', playersPerEvent: 1, items: one('ST21-015_1st') },
       { label: '2nd Place', playersPerEvent: 1, items: one('ST21-015_2nd') },
       { label: '3rd Place', playersPerEvent: 1, items: one('ST21-015_3rd') },
@@ -362,7 +364,7 @@ events.push(
   { id: 'finals-2023', name: 'Championship 2023 Finals', kind: 'Finals', url: SC + '2023/championship/finals.php', collectedOn: '2026-12-03',
     notes: ['One Finals per region. Only the trophy cards and the Uncut Sheet are counted: the Top Players Packs are random (1 card per pack).'],
     locations: [loc('2024-01-27', 'Los Angeles, CA (BCG Fest)', 'USA', NA), loc('2024-01-20', 'Utrecht', 'Netherlands', EU), loc('2024-01-27', 'Santiago', 'Chile', LA), loc('2024-01-26', 'Bundoora, VIC', 'Australia', OC)],
-    prizeTiers: [{ label: 'Top 16', playersPerEvent: 16, items: one('UNCUT_CS2023') }, ...trophies('ST04-003')] },
+    prizeTiers: [{ label: 'Top 16', playersPerEvent: 16, items: one('UNCUT_OP-05') }, ...trophies('ST04-003')] },
   { id: 'finals-2024-a', name: 'Championship 2024 Finals (Sept – Oct)', kind: 'Finals', url: SC + '2024/championship/finals.php', collectedOn: '2026-12-03',
     notes: [f24note],
     locations: [loc('2024-09-14', 'Dallas, TX (BCG Fest)', 'USA', NA), loc('2024-09-07', 'Liverpool', 'UK', EU), loc('2024-10-12', 'Rungis', 'France', EU), loc('2024-10-26', 'Segrate', 'Italy', EU)],
@@ -377,9 +379,10 @@ events.push(
 const CS26 = ['EB02-054', 'OP10-032', 'OP11-012', 'OP13-046', 'OP13-067', 'OP13-087']
 events.push(
   { id: 'finals-s1-26-27', name: 'Championship 26-27 Finals Season 1', kind: 'Finals', url: SC + '26-27_Finals_Season_1.html', collectedOn: '2026-12-04',
-    notes: ['Three Finals: Santiago (Aug 15-16), Utrecht (Sept 5-6) and Dallas (Sept 18-19, 2026). Random packs and the Jumbo Card are not counted.'],
+    notes: ['Three Finals: Santiago (Aug 15-16), Utrecht (Sept 5-6) and Dallas (Sept 18-19, 2026). Random packs are not counted.'],
     locations: [loc('2026-08-15', 'Santiago', 'Chile', LA), loc('2026-09-05', 'Utrecht (BCG Fest)', 'Netherlands', EU), loc('2026-09-18', 'Dallas, TX (BCG Fest)', 'USA', NA)],
     prizeTiers: [
+      { label: 'Top 8', playersPerEvent: 8, items: [{ printingId: 'JUMBO_OP13-001', copiesPerPlayer: 2 }] },
       { label: 'Top 16', playersPerEvent: 16, items: CS26.map(c => ({ printingId: `${c}_CS26F1`, copiesPerPlayer: 1 })) },
       { label: 'Top 8', playersPerEvent: 8, items: CS26.map(c => ({ printingId: `${c}_CS26F1`, copiesPerPlayer: 1 })) },
       { label: '4th Place', playersPerEvent: 1, items: CS26.map(c => ({ printingId: `${c}_CS26F1`, copiesPerPlayer: 2 })) },
@@ -387,8 +390,8 @@ events.push(
       ...trophies('OP14-069'),
     ] },
   { id: 'finals-s2-26-27', name: 'Championship 26-27 Finals Season 2', kind: 'Finals', url: SC + '26-27_Finals_Season_2.html', collectedOn: '2026-12-04',
-    notes: ['Upcoming: Orlando (Jan 9-10), London (Jan 16-17), Melbourne (Jan 22-24) and Puebla (Jan 30-31, 2027). The Finalist and Winner Card Set Vol.2 cards are not shown on the page yet, so only the trophy cards are counted.'],
+    notes: ['Upcoming: Orlando (Jan 9-10), London (Jan 16-17), Melbourne (Jan 22-24) and Puebla (Jan 30-31, 2027). The Finalist and Winner Card Set Vol.2 cards are not shown on the page yet, so only the trophy cards and the Jumbo Card are counted.'],
     locations: [loc('2027-01-09', 'Orlando, FL', 'USA', NA), loc('2027-01-16', 'London', 'UK', EU), loc('2027-01-22', 'Docklands, VIC', 'Australia', OC), loc('2027-01-30', 'Puebla', 'Mexico', LA)],
-    prizeTiers: trophies('OP14-069') },
+    prizeTiers: [{ label: 'Top 8', playersPerEvent: 8, items: one('JUMBO_OP13-001') }, ...trophies('OP14-069')] },
 )
 
