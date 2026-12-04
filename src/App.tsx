@@ -227,6 +227,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
               <div className="stat stat-main">
                 <span className="stat-n">{fmt(card.population)}</span>
                 <span className="stat-l">{popLabel}</span>
+                {card.printRun && <span className="stat-s">of {card.printRun.toLocaleString()} printed (serial /{card.printRun.toLocaleString()})</span>}
                 {card.populationNote && <span className="stat-s">{card.populationNote}</span>}
               </div>
               {card.estimate && (
@@ -417,6 +418,7 @@ export default function App() {
                     <span className="meta">{c.cardNumber} · {c.variant}</span>
                     <span className="name">{c.name}</span>
                     <span className="pop"><b>{fmt(c.population)}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && (c.partial ? 'copies, at least' : 'copies')}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
+                    {c.printRun && <span className="pnote">of {c.printRun.toLocaleString()} printed</span>}
                     {c.estimate && <span className="est">Est. ~{c.estimate.mid.toLocaleString()} incl. estimates</span>}
                     {narrowed(f) && (() => { const sp = selectionPopulation(c, f); return <span className="sel">{sp.est ? '~' : ''}{fmt(sp.n)} in this selection{sp.est ? ' (estimate)' : ''}</span> })()}
                     {(() => { const src = [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])]; return <span className="from" title={src.join('\n')}>{src.join('; ')}</span> })()}

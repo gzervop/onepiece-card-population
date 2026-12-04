@@ -415,15 +415,14 @@ printings.push(...packPrintings)
 const overrides: Record<string, Printing['populationOverride']> = {
   'OP08-106_serial': { value: 1200, note: 'Serial print run: numbered up to 1,200' },
   'OP07-109_serial': { value: 1000, note: 'Serial print run: numbered up to 1,000' },
-  // Print runs read from the numbering on the official card images (e.g. "/700").
-  'ST01-001_serial': { value: 700, note: 'Serial print run: numbered up to 700' },
-  'OP01-120_serial': { value: 1000, note: 'Serial print run: numbered up to 1,000' },
-  'OP07-119_serial': { value: 1000, note: 'Serial print run: numbered up to 1,000' },
-  'EB04-061_serial': { value: 1000, note: 'Serial print run: numbered up to 1,000' },
-  'OP12-020_serial': { value: 600, note: 'Serial print run: numbered up to 600' },
-  'EB02-006_serial': { value: 5000, note: 'Serial print run: numbered up to 5,000' },
 }
 for (const p of printings) if (overrides[p.id]) p.populationOverride = overrides[p.id]
+
+// Print runs read from the numbering on the official card images (e.g. "/700"). Shown next to the copies given out so far.
+const printRuns: Record<string, number> = {
+  'ST01-001_serial': 700, 'OP01-120_serial': 1000, 'OP07-119_serial': 1000, 'EB04-061_serial': 1000, 'OP12-020_serial': 600, 'EB02-006_serial': 5000,
+}
+for (const p of printings) if (printRuns[p.id]) p.printRun = printRuns[p.id]
 
 // Notes shown next to the population.
 const popNotes: Record<string, string> = {

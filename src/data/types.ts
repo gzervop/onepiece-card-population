@@ -47,6 +47,8 @@ export interface Printing {
   description?: string
   /** A population set by hand; replaces the calculated total. */
   populationOverride?: { value: number; note: string }
+  /** Serial cards: how many were printed (the "/N" on the card). The population stays the copies given out so far. */
+  printRun?: number
   /** Short note shown next to the population, e.g. "(Also given in Local EGB)". */
   populationNote?: string
   /** Alt-art tier group when it can't be read from the prize tiers, e.g. '8'. */
