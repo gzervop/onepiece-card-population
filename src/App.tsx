@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { events } from './data/events'
 import type { EventKind, Region, Variant } from './data/types'
 import mirrored from './data/mirrored.json'
+import { facts as STATIC_FACTS, type Fact } from './data/facts'
 import { buildCards, eventMonths, type CardView, type ObtainLine } from './lib/population'
 
 const MIRROR = mirrored as Record<string, string>
@@ -271,6 +272,48 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
   )
 }
 
+// Facts: the hand-checked list, plus the rarest counted card for each event type, worked out from the data.
+const KIND_PLURAL: Partial<Record<EventKind, string>> = { Regionals: 'Regionals', Finals: 'Championship Finals', 'Random pack': 'random Championship packs', 'Side event': 'side events', 'Special event': 'special events', 'Store Championship': 'Store Championships', 'Treasure Cup': 'Treasure Cups', 'Extra Grand Battle': 'Extra Grand Battles', 'Flame-Flame Fruit': 'Flame-Flame Fruit events' }
+const RARE_FACTS: Fact[] = KINDS.flatMap(k => {
+  const pool = ALL_CARDS.filter(c => c.population !== null && c.population > 0 && !c.partial && c.obtain.some(o => o.event.kind === k))
+  if (!pool.length) return []
+  const min = Math.min(...pool.map(c => c.population!))
+  const low = pool.filter(c => c.population === min)
+  const c = low[0]
+  const what = `${c.name} (${c.cardNumber}, ${c.variant})`
+  const tail = low.length > 1 ? `, tied with ${low.length - 1} other ${low.length === 2 ? 'card' : 'cards'}` : ''
+  return [{ text: `Rarest counted card from ${KIND_PLURAL[k] ?? k}: ${what}, with ${min.toLocaleString()} ${min === 1 ? 'copy' : 'copies'}${tail}.`, cardId: c.id }]
+})
+const FACTS = [...STATIC_FACTS, ...RARE_FACTS]
+const BY_ID = new Map(ALL_CARDS.map(c => [c.id, c]))
+
+function FactsPanel({ onPick }: { onPick: (c: CardView) => void }) {
+  const [i, setI] = useState(() => Math.floor(Math.random() * FACTS.length))
+  const [paused, setPaused] = useState(false)
+  const next = () => setI(cur => { if (FACTS.length < 2) return cur; let n = cur; while (n === cur) n = Math.floor(Math.random() * FACTS.length); return n })
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(next, 15000)
+    return () => clearInterval(t)
+  }, [paused])
+  const fact = FACTS[i]
+  const card = fact.cardId ? BY_ID.get(fact.cardId) : undefined
+  return (
+    <aside className="facts" aria-label="Did you know?" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      <h2>Did you know?</h2>
+      <div className="fact" aria-live="polite" key={i}>
+        {card && <button className="fact-card" onClick={() => onPick(card)} title={`Open ${card.name}`}><CardImage card={card} /></button>}
+        <p>{fact.text}</p>
+        <div className="fact-foot">
+          {card && <button className="link" onClick={() => onPick(card)}>See the card</button>}
+          {fact.source ? <a href={fact.source.url} target="_blank" rel="noreferrer">Source: {fact.source.label}</a> : <span>From this site’s counts</span>}
+        </div>
+      </div>
+      <button className="fact-next" onClick={next}>Another fact</button>
+    </aside>
+  )
+}
+
 export default function App() {
   const [f, setF] = useState<Filters>(loadFilters)
   const [open, setOpen] = useState<CardView | null>(null)
@@ -432,6 +475,7 @@ export default function App() {
           Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Side event prizes are shown only as labelled estimates, because the number handed out isn’t published. On prize walls, lower-tier items (alt-arts, single promos, Regional Finalist Card Sets) are counted at up to 4 per venue-day and high-tier items (serial cards, uncut sheets) at 1. Side tournaments that only list a Champion prize are counted at about 2 per venue (range 1 to 4). Cards from random Championship packs are estimates too, assuming every card in a pack has the same chance. Card names and images belong to their rights holders; images load from the official site.
         </footer>
         </div>
+        <FactsPanel onPick={setOpen} />
       </main>
       {open && <Detail key={open.id} card={open} onClose={() => setOpen(null)} onPick={setOpen} />}
     </>

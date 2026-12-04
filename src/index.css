@@ -263,3 +263,31 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 .subgroup .chip{width:100%;padding:5px 4px;font-size:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sublabel{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);opacity:.8;margin:0 0 5px}
 .chip-all{width:100%;margin-bottom:8px;font-size:12px;padding:5px 4px}
+
+/* Did you know? panel */
+.layout{grid-template-columns:280px minmax(0,1fr) 260px}
+.facts{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;padding:16px;border:2px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgb(60 40 10/.5)}
+.facts h2{margin:0;font-size:16px}
+.fact{display:flex;flex-direction:column;gap:10px;animation:fact-in .35s ease}
+.fact p{margin:0;font-size:14px;line-height:1.5}
+.fact-card{display:block;width:120px;align-self:center;padding:0;border:0;background:none;cursor:pointer;border-radius:6px;overflow:hidden}
+.fact-card img,.fact-card .ph{display:block;width:100%;aspect-ratio:5/7;object-fit:cover;font-size:11px}
+.fact-foot{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;opacity:.85}
+.fact-foot a{color:inherit}
+.fact-next{align-self:flex-start}
+@keyframes fact-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fact{animation:none}}
+@media(max-width:1199px){
+  .layout{grid-template-columns:280px minmax(0,1fr)}
+  .layout>.filters{grid-row:1/span 2}
+  .facts{position:static;grid-column:2;grid-row:1}
+  .layout>.results{grid-column:2;grid-row:2}
+  .fact{flex-direction:row;align-items:flex-start;flex-wrap:wrap}
+  .fact-card{width:72px;flex:none}
+  .fact p{flex:1;min-width:200px}
+  .fact-foot{width:100%}
+}
+@media(max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .facts,.layout>.results{grid-column:1}
+}
