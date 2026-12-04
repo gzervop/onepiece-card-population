@@ -306,3 +306,11 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 .c-name{font-weight:600;font-size:14px}
 .c-meta{font-size:12px;opacity:.75}
 .d-artist{margin:4px 0 0;font-size:14px;opacity:.85}
+
+/* Cards per row (setting); fewer on smaller screens */
+.results .grid{grid-template-columns:repeat(var(--cols,5),minmax(0,1fr))}
+@media(max-width:1199px){.results .grid{grid-template-columns:repeat(min(var(--cols,5),4),minmax(0,1fr))}}
+@media(max-width:900px){.results .grid{grid-template-columns:repeat(min(var(--cols,5),3),minmax(0,1fr))}}
+@media(max-width:600px){.results .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sort select{width:auto}
+.results .grid .name{overflow-wrap:anywhere}

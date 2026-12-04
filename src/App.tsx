@@ -40,9 +40,9 @@ const TIERS = [...new Set(events.flatMap(e => e.prizeTiers.map(t => t.label)))]
 type Sort = 'rarest' | 'common' | 'newest' | 'oldest' | 'number' | 'name'
 interface Filters {
   q: string; kind: EventKind | ''; year: string; month: string; variants: Variant[]; eventId: string; region: string
-  tier: string; maxPop: string; sort: Sort; character: string; upcoming: boolean
+  tier: string; maxPop: string; sort: Sort; character: string; upcoming: boolean; perRow: number
 }
-const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest', character: '', upcoming: true }
+const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest', character: '', upcoming: true, perRow: 5 }
 const KEY = 'op-collector-filters-v2'
 
 /** Does this way of getting a card match the event type / year / month filters? */
@@ -409,7 +409,7 @@ export default function App() {
         <aside id="filters" className={`filters${showFilters ? ' open' : ''}`} aria-label="Filters">
           <div className="side-head">
             <h2>Filters</h2>
-            {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort })}>Clear all</button>}
+            {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort, perRow: f.perRow })}>Clear all</button>}
           </div>
           <input className="search" type="search" placeholder="Search name or card number" value={f.q} onChange={e => set('q', e.target.value)} aria-label="Search" />
           <label className="switch">
@@ -493,8 +493,13 @@ export default function App() {
             {f.character && <button className="chip char-chip" aria-pressed="true" onClick={() => set('character', '')} title="Clear character">{f.character} ✕</button>}
             <p className="count">
               {shown.length} of {pool.length} cards
-              {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort })}>Clear filters</button>}
+              {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort, perRow: f.perRow })}>Clear filters</button>}
             </p>
+            <label className="sort">Per row
+              <select value={f.perRow} onChange={e => set('perRow', Number(e.target.value))}>
+                {[3, 4, 5, 6, 7, 8].map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
             <label className="sort">Sort
               <select value={f.sort} onChange={e => set('sort', e.target.value as Sort)}>
                 <option value="rarest">Rarest first</option>
@@ -510,7 +515,7 @@ export default function App() {
         {shown.length === 0 ? (
           <p className="empty">No cards match these filters.</p>
         ) : (
-          <ul className="grid">
+          <ul className="grid" style={{ '--cols': f.perRow } as React.CSSProperties}>
             {shown.map(c => (
               <li key={c.id}>
                 <button className="card" onClick={() => setOpen(c)}>
