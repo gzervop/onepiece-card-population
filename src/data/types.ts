@@ -9,7 +9,7 @@
 //                 with its list of event dates/locations and its prize tiers.
 //   PrizeTier - a placement or participation tier and what it hands out.
 
-export type Region = 'North America' | 'Europe' | 'Oceania' | 'Latin America'
+export type Region = 'North America' | 'Europe' | 'Oceania' | 'Latin America' | 'Japan'
 
 export type Variant =
   | 'Base'

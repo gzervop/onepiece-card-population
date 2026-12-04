@@ -335,6 +335,20 @@ for (const [, num, name, colors] of csf1)
   printings.push({ id: `${num}_CSW1`, cardNumber: num, name, variant: 'Champion', category: 'Character', colors,
     description: 'CS 25-26 Winner Card Set 1 (Finals Season 1). The site shows no image of this set; the cards are assumed to match Finalist Card Set 1.', imageUrl: '' })
 
+// Store-level events from the past-events archive. Store versions have their own frames, so they are separate printings.
+const STC = 'https://en.onepiece-cardgame.com/images/prize/'
+const SC23 = 'https://en.onepiece-cardgame.com/images/events/2023/championship/prize/'
+printings.push(
+  alt('OP06-093_stc24', 'OP06-093', 'Perona', 'Store Treasure Cup August 2024 Champion (store version)', STC + 'op06-093_store.png?v2'),
+  alt('OP08-067_stc25', 'OP08-067', 'Charlotte Pudding', 'Store Treasure Cup May 2025 Champion (store version)', STC + 'OP08-067_store.png?v2'),
+  alt('OP12-031_stc25', 'OP12-031', 'Tashigi', 'Store Treasure Cup November 2025 Alt-Art (store version)', STC + 'OP12-031_store.png?v2'),
+  alt('OP13-120_stc25', 'OP13-120', 'Sabo', 'Store Treasure Cup November 2025 Champion', STC + 'OP13-120_store.png?v2'),
+  alt('OP13-119_stc26', 'OP13-119', 'Portgas.D.Ace', 'Store Treasure Cup March 2026 Alt-Art (store version)', STC + 'OP13-119_store.png'),
+  alt('P-001_sc23', 'P-001', 'Monkey.D.Luffy', 'Store Championship Wave 1 2023 Winner Trophy Card', SC23 + 'P-001.png?v2', 'Trophy'),
+  alt('P-003_sc23', 'P-003', 'Eustass"Captain"Kid', 'Store Championship Wave 2 2023 Winner Trophy Card', SC23 + 'P-003.png', 'Trophy'),
+  ...(['1st', '2nd', '3rd'] as const).map((place, i) => alt(`OP07-109_wf24-${place}`, 'OP07-109', 'Monkey.D.Luffy', `Championship 2024 World Final ${place} Place Prize (${['gold', 'silver', 'bronze'][i]})`, STC + `world-final/WF_EN_0${i + 1}${['gold', 'silver', 'bronze'][i]}.png`, 'Trophy')),
+)
+
 // Serial cards that come as random pulls from packs. They can't be counted from the official pages.
 printings.push(
   { id: 'OP08-106_serial', cardNumber: 'OP08-106', name: 'Nami', variant: 'Serial number', category: 'Character', colors: ['Yellow'],

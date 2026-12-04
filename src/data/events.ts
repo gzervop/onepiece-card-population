@@ -426,3 +426,39 @@ events.push(
     ] },
 )
 
+
+// Store-level events from the past-events archive. Stores signed up on TCG+ and the site doesn't say how many ran them,
+// so their counts stay Unknown, like the other store events.
+const storeNote = 'Held at stores. The official site doesn\'t say how many stores ran it, so the count is unknown.'
+const one2 = (printingId: string) => [{ printingId, copiesPerPlayer: 1 }]
+const ids = (...p: string[]) => p.map(printingId => ({ printingId, copiesPerPlayer: 1 }))
+events.push(
+  { id: 'stc-aug-2024', name: 'Store Treasure Cup August – September 2024', kind: 'Treasure Cup', url: SC + '2024/store_treasure_cup_aug/', collectedOn: '2026-12-04',
+    notes: [storeNote, 'Event packs are random and not counted.'], locations: [], storeEventPeriod: { from: '2024-08-23', to: '2024-09-08' },
+    prizeTiers: [{ label: 'Champion', playersPerEvent: 1, items: one2('OP06-093_stc24') }] },
+  { id: 'stc-may-2025', name: 'Store Treasure Cup May 2025', kind: 'Treasure Cup', url: SC + '2025/store_treasure_cup_may/', collectedOn: '2026-12-04',
+    notes: [storeNote, 'Event packs are random and not counted.'], locations: [], storeEventPeriod: { from: '2025-05-16', to: '2025-05-29' },
+    prizeTiers: [{ label: 'Champion', playersPerEvent: 1, items: one2('OP08-067_stc25') }] },
+  { id: 'stc-nov-2025', name: 'Store Treasure Cup November 2025', kind: 'Treasure Cup', url: SC + '2025/store_treasure_cup_november/', collectedOn: '2026-12-04',
+    notes: [storeNote, '32 or 64-player events. The 32-player tiers are shown (at 64 players the Tashigi goes to the Top 8).'], locations: [], storeEventPeriod: { from: '2025-11-21', to: '2025-11-30' },
+    prizeTiers: [{ label: 'Top 4', playersPerEvent: 4, items: one2('OP12-031_stc25') }, { label: 'Champion', playersPerEvent: 1, items: one2('OP13-120_stc25') }] },
+  { id: 'stc-mar-2026', name: 'Store Treasure Cup March 2026', kind: 'Treasure Cup', url: SC + '2026/store_treasure_cup_march/', collectedOn: '2026-12-04',
+    notes: [storeNote, 'Only Silver and Gold Member stores could run it.'], locations: [], storeEventPeriod: { from: '2026-03-13', to: '2026-03-26' },
+    prizeTiers: [{ label: 'Champion', playersPerEvent: 1, items: one2('OP13-119_stc26') }] },
+  { id: 'store-regionals-jul-2024', name: 'Championship 2024 Store Regionals (July)', kind: 'Regionals', url: SC + '2024/championship/store_regionals_july.php', collectedOn: '2026-12-04',
+    notes: [storeNote, '64-player store events. The Katakuri is assumed to be the same card as the Regionals Top 16 prize.'], locations: [], storeEventPeriod: { from: '2024-07-01', to: '2024-07-31' },
+    prizeTiers: [{ label: 'Top 2', playersPerEvent: 2, items: ids('ST03-008_F24', 'P-001_F24', 'P-003_F24', 'P-041_F24') }, { label: 'Champion', playersPerEvent: 1, items: one2('OP03-123_rg24') }] },
+  { id: 'store-regionals-oct-2024', name: 'Championship 2024 Store Regionals (October)', kind: 'Regionals', url: SC + '2024/championship/store_regionals_october.php', collectedOn: '2026-12-04',
+    notes: [storeNote, '64-player store events. Random event and judge packs are not counted.'], locations: [], storeEventPeriod: { from: '2024-10-01', to: '2024-10-31' },
+    prizeTiers: [{ label: 'Top 2', playersPerEvent: 2, items: ids('OP01-015_R24F3', 'OP02-063_R24F3', 'OP06-110_R24F3', 'OP07-091_R24F3') }, { label: 'Champion', playersPerEvent: 1, items: one2('OP05-086_rg24') }] },
+  { id: 'storecs-wave1-2023', name: 'Store Championship Wave 1 (2023)', kind: 'Store Championship', url: SC + '2023/championship/store_championship_wave1.php', collectedOn: '2026-12-04',
+    notes: [storeNote, 'Participation packs are random and not counted.'], locations: [], storeEventPeriod: { from: '2023-07-07', to: '2023-08-11' },
+    prizeTiers: [{ label: 'Winner', playersPerEvent: 1, items: one2('P-001_sc23') }] },
+  { id: 'storecs-wave2-2023', name: 'Store Championship Wave 2 (2023)', kind: 'Store Championship', url: SC + '2023/championship/store_championship_wave2.php', collectedOn: '2026-12-04',
+    notes: [storeNote, 'Participation packs are random and not counted.'], locations: [], storeEventPeriod: { from: '2023-09-29', to: '2023-10-27' },
+    prizeTiers: [{ label: 'Winner', playersPerEvent: 1, items: one2('P-003_sc23') }] },
+  { id: 'world-final-2024', name: 'Championship 2024 World Final', kind: 'Finals', url: SC + '2024/championship/world-final.php', collectedOn: '2026-12-04',
+    notes: ['One event in Chiba, Japan. The top 3 cards were made in English, Japanese and Simplified Chinese; each player got the language of their region, so only 1 copy of each place exists in total across languages.'],
+    locations: [loc('2025-03-16', 'Chiba (Makuhari Messe)', 'Japan', 'Japan')],
+    prizeTiers: (['1st', '2nd', '3rd'] as const).map(p => ({ label: `${p} Place`, playersPerEvent: 1, items: one2(`OP07-109_wf24-${p}`) })) },
+)
