@@ -82,7 +82,7 @@ function CardImage({ card, withLink = false }: { card: CardView; withLink?: bool
         <span className="ph-num">{card.cardNumber}</span>
         <span>{card.variant}</span>
         <span className="ph-note">{imgSrc(card) ? "This image can't be shown here" : 'No official image yet'}</span>
-        {withLink && card.imageUrl && <a className="ph-link" href={card.imageUrl} target="_blank" rel="noreferrer">View on official site</a>}
+        {withLink && card.imageUrl.startsWith("http") && <a className="ph-link" href={card.imageUrl} target="_blank" rel="noreferrer">View on official site</a>}
       </div>
     )
   }
@@ -134,7 +134,7 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
               </li>
             ))}
           </ul>
-          {card.imageUrl && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image</a>}
+          {card.imageUrl.startsWith("http") && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image</a>}
         </div>
       </div>
     </div>

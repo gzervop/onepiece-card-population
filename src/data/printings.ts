@@ -251,7 +251,7 @@ printings.push(
   { id: 'UNCUT_OP14-EB04', cardNumber: 'OP-14', name: 'Uncut Sheet [OP-14 / OP14-EB04]', variant: 'Uncut sheet', description: 'Uncut Sheet [OP-14], listed as [OP14-EB04] on the Treasure Cup May 2026 page', imageUrl: NEWS + '2026/03/18/J4C1UZUthHUGNgWJ/uncut_sheet_op14.webp', otherSources: [{ label: 'Finals 26-27 Season 1 side event prize wall (tickets)', url: 'https://en.onepiece-cardgame.com/events/Finals-2026s1-side.html', note: 'Exchanged for prize wall tickets. Not countable.' }] },
   { id: 'UNCUT_OP-15', cardNumber: 'OP-15', name: 'Uncut Sheet [OP-15]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: NEWS + '2026/07/23/COKTsCasMkKyZPjc/image_e-OP15_uncutsheet.webp', otherSources: [{ label: 'Finals 26-27 Season 1 side event prize wall (tickets)', url: 'https://en.onepiece-cardgame.com/events/Finals-2026s1-side.html', note: 'Exchanged for prize wall tickets. Not countable.' }] },
   { id: 'UNCUT_OP-16', cardNumber: 'OP-16', name: 'Uncut Sheet [OP-16]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: NEWS + '2026/11/09/GnYvXrbXWa2t2j9b/image_OPCGE-UncutSheet_OP-16.webp' },
-  { id: 'UNCUT_EB-03', cardNumber: 'EB-03', name: 'Uncut Sheet [EB03]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: '' },
+  { id: 'UNCUT_EB-03', cardNumber: 'EB-03', name: 'Uncut Sheet [EB03]', variant: 'Uncut sheet', description: 'Uncut sheet prize (image supplied by the site owner)', imageUrl: 'owner/uncut-eb03.webp' },
   { id: 'UNCUT_OP-05', cardNumber: 'OP-05', name: 'Uncut Sheet [OP-05]', variant: 'Uncut sheet', description: 'Championship 2023 Uncut Sheet (OP-05)', imageUrl: PRIZE + 'uncut_sheet.png?v2' },
   { id: 'UNCUT_CS2024a', cardNumber: 'CS2024a', name: 'Championship 2024 Uncut Sheet (Sept-Oct Finals)', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: PRIZE + 'uncut_sheet_season.png?v2' },
   { id: 'UNCUT_CS2024b', cardNumber: 'CS2024b', name: 'Championship 2024 Uncut Sheet (Dec-Jan Finals)', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: PRIZE + 'uncut_sheet_season_02.png?v2' },
@@ -321,6 +321,11 @@ printings.push(
   ...cardSet('CSF2', 'CS 25-26 Finalist Card Set 2 (Finals Season 2)', PZ + 'cs25-26_finalist_card_set_2/', F2526B, 'Finalist'),
   ...cardSet('CSW2', 'CS 25-26 Winner Card Set 2 (Finals Season 2)', PZ + 'cs25-26_winner_card_set_2/', F2526B, 'Champion'),
 )
+
+// CS 25-26 Winner Card Set 1 (Finals Season 1): assumed to be the Finalist Card Set 1 cards with a winner stamp. No official image yet.
+for (const [, num, name, colors] of csf1)
+  printings.push({ id: `${num}_CSW1`, cardNumber: num, name, variant: 'Champion', category: 'Character', colors,
+    description: 'CS 25-26 Winner Card Set 1 (Finals Season 1). The site shows no image of this set; the cards are assumed to match Finalist Card Set 1.', imageUrl: '' })
 
 // Serial cards that come as random pulls from packs. They can't be counted from the official pages.
 printings.push(

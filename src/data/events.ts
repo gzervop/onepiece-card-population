@@ -228,9 +228,10 @@ events.push(
   {
     id: 'finals-s1-25-26', name: 'Championship 25-26 Finals Season 1', kind: 'Finals',
     url: 'https://en.onepiece-cardgame.com/events/2025/championship/finals_season1.php', collectedOn: '2026-12-03',
-    notes: ['Two Finals: Europe (CS-International, Rungis, Aug 2-3, 2025) and North America (BCG Fest Dallas, Sept 20-21, 2025). Prize tiers stack: the Top 8 also get the Top 16 prizes, and 2nd-4th place also get the Top 8 and Top 16 prizes. The Winner Card Set and the random packs are not counted.'],
+    notes: ['Two Finals: Europe (CS-International, Rungis, Aug 2-3, 2025) and North America (BCG Fest Dallas, Sept 20-21, 2025). Prize tiers stack: the Top 8 also get the Top 16 prizes, and 2nd-4th place also get the Top 8 and Top 16 prizes. The random packs are not counted. The Winner Card Set 1 (x6) has no image on the page; it is assumed to hold the same 6 cards as Finalist Card Set 1.'],
     locations: [loc('2025-08-02', 'Rungis', 'France', EU), loc('2025-09-20', 'Dallas, TX (BCG Fest)', 'USA', NA)],
     prizeTiers: [
+      { label: 'Champion', playersPerEvent: 1, items: CSF1.map(id => ({ printingId: id.replace('_CSF1', '_CSW1'), copiesPerPlayer: 6 })) },
       { label: 'Top 8', playersPerEvent: 8, items: one('JUMBO_OP09-061') },
       { label: 'Top 16', playersPerEvent: 16, items: CSF1.map(id => ({ printingId: id, copiesPerPlayer: 2 })) },
       { label: 'Top 8', playersPerEvent: 8, items: CSF1.map(id => ({ printingId: id, copiesPerPlayer: 3 })) },
