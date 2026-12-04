@@ -281,6 +281,47 @@ printings.push(
   { id: 'PRB02-005_rb-fin', cardNumber: 'PRB02-005', name: 'Monkey.D.Luffy', variant: 'Winner promo', category: 'Character', description: 'Red Bull Double DON!! Finals (silver foil, gold stamp, textured foil)', imageUrl: PRIZE + 'PRB02-005_03.png' },
 )
 
+// Regionals and Finals card sets read from the set images (one of each card per pack).
+type SetCard = [string, string, NonNullable<Printing['colors']>[number], Printing['category']?]
+const cardSet = (code: string, desc: string, base: string, cards: SetCard[], variant: Printing['variant']) =>
+  cards.map(([num, name, color, category = 'Character'], i) => ({ id: `${num}_${code}`, cardNumber: num, name, variant, category, colors: [color],
+    description: desc, imageUrl: base + String(i + 1).padStart(2, '0') + '.png' }) as Printing)
+const R23A: SetCard[] = [['OP02-035', 'Trafalgar Law', 'Green'], ['OP02-098', 'Koby', 'Black'], ['ST01-004', 'Sanji', 'Red'], ['ST03-014', 'Marshall.D.Teach', 'Blue'], ['ST04-008', 'Jack', 'Purple'], ['ST07-008', 'Charlotte Pudding', 'Yellow']]
+const R23B: SetCard[] = [['OP01-006', 'Otama', 'Red'], ['OP02-053', 'Crocodile', 'Blue'], ['OP03-026', 'Kuroobi', 'Green'], ['OP03-069', 'Minorhinoceros', 'Purple'], ['OP03-086', 'Spandam', 'Black'], ['OP03-109', 'Charlotte Chiffon', 'Yellow']]
+const R24A: SetCard[] = [['OP03-089', 'Brannew', 'Black'], ['OP03-102', 'Sanji', 'Yellow'], ['ST01-015', 'Gum-Gum Jet Pistol', 'Red', 'Event'], ['ST02-008', 'Scratchmen Apoo', 'Green']]
+const R24C: SetCard[] = [['OP01-015', 'Tony Tony.Chopper', 'Red'], ['OP02-063', 'Mr.1(Daz.Bonez)', 'Blue'], ['OP06-110', 'Nekomamushi', 'Yellow'], ['OP07-091', 'Monkey.D.Luffy', 'Black']]
+const R25B: SetCard[] = [['EB01-003', 'Kid & Killer', 'Red'], ['OP07-047', 'Trafalgar Law', 'Blue'], ['P-085', 'Jewelry Bonney', 'Yellow'], ['P-089', 'Tony Tony.Chopper', 'Yellow']]
+const R25A: SetCard[] = [['EB01-043', 'Spandine', 'Black'], ['OP07-021', 'Urouge', 'Green'], ['OP09-106', 'Nico Olvia', 'Yellow'], ['P-078', 'Adio', 'Green']]
+const F2526B: SetCard[] = [['OP06-063', 'Vinsmoke Sora', 'Purple'], ['OP09-043', 'Alvida', 'Blue'], ['OP09-089', 'Stronger', 'Black'], ['OP10-107', 'Jewelry Bonney', 'Yellow'], ['P-069', 'Koala', 'Red']]
+const P23 = SITE + '/images/events/2023/championship/prize/'
+const PZ = SITE + '/images/prize/'
+printings.push(
+  ...cardSet('R23F', 'Offline Regional 2023 Finalist Card Set', P23 + 'offline_regional_finalist_card_set/', R23A, 'Finalist'),
+  ...cardSet('R23C', 'Offline Regional 2023 Champion Card Set', P23 + 'offline_regional_champion_card_set/', R23A, 'Champion'),
+  ...cardSet('OR23F', 'Online Regional 2023 Finalist Card Set', P23 + 'online_regional_finalist_card_set/', R23A, 'Finalist'),
+  ...cardSet('OR23C', 'Online Regional 2023 Champion Card Set', P23 + 'online_regional_champion_card_set/', R23A, 'Champion'),
+  ...cardSet('R23F2', 'Offline Regional 2023 Finalist Card Set Vol.2', P23 + 'offline_regional_finalist_card_set_vol2/', R23B, 'Finalist'),
+  ...cardSet('R23C2', 'Offline Regional 2023 Champion Card Set Vol.2', P23 + 'offline_regional_champion_card_set_vol2/', R23B, 'Champion'),
+  ...cardSet('OR23F2', 'Online Regional 2023 Finalist Card Set Vol.2', P23 + 'online_regional_finalist_card_set_vol2/', R23B, 'Finalist'),
+  ...cardSet('OR23C2', 'Online Regional 2023 Champion Card Set Vol.2', P23 + 'online_regional_champion_card_set_vol2/', R23B, 'Champion'),
+  ...cardSet('R24F1', 'Offline Regional Finalist Card Set 2024 Vol.1', PZ + 'offline_regional_finalist_cardset_2024_vol1/', R24A, 'Finalist'),
+  ...cardSet('R24C1', 'Offline Regional Champion Card Set 2024 Vol.1', PZ + 'offline_regional_winner_cardset_2024_vol1/', R24A, 'Champion'),
+  ...cardSet('OR24F1', 'Online Regional Finalist Card Set 2024 Vol.1', PZ + 'online_regional_finalist_cardset_2024_vol1/', R24A, 'Finalist'),
+  ...cardSet('OR24C1', 'Online Regional Champion Card Set 2024 Vol.1', PZ + 'online_regional_winner_cardset_2024_vol1/', R24A, 'Champion'),
+  ...cardSet('R24F3', 'Offline Regional Finalist Card Set 2024 Vol.3', PZ + 'offline_regional_finalist_cardset_2024_vol3/', R24C, 'Finalist'),
+  ...cardSet('R24C3', 'Offline Regional Champion Card Set 2024 Vol.3', PZ + 'offline_regional_winner_cardset_2024_vol3/', R24C, 'Champion'),
+  ...cardSet('OR24F3', 'Online Regional Finalist Card Set 2024 Vol.3', PZ + 'online_regional_finalist_cardset_2024_vol3/', R24C, 'Finalist'),
+  ...cardSet('OR24C3', 'Online Regional Champion Card Set 2024 Vol.3', PZ + 'online_regional_winner_cardset_2024_vol3/', R24C, 'Champion'),
+  ...cardSet('C25', 'Offline Regional Champion Card Set 25-26 Season 1', PZ + 'offline_regional_champion_cardset_25-26_season1/', R25A, 'Champion'),
+  ...cardSet('OC25', 'Online Regional Champion Card Set 25-26 Season 1', PZ + 'online_regional_champion_cardset_25-26_season1/', R25A, 'Champion'),
+  ...cardSet('F25B', 'Offline Regional Finalist Card Set 2025 Vol.2', PZ + 'offline_regional_finalist_pack_25-26_season2/', R25B, 'Finalist'),
+  ...cardSet('C25B', 'Offline Regional Champion Card Set 2025 Vol.2', PZ + 'offline_regional_champion_pack_25-26_season2/', R25B, 'Champion'),
+  ...cardSet('OF25B', 'Online Regional Finalist Card Set 2025 Vol.2', PZ + 'online_regional_finalist_cardset_2025_vol2/', R25B, 'Finalist'),
+  ...cardSet('OC25B', 'Online Regional Champion Card Set 2025 Vol.2', PZ + 'online_regional_champion_cardset_2025_vol2/', R25B, 'Champion'),
+  ...cardSet('CSF2', 'CS 25-26 Finalist Card Set 2 (Finals Season 2)', PZ + 'cs25-26_finalist_card_set_2/', F2526B, 'Finalist'),
+  ...cardSet('CSW2', 'CS 25-26 Winner Card Set 2 (Finals Season 2)', PZ + 'cs25-26_winner_card_set_2/', F2526B, 'Champion'),
+)
+
 // Serial cards that come as random pulls from packs. They can't be counted from the official pages.
 printings.push(
   { id: 'OP08-106_serial', cardNumber: 'OP08-106', name: 'Nami', variant: 'Serial number', category: 'Character', colors: ['Yellow'],

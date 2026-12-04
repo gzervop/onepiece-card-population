@@ -193,7 +193,7 @@ events.push(
   {
     id: 'regionals-s2-25-26', name: 'Regionals Season 2 (25-26)', kind: 'Regionals',
     url: 'https://en.onepiece-cardgame.com/events/2025/championship/offline_regional_season2.php', collectedOn: '2026-12-03',
-    notes: ['The Finalist and Champion card sets on this page have no card numbers, so they are not listed yet. The cancelled Santiago event (Dec 6) is left out.'],
+    notes: ['Finalist and Champion card sets identified from the set images. The cancelled Santiago event (Dec 6) is left out.'],
     locations: [
       ...many(NA, [['2025-08-01', 'Indianapolis, IN', 'USA'], ['2025-09-06', 'Kissimmee, FL', 'USA'], ['2025-09-06', 'Toronto, ON', 'Canada'], ['2025-10-04', 'Peoria, IL', 'USA'], ['2025-10-18', 'Los Angeles, CA', 'USA'], ['2025-11-01', 'New Orleans, LA', 'USA'], ['2025-11-08', 'San Diego, CA', 'USA'], ['2025-11-09', 'College Park, MD', 'USA'], ['2025-11-22', 'Miami, FL', 'USA'], ['2025-12-06', 'Toronto, ON', 'Canada'], ['2025-12-06', 'Fort Worth, TX', 'USA'], ['2025-12-13', 'Pasadena, CA', 'USA'], ['2025-12-13', 'Peoria, IL', 'USA']]),
       ...many(EU, [['2025-08-02', 'Rungis', 'France'], ['2025-08-09', 'Porto', 'Portugal'], ['2025-08-16', 'Manchester', 'UK'], ['2025-08-23', 'Berlin', 'Germany'], ['2025-08-30', 'Bologna', 'Italy'], ['2025-09-06', 'Madrid', 'Spain'], ['2025-09-20', 'Athens', 'Greece'], ['2025-09-27', 'Zagreb', 'Croatia'], ['2025-09-27', 'Seville', 'Spain'], ['2025-10-11', 'Busto Arsizio', 'Italy'], ['2025-10-11', 'Vaulx-en-Velin', 'France'], ['2025-10-18', 'Bonn', 'Germany'], ['2025-11-01', 'Warsaw', 'Poland'], ['2025-11-08', 'Utrecht', 'Netherlands'], ['2025-11-15', 'Bordeaux', 'France'], ['2025-11-22', 'Edinburgh', 'UK']]),
@@ -201,6 +201,8 @@ events.push(
       ...many(LA, [['2025-08-02', 'São Paulo', 'Brazil'], ['2025-08-30', 'Santiago', 'Chile'], ['2025-09-27', 'Santiago', 'Chile'], ['2025-09-27', 'Mexico City', 'Mexico'], ['2025-11-07', 'Mexico City', 'Mexico'], ['2025-11-08', 'São Paulo', 'Brazil'], ['2025-12-27', 'San Isidro', 'Peru']]),
     ],
     prizeTiers: [
+      { label: 'Top 32', playersPerEvent: 32, items: [{ printingId: 'EB01-003_F25B', copiesPerPlayer: 1 }, { printingId: 'OP07-047_F25B', copiesPerPlayer: 1 }, { printingId: 'P-085_F25B', copiesPerPlayer: 1 }, { printingId: 'P-089_F25B', copiesPerPlayer: 1 }] },
+      { label: 'Champion', playersPerEvent: 1, items: [{ printingId: 'EB01-003_C25B', copiesPerPlayer: 1 }, { printingId: 'OP07-047_C25B', copiesPerPlayer: 1 }, { printingId: 'P-085_C25B', copiesPerPlayer: 1 }, { printingId: 'P-089_C25B', copiesPerPlayer: 1 }] },
       { label: 'Top 64', playersPerEvent: 64, items: one('OP09-013_rs2-25') },
       { label: 'Top 16', playersPerEvent: 16, items: one('OP09-009_rs2-25') },
       { label: 'Top 8', playersPerEvent: 8, items: set('OP09-004_rs2-25', 'OP07-119_serial') },
@@ -241,12 +243,16 @@ events.push(
   {
     id: 'finals-s2-25-26', name: 'Championship 25-26 Finals Season 2', kind: 'Finals',
     url: 'https://en.onepiece-cardgame.com/events/2025/championship/finals_season2.php', collectedOn: '2026-12-03',
-    notes: ['One Finals per region: Düsseldorf, Las Vegas, Melbourne, Santiago and Mexico City. The page notes some Las Vegas prizes may have changed.'],
+    notes: ['One Finals per region: Düsseldorf, Las Vegas, Melbourne, Santiago and Mexico City. The page notes some Las Vegas prizes may have changed. Las Vegas Top 8 got 2 Finalist Card Sets instead of 3; counted as 3 like the others.'],
     locations: [
       loc('2025-12-13', 'Düsseldorf', 'Germany', EU), loc('2026-02-14', 'Las Vegas, NV', 'USA', NA),
       loc('2026-01-24', 'Melbourne', 'Australia', OC), loc('2025-12-27', 'Santiago', 'Chile', LA), loc('2026-01-17', 'Mexico City', 'Mexico', LA),
     ],
     prizeTiers: [
+      { label: 'Top 16', playersPerEvent: 16, items: [{ printingId: 'OP06-063_CSF2', copiesPerPlayer: 2 }, { printingId: 'OP09-043_CSF2', copiesPerPlayer: 2 }, { printingId: 'OP09-089_CSF2', copiesPerPlayer: 2 }, { printingId: 'OP10-107_CSF2', copiesPerPlayer: 2 }, { printingId: 'P-069_CSF2', copiesPerPlayer: 2 }] },
+      { label: 'Top 8', playersPerEvent: 8, items: [{ printingId: 'OP06-063_CSF2', copiesPerPlayer: 3 }, { printingId: 'OP09-043_CSF2', copiesPerPlayer: 3 }, { printingId: 'OP09-089_CSF2', copiesPerPlayer: 3 }, { printingId: 'OP10-107_CSF2', copiesPerPlayer: 3 }, { printingId: 'P-069_CSF2', copiesPerPlayer: 3 }] },
+      { label: '2nd-4th Place', playersPerEvent: 3, items: [{ printingId: 'OP06-063_CSF2', copiesPerPlayer: 3 }, { printingId: 'OP09-043_CSF2', copiesPerPlayer: 3 }, { printingId: 'OP09-089_CSF2', copiesPerPlayer: 3 }, { printingId: 'OP10-107_CSF2', copiesPerPlayer: 3 }, { printingId: 'P-069_CSF2', copiesPerPlayer: 3 }] },
+      { label: 'Champion', playersPerEvent: 1, items: [{ printingId: 'OP06-063_CSW2', copiesPerPlayer: 6 }, { printingId: 'OP09-043_CSW2', copiesPerPlayer: 6 }, { printingId: 'OP09-089_CSW2', copiesPerPlayer: 6 }, { printingId: 'OP10-107_CSW2', copiesPerPlayer: 6 }, { printingId: 'P-069_CSW2', copiesPerPlayer: 6 }] },
       { label: 'Top 8', playersPerEvent: 8, items: one('JUMBO_OP13-003') },
       { label: '1st Place', playersPerEvent: 1, items: one('ST21-015_1st') },
       { label: '2nd Place', playersPerEvent: 1, items: one('ST21-015_2nd') },
@@ -330,8 +336,9 @@ events.push(
       { label: 'Champion', playersPerEvent: 1, items: one('OP09-076_rs1-25') },
     ] },
   { id: 'storecs-sep-2025', name: 'CS25-26 Store Championship September (Season 2)', kind: 'Store Championship', estimate: scEstimate, url: SC + '2025/championship/store_championship_september.php', collectedOn: '2026-12-03',
-    notes: [scNote, scEstimate.note, '2nd place also gets the Offline Regional Finalist Card Set 2025 Vol.2, which is not listed in the app yet.'], locations: [], storeEventPeriod: { from: '2025-09-01', to: '2025-09-30' },
+    notes: [scNote, scEstimate.note], locations: [], storeEventPeriod: { from: '2025-09-01', to: '2025-09-30' },
     prizeTiers: [
+      { label: '2nd Place', playersPerEvent: 1, items: set('EB01-003_F25B', 'OP07-047_F25B', 'P-085_F25B', 'P-089_F25B') },
       { label: 'Champion', playersPerEvent: 1, items: one('OP09-009_rs2-25') },
     ] },
   { id: 'storecs-apr-2026', name: 'CS26-27 Store Championship April (Season 1)', kind: 'Store Championship', estimate: scEstimate, url: SC + '2026/championship/store_championship_april.php', collectedOn: '2026-12-03',
