@@ -9,6 +9,9 @@ const MIRROR = mirrored as Record<string, string>
 /** Local copy for images the official site blocks on other websites, else the official URL. */
 const imgSrc = (c: CardView) => MIRROR[c.id] ?? c.imageUrl
 const ALL_CARDS = buildCards()
+/** Today's date (local), for leaving out upcoming events. */
+const TODAY = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })()
+const HELD_CARDS = buildCards(TODAY)
 const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store Championship', 'Flame-Flame Fruit', 'Special event', 'Side event', 'Random pack', 'Store event']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card', 'Other alt art']
@@ -37,9 +40,9 @@ const TIERS = [...new Set(events.flatMap(e => e.prizeTiers.map(t => t.label)))]
 type Sort = 'rarest' | 'common' | 'newest' | 'oldest' | 'number' | 'name'
 interface Filters {
   q: string; kind: EventKind | ''; year: string; month: string; variants: Variant[]; eventId: string; region: string
-  tier: string; maxPop: string; sort: Sort
+  tier: string; maxPop: string; sort: Sort; character: string; upcoming: boolean
 }
-const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest' }
+const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest', character: '', upcoming: true }
 const KEY = 'op-collector-filters-v2'
 
 /** Does this way of getting a card match the event type / year / month filters? */
@@ -88,6 +91,7 @@ function applyFilters(cards: CardView[], f: Filters) {
   const q = f.q.trim().toLowerCase()
   const max = f.maxPop === '' ? null : Number(f.maxPop)
   const out = cards.filter(c => {
+    if (f.character && c.name !== f.character) return false
     if (q && !`${c.name} ${c.cardNumber} ${c.description ?? ''}`.toLowerCase().includes(q)) return false
     if (f.variants.length && !f.variants.includes(c.variant)) return false
     if ((f.kind || f.year) && !c.obtain.some(o => lineMatches(o, f))) return false
@@ -157,13 +161,13 @@ function relatedOf(card: CardView) {
 
 function ObtainRow({ o }: { o: ObtainLine }) {
   const estimated = o.copies === null && o.est
-  const value = o.copies !== null ? o.copies.toLocaleString() : o.est ? `~${o.est.mid.toLocaleString()}` : '?'
+  const value = o.copies !== null ? o.copies.toLocaleString() : o.est ? `≈${o.est.mid.toLocaleString()}` : '?'
   const r = o.tier.random
   const fmt = (n: number) => n.toLocaleString()
   const calc = r && o.est
     ? `${fmt(o.tier.playersPerEvent ?? 0)} players × ${r.packs} ${r.packs === 1 ? 'pack' : 'packs'} × ${r.perPack} ${r.perPack === 1 ? 'card' : 'cards'} ÷ ${r.types} cards (equal odds) × ${o.eventCount} events${r.playersLow !== r.playersHigh ? ` (range ${fmt(o.est.low)}–${fmt(o.est.high)}, by attendance)` : ''}`
     : o.copies === null
-    ? o.est ? `${o.tier.playersPerEvent} × ${o.copiesPerPlayer} × ~${o.event.estimate!.events} events (range ${o.est.low.toLocaleString()}–${o.est.high.toLocaleString()})` : 'Not countable from the official site'
+    ? o.est ? `${o.tier.playersPerEvent} × ${o.copiesPerPlayer} × ~${o.estEvents} events (range ${o.est.low.toLocaleString()}–${o.est.high.toLocaleString()})` : 'Not countable from the official site'
     : `${o.tier.playersPerEvent} ${o.tier.playersPerEvent === 1 ? 'player' : 'players'} × ${o.copiesPerPlayer} × ${o.eventCount} ${o.eventCount === 1 ? 'event' : 'events'}${o.manualCount ? ` (incl. ${o.manualCount} added by hand)` : ''}`
   return (
     <li className={estimated ? 'is-est' : o.copies === null ? 'is-unknown' : ''}>
@@ -224,16 +228,17 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
           </aside>
           <div className="d-main">
             {card.description && <p className="d-desc">{card.description}</p>}
+            {card.artist && <p className="d-artist">Illustrated by <b>{card.artist}</b></p>}
             <div className="stats">
               <div className="stat stat-main">
-                <span className="stat-n">{fmt(card.population)}</span>
+                <span className="stat-n">{fmt(card.population)}{card.partial && card.population !== null ? '+' : ''}</span>
                 <span className="stat-l">{popLabel}</span>
                 {card.printRun && <span className="stat-s">of {card.printRun.toLocaleString()} printed (serial /{card.printRun.toLocaleString()})</span>}
                 {card.populationNote && <span className="stat-s">{card.populationNote}</span>}
               </div>
               {card.estimate && (
                 <div className="stat stat-est">
-                  <span className="stat-n">~{card.estimate.mid.toLocaleString()}</span>
+                  <span className="stat-n">≈{card.estimate.mid.toLocaleString()}</span>
                   <span className="stat-l">With estimates</span>
                   <span className="stat-s">Range {card.estimate.low.toLocaleString()}–{card.estimate.high.toLocaleString()}</span>
                 </div>
@@ -314,12 +319,58 @@ function FactsPanel({ onPick }: { onPick: (c: CardView) => void }) {
   )
 }
 
+/** Every character with prize cards, each with its card count and rarest counted card. */
+function CharacterIndex({ cards, onClose, onPick }: { cards: CardView[]; onClose: () => void; onPick: (name: string) => void }) {
+  const [q, setQ] = useState('')
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = '' }
+  }, [onClose])
+  const rows = useMemo(() => {
+    const by = new Map<string, CardView[]>()
+    for (const c of cards) if (c.variant !== 'Uncut sheet') by.set(c.name, [...(by.get(c.name) ?? []), c])
+    return [...by.entries()].map(([name, list]) => {
+      const counted = list.filter(c => c.population !== null)
+      const rarest = counted.length ? counted.reduce((a, b) => (b.population! < a.population! ? b : a)) : null
+      return { name, n: list.length, rarest }
+    }).sort((a, b) => a.name.localeCompare(b.name))
+  }, [cards])
+  const ql = q.trim().toLowerCase()
+  const shown = rows.filter(r => !ql || r.name.toLowerCase().includes(ql))
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="sheet chars" role="dialog" aria-modal="true" aria-labelledby="ct" onClick={e => e.stopPropagation()}>
+        <header className="chars-head">
+          <h2 id="ct">Characters</h2>
+          <button className="close" onClick={onClose} aria-label="Close">×</button>
+        </header>
+        <input className="search" type="search" autoFocus placeholder="Search a character" value={q} onChange={e => setQ(e.target.value)} aria-label="Search characters" />
+        <p className="chars-note">{shown.length} characters. Pick one to see all their prize cards, rarest first.</p>
+        <ul className="chars-list">
+          {shown.map(r => (
+            <li key={r.name}>
+              <button onClick={() => onPick(r.name)}>
+                <span className="c-name">{r.name}</span>
+                <span className="c-meta">{r.n} {r.n === 1 ? 'card' : 'cards'}{r.rarest && <> · rarest {r.rarest.population!.toLocaleString()}{r.rarest.partial ? '+' : ''}</>}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 export default function App() {
   const [f, setF] = useState<Filters>(loadFilters)
   const [open, setOpen] = useState<CardView | null>(null)
   const [showFilters, setShowFilters] = useState(false)
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)) } catch { /* storage unavailable */ } }, [f])
-  const shown = useMemo(() => applyFilters(ALL_CARDS, f), [f])
+  const pool = f.upcoming ? ALL_CARDS : HELD_CARDS
+  const shown = useMemo(() => applyFilters(f.upcoming ? ALL_CARDS : HELD_CARDS, f), [f])
+  const [showChars, setShowChars] = useState(false)
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF(prev => ({ ...prev, [k]: v }))
   const kindEvents = events.filter(e => !f.kind || e.kind === f.kind)
   const years = [...new Set(kindEvents.flatMap(e => eventMonths(e).map(m => m.slice(0, 4))))].sort()
@@ -361,6 +412,11 @@ export default function App() {
             {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort })}>Clear all</button>}
           </div>
           <input className="search" type="search" placeholder="Search name or card number" value={f.q} onChange={e => set('q', e.target.value)} aria-label="Search" />
+          <label className="switch">
+            <input type="checkbox" checked={f.upcoming} onChange={e => set('upcoming', e.target.checked)} />
+            <span>Include upcoming events</span>
+          </label>
+          <button className="chip chip-all" onClick={() => setShowChars(true)}>{f.character ? `Character: ${f.character}` : 'Browse by character'}</button>
           <fieldset>
             <legend>Event type</legend>
             <button className="chip chip-all" aria-pressed={f.kind === ''} onClick={() => pickKind('')}>All event types</button>
@@ -434,8 +490,9 @@ export default function App() {
             <button className="toggle" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters(v => !v)}>
               Filters{active ? ' •' : ''}
             </button>
+            {f.character && <button className="chip char-chip" aria-pressed="true" onClick={() => set('character', '')} title="Clear character">{f.character} ✕</button>}
             <p className="count">
-              {shown.length} of {ALL_CARDS.length} cards
+              {shown.length} of {pool.length} cards
               {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort })}>Clear filters</button>}
             </p>
             <label className="sort">Sort
@@ -449,6 +506,7 @@ export default function App() {
               </select>
             </label>
           </div>
+        <p className="legend"><b>+</b> at least: some ways to get the card can’t be counted · <b>≈</b> estimate{!f.upcoming && ' · upcoming events left out'}</p>
         {shown.length === 0 ? (
           <p className="empty">No cards match these filters.</p>
         ) : (
@@ -460,10 +518,10 @@ export default function App() {
                   <div className="info">
                     <span className="meta">{c.cardNumber} · {c.variant}</span>
                     <span className="name">{c.name}</span>
-                    <span className="pop"><b>{fmt(c.population)}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && (c.partial ? 'copies, at least' : 'copies')}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
+                    <span className="pop">{c.population === null && c.estimate ? <><b>≈{c.estimate.mid.toLocaleString()}</b> copies, estimate</> : <><b>{fmt(c.population)}{c.partial && c.population !== null ? '+' : ''}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && 'copies'}</>}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
                     {c.printRun && <span className="pnote">of {c.printRun.toLocaleString()} printed</span>}
-                    {c.estimate && <span className="est">Est. ~{c.estimate.mid.toLocaleString()} incl. estimates</span>}
-                    {narrowed(f) && (() => { const sp = selectionPopulation(c, f); return <span className="sel">{sp.est ? '~' : ''}{fmt(sp.n)} in this selection{sp.est ? ' (estimate)' : ''}</span> })()}
+                    {c.estimate && c.population !== null && <span className="est">≈{c.estimate.mid.toLocaleString()} with estimates</span>}
+                    {narrowed(f) && (() => { const sp = selectionPopulation(c, f); return <span className="sel">{sp.est ? '≈' : ''}{fmt(sp.n)} in this selection{sp.est ? ' (estimate)' : ''}</span> })()}
                     {(() => { const src = [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])]; return <span className="from" title={src.join('\n')}>{src.join('; ')}</span> })()}
                   </div>
                 </button>
@@ -477,6 +535,7 @@ export default function App() {
         </div>
         <FactsPanel onPick={setOpen} />
       </main>
+      {showChars && <CharacterIndex cards={pool} onClose={() => setShowChars(false)} onPick={name => { setF(prev => ({ ...prev, character: name, sort: 'rarest' })); setShowChars(false) }} />}
       {open && <Detail key={open.id} card={open} onClose={() => setOpen(null)} onPick={setOpen} />}
     </>
   )

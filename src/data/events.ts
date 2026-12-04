@@ -567,13 +567,13 @@ const sideBase = (id: string, from?: string, to?: string) => {
   // One side-event venue-day per venue and date, even when the main event was split into several tournaments.
   const locs = [...new Map(all.map(l => [`${l.date}|${l.city.replace(/\s*\(.*tournament \d+\)$/, '')}`, l])).values()]
   const dates = locs.map(l => l.date).sort()
-  return { n: locs.length, period: { from: dates[0], to: dates[dates.length - 1] } }
+  return { n: locs.length, dates, period: { from: dates[0], to: dates[dates.length - 1] } }
 }
 const sideEvent = (id: string, name: string, url: string, baseId: string, cards: string[], extra = '', from?: string, to?: string): EventSeries => {
   const b = sideBase(baseId, from, to)
   const note = `Estimate: listed at the side events of ${b.n} ${b.n === 1 ? 'venue' : 'venue-days'} × about ${SIDE_PER_VENUE.mid} copies each (range ${SIDE_PER_VENUE.low} to ${SIDE_PER_VENUE.high}). The real number handed out isn't published.`
   return { id, name, kind: 'Side event', url, collectedOn: '2026-12-04', notes: [note, ...(extra ? [extra] : [])], locations: [], storeEventPeriod: b.period,
-    estimate: { events: b.n * SIDE_PER_VENUE.mid, low: b.n * SIDE_PER_VENUE.low, high: b.n * SIDE_PER_VENUE.high, note },
+    estimate: { events: b.n * SIDE_PER_VENUE.mid, low: b.n * SIDE_PER_VENUE.low, high: b.n * SIDE_PER_VENUE.high, note, dates: b.dates },
     prizeTiers: [{ label: 'Side event prize (per copy)', playersPerEvent: 1, items: ids(...cards) }] }
 }
 // Prize walls, by ticket price (per the site owner, using the Finals 25-26 Season 2 wall as the guide):
@@ -591,13 +591,13 @@ const wallEvent = (id: string, name: string, url: string, baseId: string, cards:
   if (lowCards.length) {
     const note = `Estimate: lower-tier prize wall item, at most ${WALL_LOW.high} copies per venue-day, at ${days}: about ${WALL_LOW.mid} each (range ${WALL_LOW.low} to ${WALL_LOW.high}). The real number handed out isn't published.`
     out.push({ ...base, id, name, notes: [note, wallNote, ...(extra ? [extra] : [])],
-      estimate: { events: b.n * WALL_LOW.mid, low: b.n * WALL_LOW.low, high: b.n * WALL_LOW.high, note },
+      estimate: { events: b.n * WALL_LOW.mid, low: b.n * WALL_LOW.low, high: b.n * WALL_LOW.high, note, dates: b.dates },
       prizeTiers: [{ label: 'Prize wall, lower tier (up to 4 per venue)', playersPerEvent: 1, items: ids(...lowCards) }] })
   }
   if (hiCards.length) {
     const note = `Estimate: high-tier prize wall item (${hiKinds} card), at most 1 copy per venue-day, at ${days}. The real number handed out isn't published.`
     out.push({ ...base, id: id + '-serial', name: name + ` (${hiKinds} cards)`, notes: [note, wallNote],
-      estimate: { events: b.n, low: b.n, high: b.n, note },
+      estimate: { events: b.n, low: b.n, high: b.n, note, dates: b.dates },
       prizeTiers: [{ label: 'Prize wall, high tier (1 per venue)', playersPerEvent: 1, items: ids(...hiCards) }] })
   }
   return out
@@ -647,7 +647,7 @@ const uncutSide = (id: string, name: string, url: string, baseId: string, sheets
   const b = sideBase(baseId)
   const note = `Estimate: 1 of each uncut sheet per side event, at ${b.n} ${b.n === 1 ? 'venue-day' : 'venue-days'}.`
   return { id, name, kind: 'Side event', url, collectedOn: '2026-12-04', notes: [note, wallNote], locations: [], storeEventPeriod: b.period,
-    estimate: { events: b.n, low: b.n, high: b.n, note },
+    estimate: { events: b.n, low: b.n, high: b.n, note, dates: b.dates },
     prizeTiers: [{ label: 'Side event prize wall (1 per side event)', playersPerEvent: 1, items: ids(...sheets) }] }
 }
 const UNCUT2526 = ['UNCUT_OP-08', 'UNCUT_OP-09', 'UNCUT_OP-10', 'UNCUT_OP-11']

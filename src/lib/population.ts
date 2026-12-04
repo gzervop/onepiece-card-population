@@ -19,6 +19,8 @@ export interface ObtainLine {
   copies: number | null
   /** Estimated copies when the event count is an estimate. */
   est: { mid: number; low: number; high: number } | null
+  /** Estimated events behind est (non-random lines), after leaving out upcoming ones. */
+  estEvents: number | null
 }
 
 export interface CardView extends Printing {
@@ -33,10 +35,21 @@ export interface CardView extends Printing {
   estimate: { mid: number; low: number; high: number } | null
 }
 
-function linesFor(p: Printing): ObtainLine[] {
+/** Only dates on or before the cutoff count (upcoming events left out); no cutoff keeps everything. */
+function linesFor(p: Printing, cutoff?: string): ObtainLine[] {
   const out: ObtainLine[] = []
   for (const event of events) {
-    const counted = event.locations.filter(l => l.standardPrizes !== false)
+    const held = (d: string) => !cutoff || d <= cutoff
+    if (cutoff && event.locations.length && !event.locations.some(l => held(l.date))) continue
+    if (cutoff && !event.locations.length && event.storeEventPeriod && !held(event.storeEventPeriod.from)) continue
+    // Estimated events: scale the estimate by the share of its venue-days already held.
+    let estimate = event.estimate
+    if (cutoff && estimate?.dates?.length) {
+      const share = estimate.dates.filter(held).length / estimate.dates.length
+      if (!share) continue
+      estimate = { ...estimate, events: estimate.events * share, low: estimate.low * share, high: estimate.high * share }
+    }
+    const counted = event.locations.filter(l => l.standardPrizes !== false && held(l.date))
     for (const tier of event.prizeTiers) {
       for (const item of tier.items) {
         if (item.printingId !== p.id) continue
@@ -51,9 +64,10 @@ function linesFor(p: Printing): ObtainLine[] {
           copies: known && !tier.random ? tier.playersPerEvent! * item.copiesPerPlayer * counted.length : null,
           est: tier.random && counted.length > 0 && tier.playersPerEvent !== null
             ? { mid: Math.round(tier.playersPerEvent * item.copiesPerPlayer * counted.length), low: Math.round(tier.random.playersLow * item.copiesPerPlayer * counted.length), high: Math.round(tier.random.playersHigh * item.copiesPerPlayer * counted.length) }
-            : !known && event.estimate && tier.playersPerEvent !== null
-            ? { mid: tier.playersPerEvent * item.copiesPerPlayer * event.estimate.events, low: tier.playersPerEvent * item.copiesPerPlayer * event.estimate.low, high: tier.playersPerEvent * item.copiesPerPlayer * event.estimate.high }
+            : !known && estimate && tier.playersPerEvent !== null
+            ? { mid: Math.round(tier.playersPerEvent * item.copiesPerPlayer * estimate.events), low: Math.round(tier.playersPerEvent * item.copiesPerPlayer * estimate.low), high: Math.round(tier.playersPerEvent * item.copiesPerPlayer * estimate.high) }
             : null,
+          estEvents: !known && estimate ? Math.round(estimate.events * 10) / 10 : null,
         })
       }
     }
@@ -61,9 +75,10 @@ function linesFor(p: Printing): ObtainLine[] {
   return out
 }
 
-export function buildCards(): CardView[] {
-  return printings.map(p => {
-    const obtain = linesFor(p)
+/** With a cutoff (ISO date), upcoming events are left out and cards not given out yet are dropped. */
+export function buildCards(cutoff?: string): CardView[] {
+  return printings.filter(p => !cutoff || p.otherSources?.length || linesFor(p, cutoff).length).map(p => {
+    const obtain = linesFor(p, cutoff)
     const known = obtain.filter(o => o.copies !== null)
     const calculated = known.length ? known.reduce((s, o) => s + o.copies!, 0) : null
     // Alt arts are split by the prize tier they were given for (the line that gave the most copies).

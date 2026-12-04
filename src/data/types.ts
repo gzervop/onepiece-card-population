@@ -53,6 +53,8 @@ export interface Printing {
   populationNote?: string
   /** Alt-art tier group when it can't be read from the prize tiers, e.g. '8'. */
   altTier?: '8' | '16' | '32' | '64'
+  /** Illustrator, as credited on the card (source: Limitless TCG card pages). */
+  artist?: string
   /** Ways to get the card that can't be counted, e.g. a random pull from an event pack. */
   otherSources?: { label: string; url?: string; note?: string }[]
 }
@@ -110,6 +112,8 @@ export interface EventSeries {
   /** For store events with no listed locations: the period they ran, used by the date filters. */
   storeEventPeriod?: { from: string; to: string }
   /** Estimated number of events when the site doesn't list them. Shown only as a labelled estimate. */
-  estimate?: { events: number; low: number; high: number; note: string }
+  estimate?: { events: number; low: number; high: number; note: string
+    /** The venue-days behind the estimate (one ISO date each), so upcoming ones can be left out. */
+    dates?: string[] }
   notes?: string[]
 }
