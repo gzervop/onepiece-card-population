@@ -1,5 +1,5 @@
 import type { EventLocation, EventSeries, Region } from './types'
-import { packEvents } from './packs'
+import { packEvents } from './packs.ts'
 
 const loc = (date: string, city: string, country: string, region: Region, standardPrizes = true): EventLocation =>
   ({ date, city, country, region, standardPrizes })

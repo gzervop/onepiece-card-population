@@ -5,7 +5,7 @@
 // Tiers stack, as on the official pages. Tiers that depend on attendance (participation,
 // Top 256, Top 512) are worked out for 256 / 512 / 1,024 players (low / mid / high),
 // because attendance isn't published.
-import { PACK_DATA } from './pack-data'
+import { PACK_DATA } from './pack-data.ts'
 import type { Category, Color, EventSeries, Printing, PrizeTier } from './types'
 
 const VARIANT: Record<string, Printing['variant']> = { EP: 'Promo', CP: 'Promo', TP: 'Promo', EF: 'Finalist', TF: 'Finalist', TW: 'Champion' }

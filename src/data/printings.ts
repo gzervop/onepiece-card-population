@@ -1,5 +1,5 @@
 import type { Printing } from './types'
-import { packPrintings } from './packs'
+import { packPrintings } from './packs.ts'
 
 // Image URLs are the official ones from en.onepiece-cardgame.com event pages.
 const NEWS = 'https://en.onepiece-cardgame.com/onepiececg/bccard/en/news/'
