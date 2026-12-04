@@ -38,7 +38,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1
 .meta{font-size:13px;color:var(--mute)}
 .name{font-weight:700;font-size:17px}
 .pop{margin-top:6px;color:var(--mute);font-size:14px}.pop b{font:400 26px/1 Anton,Impact,sans-serif;color:var(--red);margin-right:4px}
-.from{font-size:13px;color:var(--mute);margin-top:4px}
+.from{font-size:13px;line-height:1.4;color:var(--mute);margin-top:4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;min-height:calc(1.4em * 3)}
 .empty{padding:48px 0;text-align:center;color:var(--mute)}
 .foot{padding:24px 0 40px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 .overlay{position:fixed;inset:0;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:16px;z-index:10}

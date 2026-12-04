@@ -419,7 +419,7 @@ export default function App() {
                     <span className="pop"><b>{fmt(c.population)}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && (c.partial ? 'copies, at least' : 'copies')}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
                     {c.estimate && <span className="est">Est. ~{c.estimate.mid.toLocaleString()} incl. estimates</span>}
                     {narrowed(f) && (() => { const sp = selectionPopulation(c, f); return <span className="sel">{sp.est ? '~' : ''}{fmt(sp.n)} in this selection{sp.est ? ' (estimate)' : ''}</span> })()}
-                    <span className="from">{[...new Set([...c.obtain.map(o => `${o.event.name} · ${o.tier.label}`), ...(c.otherSources ?? []).map(o => o.label)])].join('; ')}</span>
+                    {(() => { const src = [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])]; return <span className="from" title={src.join('\n')}>{src.join('; ')}</span> })()}
                   </div>
                 </button>
               </li>
