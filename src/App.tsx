@@ -89,7 +89,36 @@ function CardImage({ card, withLink = false }: { card: CardView; withLink?: bool
   return <img src={imgSrc(card)} alt={`${card.name} ${card.cardNumber}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
 }
 
-function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
+function RelatedList({ title, cards, onPick }: { title: string; cards: CardView[]; onPick: (c: CardView) => void }) {
+  if (!cards.length) return null
+  return (
+    <>
+      <h3>{title}</h3>
+      <ul className="related">
+        {cards.map(c => (
+          <li key={c.id}>
+            <button onClick={() => onPick(c)}>
+              <span className="rel-img"><CardImage card={c} /></span>
+              <span className="rel-text"><b>{c.cardNumber} {c.name}</b><span>{c.variant} · {c.description}</span><span className="rel-n">{fmt(c.population)} copies</span></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+const SET_VARIANTS = new Set(['Finalist', 'Champion', 'Winner promo'])
+function relatedOf(card: CardView) {
+  const variants = ALL_CARDS.filter(c => c.id !== card.id && c.cardNumber === card.cardNumber)
+  const sameSet = (SET_VARIANTS.has(card.variant) || /set/i.test(card.description ?? '')) && card.description
+    ? ALL_CARDS.filter(c => c.id !== card.id && c.description === card.description && c.cardNumber !== card.cardNumber)
+    : []
+  return { variants, sameSet }
+}
+
+function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void; onPick: (c: CardView) => void }) {
+  const { variants, sameSet } = relatedOf(card)
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
@@ -134,6 +163,8 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
               </li>
             ))}
           </ul>
+          <RelatedList title="Given together in the same set" cards={sameSet} onPick={onPick} />
+          <RelatedList title="Other versions of this card" cards={variants} onPick={onPick} />
           {card.imageUrl.startsWith("http") && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image</a>}
         </div>
       </div>
@@ -269,7 +300,7 @@ export default function App() {
                     <span className="meta">{c.cardNumber} · {c.variant}</span>
                     <span className="name">{c.name}</span>
                     <span className="pop"><b>{fmt(c.population)}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && (c.partial ? 'copies, at least' : 'copies')}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
-                    {c.estimate && <span className="est">Est. ~{c.estimate.mid.toLocaleString()} with Store Championships</span>}
+                    {c.estimate && <span className="est">Est. ~{c.estimate.mid.toLocaleString()} incl. estimates</span>}
                     {narrowed(f) && <span className="sel">{fmt(selectionPopulation(c, f))} in this selection</span>}
                     <span className="from">{[...new Set([...c.obtain.map(o => `${o.event.name} · ${o.tier.label}`), ...(c.otherSources ?? []).map(o => o.label)])].join('; ')}</span>
                   </div>
@@ -283,7 +314,7 @@ export default function App() {
         </footer>
         </div>
       </main>
-      {open && <Detail card={open} onClose={() => setOpen(null)} />}
+      {open && <Detail key={open.id} card={open} onClose={() => setOpen(null)} onPick={setOpen} />}
     </>
   )
 }
