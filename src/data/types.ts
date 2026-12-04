@@ -38,6 +38,8 @@ export interface Printing {
   cardNumber: string
   name: string
   imageUrl: string
+  /** Shown with the image when it is not an official picture (for example an edited preview). */
+  imageNote?: string
   variant: Variant
   category?: Category
   colors?: Color[]

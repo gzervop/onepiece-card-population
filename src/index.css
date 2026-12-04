@@ -252,3 +252,6 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
   .side-variants .strip li{flex:0 0 96px}
 }
 .d-side{position:static}
+.img,.sheet-img{position:relative}
+.img-badge{position:absolute;left:8px;bottom:8px;padding:2px 8px;border-radius:999px;background:rgb(20 20 20/.78);color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em}
+.img-note{margin:0;font-size:12px;color:var(--mute);text-align:center}

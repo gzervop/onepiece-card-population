@@ -331,9 +331,11 @@ printings.push(
 )
 
 // CS 25-26 Winner Card Set 1 (Finals Season 1): assumed to be the Finalist Card Set 1 cards with a winner stamp. No official image yet.
-for (const [, num, name, colors] of csf1)
+// The images are edited previews: the Finalist Card Set 1 image with "Finalist" swapped for "Champion", as on Winner Card Set 2.
+for (const [n, num, name, colors] of csf1)
   printings.push({ id: `${num}_CSW1`, cardNumber: num, name, variant: 'Champion', category: 'Character', colors,
-    description: 'CS 25-26 Winner Card Set 1 (Finals Season 1). The site shows no image of this set; the cards are assumed to match Finalist Card Set 1.', imageUrl: '' })
+    description: 'CS 25-26 Winner Card Set 1 (Finals Season 1). The site shows no image of this set; the cards are assumed to match Finalist Card Set 1.', imageUrl: `owner/csw1-${n}.webp`,
+    imageNote: 'Edited preview, not an official image: the Finalist Card Set 1 picture with the stamp changed to "Champion".' })
 
 // Store-level events from the past-events archive. Store versions have their own frames, so they are separate printings.
 const STC = 'https://en.onepiece-cardgame.com/images/prize/'

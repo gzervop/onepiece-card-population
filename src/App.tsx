@@ -177,7 +177,8 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
         </header>
         <div className="d-grid">
           <aside className="d-side">
-            <div className="sheet-img"><CardImage card={card} withLink /></div>
+            <div className="sheet-img"><CardImage card={card} withLink />{card.imageNote && <span className="img-badge">Edited preview</span>}</div>
+            {card.imageNote && <p className="img-note">{card.imageNote}</p>}
             {card.imageUrl.startsWith('http') && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image ↗</a>}
             <div className="side-variants"><RelatedStrip title="Other versions of this card" cards={variants} onPick={onPick} /></div>
           </aside>
@@ -353,7 +354,7 @@ export default function App() {
             {shown.map(c => (
               <li key={c.id}>
                 <button className="card" onClick={() => setOpen(c)}>
-                  <div className="img"><CardImage card={c} /></div>
+                  <div className="img"><CardImage card={c} />{c.imageNote && <span className="img-badge">Edited preview</span>}</div>
                   <div className="info">
                     <span className="meta">{c.cardNumber} · {c.variant}</span>
                     <span className="name">{c.name}</span>
