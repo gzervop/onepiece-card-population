@@ -379,13 +379,13 @@ events.push(
 const CS26 = ['EB02-054', 'OP10-032', 'OP11-012', 'OP13-046', 'OP13-067', 'OP13-087']
 events.push(
   { id: 'finals-s1-26-27', name: 'Championship 26-27 Finals Season 1', kind: 'Finals', url: SC + '26-27_Finals_Season_1.html', collectedOn: '2026-12-04',
-    notes: ['Three Finals: Santiago (Aug 15-16), Utrecht (Sept 5-6) and Dallas (Sept 18-19, 2026). Random packs are not counted.'],
+    notes: ['Three Finals: Santiago (Aug 15-16), Utrecht (Sept 5-6) and Dallas (Sept 18-19, 2026). Random packs are not counted. The 4th place Finalist Card Set line is counted for all of the Top 4.'],
     locations: [loc('2026-08-15', 'Santiago', 'Chile', LA), loc('2026-09-05', 'Utrecht (BCG Fest)', 'Netherlands', EU), loc('2026-09-18', 'Dallas, TX (BCG Fest)', 'USA', NA)],
     prizeTiers: [
       { label: 'Top 8', playersPerEvent: 8, items: [{ printingId: 'JUMBO_OP13-001', copiesPerPlayer: 2 }] },
       { label: 'Top 16', playersPerEvent: 16, items: CS26.map(c => ({ printingId: `${c}_CS26F1`, copiesPerPlayer: 1 })) },
       { label: 'Top 8', playersPerEvent: 8, items: CS26.map(c => ({ printingId: `${c}_CS26F1`, copiesPerPlayer: 1 })) },
-      { label: '4th Place', playersPerEvent: 1, items: CS26.map(c => ({ printingId: `${c}_CS26F1`, copiesPerPlayer: 2 })) },
+      { label: 'Top 4', playersPerEvent: 4, items: CS26.map(c => ({ printingId: `${c}_CS26F1`, copiesPerPlayer: 2 })) },
       { label: 'Champion', playersPerEvent: 1, items: CS26.map(c => ({ printingId: `${c}_CS26C1`, copiesPerPlayer: 1 })) },
       ...trophies('OP14-069'),
     ] },
