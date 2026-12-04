@@ -224,6 +224,26 @@ cs24.forEach(([num, name, colors, category], i) => {
       description: `Championship 2024 ${kind} Card Set (${period} Finals)`, imageUrl: PRIZE + folder + '/' + n(k) })
 })
 
+// Championship 26-27 Finals: Finalist / Winner Card Set Vol.1 (Season 1) and the Doflamingo trophy cards.
+const N26 = SITE + '/onepiececg/bccard/en/news/2026/07/30/'
+printings.push(
+  { id: 'EB02-054_CS26F1', cardNumber: 'EB02-054', name: 'Sanji', variant: 'Finalist', category: 'Character', colors: ['Yellow'], description: 'CS 26-27 Finalist Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + 'q9eJVhpxfLuRVNmL/EB02-054_F.webp' },
+  { id: 'EB02-054_CS26C1', cardNumber: 'EB02-054', name: 'Sanji', variant: 'Champion', category: 'Character', colors: ['Yellow'], description: 'CS 26-27 Winner Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + 'YugTuxrJXZ2qNVr9/EB02-054_C.webp' },
+  { id: 'OP10-032_CS26F1', cardNumber: 'OP10-032', name: 'Tashigi', variant: 'Finalist', category: 'Character', colors: ['Green'], description: 'CS 26-27 Finalist Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + '4sTw7yAOa0u6vx3R/OP10-032_F.webp' },
+  { id: 'OP10-032_CS26C1', cardNumber: 'OP10-032', name: 'Tashigi', variant: 'Champion', category: 'Character', colors: ['Green'], description: 'CS 26-27 Winner Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + '8w5wIWuJ2zceWcoP/OP10-032_C.webp' },
+  { id: 'OP11-012_CS26F1', cardNumber: 'OP11-012', name: 'Franky', variant: 'Finalist', category: 'Character', colors: ['Red'], description: 'CS 26-27 Finalist Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + 'Q0jME5Qljtw8a9xW/OP11-012_F.webp' },
+  { id: 'OP11-012_CS26C1', cardNumber: 'OP11-012', name: 'Franky', variant: 'Champion', category: 'Character', colors: ['Red'], description: 'CS 26-27 Winner Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + 'efmJcrpQE6rlmQ1p/OP11-012_C.webp' },
+  { id: 'OP13-046_CS26F1', cardNumber: 'OP13-046', name: 'Vista', variant: 'Finalist', category: 'Character', colors: ['Blue'], description: 'CS 26-27 Finalist Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + 'YwVzzLeKLC2TL0RQ/OP13-046_F.webp' },
+  { id: 'OP13-046_CS26C1', cardNumber: 'OP13-046', name: 'Vista', variant: 'Champion', category: 'Character', colors: ['Blue'], description: 'CS 26-27 Winner Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + '8UO1NaMe93MGE8HB/OP13-046_C.webp' },
+  { id: 'OP13-067_CS26F1', cardNumber: 'OP13-067', name: 'Scopper Gaban', variant: 'Finalist', category: 'Character', colors: ['Purple'], description: 'CS 26-27 Finalist Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + '50TlpJiVYJCOayyr/OP13-067_F.webp' },
+  { id: 'OP13-067_CS26C1', cardNumber: 'OP13-067', name: 'Scopper Gaban', variant: 'Champion', category: 'Character', colors: ['Purple'], description: 'CS 26-27 Winner Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + '619v6FrUpPA3yPym/OP13-067_C.webp' },
+  { id: 'OP13-087_CS26F1', cardNumber: 'OP13-087', name: 'Saint Charlos', variant: 'Finalist', category: 'Character', colors: ['Black'], description: 'CS 26-27 Finalist Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + 'jnw5uRSnkqxbBy1r/OP13-087_F.webp' },
+  { id: 'OP13-087_CS26C1', cardNumber: 'OP13-087', name: 'Saint Charlos', variant: 'Champion', category: 'Character', colors: ['Black'], description: 'CS 26-27 Winner Card Set Vol.1 (Finals Season 1)', imageUrl: N26 + 'BrYFLtMUCXxlZPU1/OP13-087_C.webp' },
+  { id: 'OP14-069_1st', cardNumber: 'OP14-069', name: 'Donquixote Doflamingo', variant: 'Trophy', category: 'Character', colors: ['Purple'], description: 'CS 26-27 1st Place Trophy Card', imageUrl: N26 + 'ecUbpSog0fhFGRmv/batch_OP14-069_1.webp' },
+  { id: 'OP14-069_2nd', cardNumber: 'OP14-069', name: 'Donquixote Doflamingo', variant: 'Trophy', category: 'Character', colors: ['Purple'], description: 'CS 26-27 2nd Place Trophy Card', imageUrl: N26 + '1VzVYMHxJlljSNgB/batch_OP14-069_2.webp' },
+  { id: 'OP14-069_3rd', cardNumber: 'OP14-069', name: 'Donquixote Doflamingo', variant: 'Trophy', category: 'Character', colors: ['Purple'], description: 'CS 26-27 3rd Place Trophy Card', imageUrl: N26 + '1nsBFr01CJ3AjnFN/batch_OP14-069_3.webp' },
+)
+
 // Serial cards that come as random pulls from packs. They can't be counted from the official pages.
 printings.push(
   { id: 'OP08-106_serial', cardNumber: 'OP08-106', name: 'Nami', variant: 'Serial number', category: 'Character', colors: ['Yellow'],

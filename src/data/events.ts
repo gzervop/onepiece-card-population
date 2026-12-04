@@ -365,3 +365,22 @@ events.push(
     prizeTiers: cs24Tiers('b') },
 )
 
+// Championship 26-27 Finals. Tiers stack (the Top 8 also get the Top 16 prizes).
+const CS26 = ['EB02-054', 'OP10-032', 'OP11-012', 'OP13-046', 'OP13-067', 'OP13-087']
+events.push(
+  { id: 'finals-s1-26-27', name: 'Championship 26-27 Finals Season 1', kind: 'Finals', url: SC + '26-27_Finals_Season_1.html', collectedOn: '2026-12-04',
+    notes: ['Three Finals: Santiago (Aug 15-16), Utrecht (Sept 5-6) and Dallas (Sept 18-19, 2026). Random packs and the Jumbo Card are not counted.'],
+    locations: [loc('2026-08-15', 'Santiago', 'Chile', LA), loc('2026-09-05', 'Utrecht (BCG Fest)', 'Netherlands', EU), loc('2026-09-18', 'Dallas, TX (BCG Fest)', 'USA', NA)],
+    prizeTiers: [
+      { label: 'Top 16', playersPerEvent: 16, items: CS26.map(c => ({ printingId: `${c}_CS26F1`, copiesPerPlayer: 1 })) },
+      { label: 'Top 8', playersPerEvent: 8, items: CS26.map(c => ({ printingId: `${c}_CS26F1`, copiesPerPlayer: 1 })) },
+      { label: '4th Place', playersPerEvent: 1, items: CS26.map(c => ({ printingId: `${c}_CS26F1`, copiesPerPlayer: 2 })) },
+      { label: 'Champion', playersPerEvent: 1, items: CS26.map(c => ({ printingId: `${c}_CS26C1`, copiesPerPlayer: 1 })) },
+      ...trophies('OP14-069'),
+    ] },
+  { id: 'finals-s2-26-27', name: 'Championship 26-27 Finals Season 2', kind: 'Finals', url: SC + '26-27_Finals_Season_2.html', collectedOn: '2026-12-04',
+    notes: ['Upcoming: Orlando (Jan 9-10), London (Jan 16-17), Melbourne (Jan 22-24) and Puebla (Jan 30-31, 2027). The Finalist and Winner Card Set Vol.2 cards are not shown on the page yet, so only the trophy cards are counted.'],
+    locations: [loc('2027-01-09', 'Orlando, FL', 'USA', NA), loc('2027-01-16', 'London', 'UK', EU), loc('2027-01-22', 'Docklands, VIC', 'Australia', OC), loc('2027-01-30', 'Puebla', 'Mexico', LA)],
+    prizeTiers: trophies('OP14-069') },
+)
+
