@@ -10,15 +10,24 @@ const imgSrc = (c: CardView) => MIRROR[c.id] ?? c.imageUrl
 const ALL_CARDS = buildCards()
 const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store Championship', 'Flame-Flame Fruit', 'Special event', 'Side event', 'Random pack', 'Store event']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Other alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card']
+const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card', 'Other alt art']
 const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))].sort((a, b) => VARIANT_ORDER.indexOf(a) - VARIANT_ORDER.indexOf(b))
 const VARIANT_GROUPS: { label: string; match: (v: Variant) => boolean }[] = [
-  { label: 'Alt arts', match: v => v.endsWith('alt art') },
+  { label: 'Alt arts', match: v => v.endsWith('alt art') && v !== 'Other alt art' },
   { label: 'Prize sets', match: v => ['Finalist', 'Champion', 'Promo', 'Winner promo'].includes(v) },
-  { label: 'Other', match: v => !v.endsWith('alt art') && !['Finalist', 'Champion', 'Promo', 'Winner promo'].includes(v) },
+  { label: 'Other', match: v => (!v.endsWith('alt art') || v === 'Other alt art') && !['Finalist', 'Champion', 'Promo', 'Winner promo'].includes(v) },
 ]
+const KIND_GROUPS: { label: string; kinds: EventKind[] }[] = [
+  { label: 'Championship', kinds: ['Regionals', 'Finals', 'Store Championship', 'Random pack'] },
+  { label: 'Tournaments', kinds: ['Treasure Cup', 'Extra Grand Battle', 'Flame-Flame Fruit', 'Special event'] },
+  { label: 'Other', kinds: ['Side event', 'Store event'] },
+]
+const SHORT_KIND: Partial<Record<EventKind, string>> = {
+  'Store Championship': 'Store CS', 'Random pack': 'Packs', 'Treasure Cup': 'Treasure', 'Extra Grand Battle': 'EGB',
+  'Flame-Flame Fruit': 'Flame Fruit', 'Special event': 'Special', 'Side event': 'Side', 'Store event': 'Store',
+}
 const SHORT_VARIANT: Partial<Record<Variant, string>> = {
-  'Top 8 alt art': 'Top 8', 'Top 16 alt art': 'Top 16', 'Top 32 alt art': 'Top 32', 'Top 64 alt art': 'Top 64', 'Other alt art': 'Other',
+  'Top 8 alt art': 'Top 8', 'Top 16 alt art': 'Top 16', 'Top 32 alt art': 'Top 32', 'Top 64 alt art': 'Top 64', 'Other alt art': 'Other alt',
   'Winner promo': 'Winner', 'Serial number': 'Serial', 'Uncut sheet': 'Uncut', 'Jumbo card': 'Jumbo',
 }
 const REGIONS: Region[] = ['North America', 'Europe', 'Oceania', 'Latin America', 'Japan']
@@ -310,9 +319,16 @@ export default function App() {
           <input className="search" type="search" placeholder="Search name or card number" value={f.q} onChange={e => set('q', e.target.value)} aria-label="Search" />
           <fieldset>
             <legend>Event type</legend>
-            <div className="chips">
-              <button className="chip" aria-pressed={f.kind === ''} onClick={() => pickKind('')}>All</button>
-              {KINDS.map(k => <button key={k} className="chip" aria-pressed={f.kind === k} onClick={() => pickKind(k)}>{k}</button>)}
+            <button className="chip chip-all" aria-pressed={f.kind === ''} onClick={() => pickKind('')}>All event types</button>
+            <div className="vgroups">
+              {KIND_GROUPS.map(g => (
+                <div key={g.label} className="subgroup">
+                  <div className="sublabel">{g.label}</div>
+                  <div className="chips">
+                    {g.kinds.filter(k => KINDS.includes(k)).map(k => <button key={k} className="chip" title={k} aria-pressed={f.kind === k} onClick={() => pickKind(k)}>{SHORT_KIND[k] ?? k}</button>)}
+                  </div>
+                </div>
+              ))}
             </div>
           </fieldset>
           <fieldset>
