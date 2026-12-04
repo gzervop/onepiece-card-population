@@ -473,20 +473,62 @@ const ffOpen = (trophy: string) => [
   ffTop('Top 512', 512, 'OP10-022_ff'), ffTop('Top 256', 256, 'OP10-042_ff'), ffTop('Top 128', 128, 'OP13-004_ff'),
   ffTop('Top 64', 64, 'OP14-060_ff'), ffTop('Top 32', 32, 'OP15-039_ff'), ffTop('Top 16', 16, 'OP15-002_ff'), ffTop('Champion', 1, trophy)]
 events.push(
-  { id: 'ffc-na-2026', name: 'Flame-Flame Fruit Coliseum North America', kind: 'Special event', url: SC + 'bcgfest-d-flameflame.html', collectedOn: '2026-12-04',
+  { id: 'ffc-na-2026', name: 'Flame-Flame Fruit Coliseum North America', kind: 'Flame-Flame Fruit', url: SC + 'bcgfest-d-flameflame.html', collectedOn: '2026-12-04',
     notes: ['BCG Fest Dallas, Sept 19-20, 2026. One registration, capacity 5,000, run in 4 blocks: 6 Swiss rounds, then the Top 32 of each block play single elimination, then the 4 block champions play off.', ffSwiss(6, 5000), 'Swiss prizes are not cumulative, but each win level includes the cards below it: 3+ wins Law, 5+ wins Usopp, 6 wins Sabo.', ffStack],
     locations: [loc('2026-09-19', 'Dallas, TX (BCG Fest)', 'USA', NA)],
     prizeTiers: [ffTop('Phase 1: 3+ wins (estimate, 42/64 of 5,000)', 3281, 'OP10-022_ff'), ffTop('Phase 1: 5+ wins (estimate, 7/64 of 5,000)', 547, 'OP10-042_ff'), ffTop('Phase 1: 6 wins (estimate, 1/64 of 5,000)', 78, 'OP13-004_ff'), ...ffBlocks, ffTop('Champion', 1, 'TROPHY_ff-na')] },
-  { id: 'ffc-eu-2026', name: 'Flame-Flame Fruit Coliseum Europe', kind: 'Special event', url: SC + 'bcgfest-u-flameflame.html', collectedOn: '2026-12-04',
+  { id: 'ffc-eu-2026', name: 'Flame-Flame Fruit Coliseum Europe', kind: 'Flame-Flame Fruit', url: SC + 'bcgfest-u-flameflame.html', collectedOn: '2026-12-04',
     notes: ['BCG Fest Utrecht, Sept 4, 2026. One registration, capacity 4,096 in 4 blocks of 1,024: 5 Swiss rounds, then the Top 32 of each block play single elimination, then the 4 block champions play off.', ffSwiss(5, 4096), 'Swiss prizes are not cumulative, but each win level includes the cards below it: 3+ wins Law, 4+ wins Usopp, 5 wins Sabo.', ffStack],
     locations: [loc('2026-09-04', 'Utrecht (BCG Fest)', 'Netherlands', EU)],
     prizeTiers: [ffTop('Phase 1: 3+ wins (estimate, 16/32 of 4,096)', 2048, 'OP10-022_ff'), ffTop('Phase 1: 4+ wins (estimate, 6/32 of 4,096)', 768, 'OP10-042_ff'), ffTop('Phase 1: 5 wins (estimate, 1/32 of 4,096)', 128, 'OP13-004_ff'), ...ffBlocks, ffTop('Champion', 1, 'TROPHY_ff-eu')] },
-  { id: 'ffc-la-2027', name: 'Flame-Flame Fruit Coliseum Latin America', kind: 'Special event', url: FFC, collectedOn: '2026-12-04',
+  { id: 'ffc-la-2027', name: 'Flame-Flame Fruit Coliseum Latin America', kind: 'Flame-Flame Fruit', url: FFC, collectedOn: '2026-12-04',
     notes: ['Upcoming: Puebla, Mexico, Jan 30-31, 2027. Not split into blocks; prizes go by final standing down to the Top 512.', 'Tiers stack (the Top 256 also get the Top 512 card). The counts assume at least 512 players.'],
     locations: [loc('2027-01-30', 'Puebla', 'Mexico', LA)],
     prizeTiers: ffOpen('TROPHY_ff-la') },
-  { id: 'ffc-oc-2027', name: 'Flame-Flame Fruit Coliseum Oceania', kind: 'Special event', url: FFC, collectedOn: '2026-12-04',
+  { id: 'ffc-oc-2027', name: 'Flame-Flame Fruit Coliseum Oceania', kind: 'Flame-Flame Fruit', url: FFC, collectedOn: '2026-12-04',
     notes: ['Upcoming: Marvel Stadium, Docklands VIC, Jan 22-24, 2027. Not split into blocks; prizes go by final standing down to the Top 512.', 'Tiers stack (the Top 256 also get the Top 512 card). The counts assume at least 512 players.'],
     locations: [loc('2027-01-22', 'Docklands, VIC', 'Australia', OC)],
     prizeTiers: ffOpen('TROPHY_ff-oc') },
+)
+
+// Convention and team events where a card we already track was also given.
+const sideChopper = 'Side events (64-player, Best-of-1). The Champion of each side event got the ST01-006 Chopper Alt-Art from Treasure Cup February 2023.'
+events.push(
+  { id: 'ukge-2023-side', name: 'UK Games Expo 2023 Side Events', kind: 'Special event', url: SC + '2023/uk_games_expo/', collectedOn: '2026-12-04',
+    notes: [sideChopper, 'Two side events, both on June 4, 2023 (10AM and 1PM). Random event packs are not counted.'],
+    locations: [loc('2023-06-04', 'Birmingham (UK Games Expo, 10AM)', 'UK', EU), loc('2023-06-04', 'Birmingham (UK Games Expo, 1PM)', 'UK', EU)],
+    prizeTiers: [{ label: 'Side event Champion', playersPerEvent: 1, items: one2('ST01-006_tc23') }] },
+  { id: 'pax-aus-2023-side', name: 'PAX Aus 2023 Side Events', kind: 'Special event', url: SC + '2023/pax_aus_2023/', collectedOn: '2026-12-04',
+    notes: [sideChopper, 'Melbourne, Oct 6-8, 2023. The page doesn\'t say how many side events ran, so the count is unknown.'],
+    locations: [], storeEventPeriod: { from: '2023-10-06', to: '2023-10-08' },
+    prizeTiers: [{ label: 'Side event Champion', playersPerEvent: 1, items: one2('ST01-006_tc23') }] },
+  { id: '3on3-2023-side', name: '3on3 Cup 2023 Side Events', kind: 'Special event', url: SC + '2023/3on3/', collectedOn: '2026-12-04',
+    notes: [sideChopper, 'Run at the 3on3 Cups in Peoria, Monroeville, Greenville and Los Angeles (Aug – Dec 2023). The page doesn\'t say how many side events ran, so the count is unknown.'],
+    locations: [], storeEventPeriod: { from: '2023-08-26', to: '2023-12-16' },
+    prizeTiers: [{ label: 'Side event Champion', playersPerEvent: 1, items: one2('ST01-006_tc23') }] },
+  { id: 'pax-aus-2025-tc', name: 'PAX Aus 2025 Treasure Cups', kind: 'Treasure Cup', url: SC + '2025/pax_australia_2025/', collectedOn: '2026-12-04',
+    notes: ['TAK Games ran Treasure Cup August 2025 tournaments at PAX Aus, Melbourne, Oct 10-12, 2025. The page only lists the OP11-119 Koby as the prize and doesn\'t say how many tournaments ran, so the count is unknown. The Top 8 tier is assumed, as at the other Treasure Cup August 2025 events.'],
+    locations: [], storeEventPeriod: { from: '2025-10-10', to: '2025-10-12' },
+    prizeTiers: [{ label: 'Top 8', playersPerEvent: 8, items: one2('OP11-119_tc25') }] },
+  { id: 'pirates-league-2025', name: 'Pirates League Three Captains Battle 2025', kind: 'Special event', url: SC + '2025/pirates-league/3captains-supportcrew.php', collectedOn: '2026-12-04',
+    notes: ['Store teams battled at BCG Fest Dallas on Sept 21, 2025. Prizes went to every team member: the 3 Captains and their Support Crew. Only the 3 Captains per team are counted, because the Support Crew size isn\'t published, so the real numbers are higher.', 'Tiers stack: the Top 16 teams also got the Top 32 prizes.'],
+    locations: [loc('2025-09-21', 'Dallas, TX (BCG Fest)', 'USA', NA)],
+    prizeTiers: [
+      { label: 'Top 32 teams (3 Captains each)', playersPerEvent: 96, items: ids('EB01-003_F25B', 'OP07-047_F25B', 'P-085_F25B', 'P-089_F25B') },
+      { label: 'Top 16 teams (3 Captains each)', playersPerEvent: 48, items: one2('OP09-013_rs2-25') },
+      { label: 'Winner team (3 Captains)', playersPerEvent: 3, items: one2('OP09-004_rs2-25') },
+    ] },
+)
+
+// World Finals 2023 and 25-26. Only the top 3 trophy cards are counted.
+const wfLang = 'The top 3 cards were made in English, Japanese and Simplified Chinese; each player got the language of their region, so only 1 copy of each place exists in total across languages.'
+events.push(
+  { id: 'world-final-2023', name: 'Championship 2023 World Final', kind: 'Finals', url: 'https://asia-en.onepiece-cardgame.com/events/2023/officialevents/championship/world-final.php', collectedOn: '2026-12-04',
+    notes: ['One event at Makuhari Messe, Chiba, Japan, March 3, 2024. Only listed on the Asia site.', wfLang],
+    locations: [loc('2024-03-03', 'Chiba (Makuhari Messe)', 'Japan', 'Japan')],
+    prizeTiers: (['1st', '2nd', '3rd'] as const).map(p => ({ label: `${p} Place`, playersPerEvent: 1, items: one2(`OP05-119_wf23-${p}`) })) },
+  { id: 'world-final-25-26', name: 'Championship 25-26 World Final', kind: 'Finals', url: SC + '2025/championship/world-final.php', collectedOn: '2026-12-04',
+    notes: ['One event in Japan on March 15, 2026 (livestream only, no public entry). The trophy cards are serial numbered 001/001.'],
+    locations: [loc('2026-03-15', 'Japan (stream only)', 'Japan', 'Japan')],
+    prizeTiers: (['1st', '2nd', '3rd'] as const).map(p => ({ label: `${p} Place`, playersPerEvent: 1, items: one2(`WF25_${p}`) })) },
 )

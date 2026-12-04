@@ -53,7 +53,7 @@ export interface Printing {
   otherSources?: { label: string; url?: string; note?: string }[]
 }
 
-export type EventKind = 'Treasure Cup' | 'Regionals' | 'Extra Grand Battle' | 'Finals' | 'Store Championship' | 'Special event' | 'Store event'
+export type EventKind = 'Treasure Cup' | 'Flame-Flame Fruit' | 'Regionals' | 'Extra Grand Battle' | 'Finals' | 'Store Championship' | 'Special event' | 'Store event'
 
 export interface EventLocation {
   date: string // ISO date of the first day

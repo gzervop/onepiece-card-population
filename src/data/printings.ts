@@ -364,6 +364,14 @@ printings.push(
   { id: 'TROPHY_ff-oc', cardNumber: 'FFC', name: 'Flame-Flame Fruit Coliseum Oceania Champion', variant: 'Trophy', description: 'Champion Trophy Card (Oceania)', imageUrl: NEWS + '2026/10/19/NRGAEFGs0AY40Ftw/ENG_forOceania_meramera_torophy_dummy_sample.webp' },
 )
 
+// World Finals 2023 and 25-26 (one copy per place, across all languages).
+const WFA = 'https://asia-en.onepiece-cardgame.com/images/prize/'
+const WF25 = 'https://en.onepiece-cardgame.com/images/prize/cs25-26_world_finals/'
+printings.push(
+  ...(['1st', '2nd', '3rd'] as const).map((place, i) => alt(`OP05-119_wf23-${place}`, 'OP05-119', 'Monkey.D.Luffy', `Championship 2023 World Final ${place} Place Prize (${['gold', 'silver', 'bronze'][i]})`, WFA + `OP05-119_${['gold', 'silver', 'bronze'][i]}.png?v2`, 'Trophy')),
+  ...(['1st', '2nd', '3rd'] as const).map((place, i) => alt(`WF25_${place}`, 'CS25-26 WF', 'Monkey.D.Luffy', `CS25-26 World Final ${place} Place Trophy Card (serial 001/001)`, WF25 + `${['first', 'second', 'third'][i]}_place_trophy_card.png`, 'Trophy')),
+)
+
 // Serial cards that come as random pulls from packs. They can't be counted from the official pages.
 printings.push(
   { id: 'OP08-106_serial', cardNumber: 'OP08-106', name: 'Nami', variant: 'Serial number', category: 'Character', colors: ['Yellow'],
