@@ -14,9 +14,13 @@ const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt
 const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))].sort((a, b) => VARIANT_ORDER.indexOf(a) - VARIANT_ORDER.indexOf(b))
 const VARIANT_GROUPS: { label: string; match: (v: Variant) => boolean }[] = [
   { label: 'Alt arts', match: v => v.endsWith('alt art') },
-  { label: 'Finalist, champion and promo cards', match: v => ['Finalist', 'Champion', 'Promo', 'Winner promo'].includes(v) },
-  { label: 'Serials, trophies and others', match: v => !v.endsWith('alt art') && !['Finalist', 'Champion', 'Promo', 'Winner promo'].includes(v) },
+  { label: 'Prize sets', match: v => ['Finalist', 'Champion', 'Promo', 'Winner promo'].includes(v) },
+  { label: 'Other', match: v => !v.endsWith('alt art') && !['Finalist', 'Champion', 'Promo', 'Winner promo'].includes(v) },
 ]
+const SHORT_VARIANT: Partial<Record<Variant, string>> = {
+  'Top 8 alt art': 'Top 8', 'Top 16 alt art': 'Top 16', 'Top 32 alt art': 'Top 32', 'Top 64 alt art': 'Top 64', 'Other alt art': 'Other',
+  'Winner promo': 'Winner', 'Serial number': 'Serial', 'Uncut sheet': 'Uncut', 'Jumbo card': 'Jumbo',
+}
 const REGIONS: Region[] = ['North America', 'Europe', 'Oceania', 'Latin America', 'Japan']
 const TIERS = [...new Set(events.flatMap(e => e.prizeTiers.map(t => t.label)))]
 
@@ -313,17 +317,19 @@ export default function App() {
           </fieldset>
           <fieldset>
             <legend>Variant</legend>
+            <div className="vgroups">
             {VARIANT_GROUPS.map(g => {
               const vs = VARIANTS.filter(v => g.match(v))
               return vs.length > 0 && (
                 <div key={g.label} className="subgroup">
                   <div className="sublabel">{g.label}</div>
                   <div className="chips">
-                    {vs.map(v => <button key={v} className="chip" aria-pressed={f.variants.includes(v)} onClick={() => set('variants', toggle(f.variants, v))}>{v.replace(/ alt art$/, '')}</button>)}
+                    {vs.map(v => <button key={v} className="chip" title={v} aria-pressed={f.variants.includes(v)} onClick={() => set('variants', toggle(f.variants, v))}>{SHORT_VARIANT[v] ?? v}</button>)}
                   </div>
                 </div>
               )
             })}
+            </div>
           </fieldset>
           <fieldset>
             <legend>Year</legend>
