@@ -82,12 +82,12 @@ printings.push(
   alt('OP14-112_rs1', 'OP14-112', 'Boa Hancock', 'CS26-27 Regionals Season 1 Top 64 Alt-Art', NEWS + '2026/03/23/pNtBzOhp6Sjlp71N/OP14-112.webp'),
   alt('OP14-120_rs1', 'OP14-120', 'Crocodile', 'CS26-27 Regionals Season 1 Top 16 Alt-Art', NEWS + '2026/03/23/ERKz0lkP7wxVm6kH/OP14-120.webp'),
   alt('OP14-119_rs1', 'OP14-119', 'Dracule Mihawk', 'CS26-27 Regionals Season 1 Top 8 Alt-Art', NEWS + '2026/03/23/3twWuqhgnuLSMuLh/OP14-119.webp'),
-  alt('OP07-113_F1', 'OP07-113', 'Roronoa Zoro', 'Regionals Finalist Card Set 26-27 Vol.1 (art 1)', NEWS + '2026/03/23/yI4jN9tEuoWl29zl/01_1.webp', 'Finalist'),
-  alt('OP07-113_F2', 'OP07-113', 'Roronoa Zoro', 'Regionals Finalist Card Set 26-27 Vol.1 (art 2)', NEWS + '2026/03/23/ZTfNXue0B1t8T8n3/02_1.webp', 'Finalist'),
+  alt('OP07-113_F1', 'OP07-113', 'Roronoa Zoro', 'Regionals Finalist Card Set 26-27 Vol.1', NEWS + '2026/03/23/yI4jN9tEuoWl29zl/01_1.webp', 'Finalist'),
+  alt('OP12-071_F', 'OP12-071', 'Charlotte Pudding', 'Regionals Finalist Card Set 26-27 Vol.1', NEWS + '2026/03/23/ZTfNXue0B1t8T8n3/02_1.webp', 'Finalist'),
   alt('OP12-089_F', 'OP12-089', 'Hack', 'Regionals Finalist Card Set 26-27 Vol.1', NEWS + '2026/03/23/nC84yVqbpuFTqsvc/03_1.webp', 'Finalist'),
   alt('ST12-003_F', 'ST12-003', 'Dracule Mihawk', 'Regionals Finalist Card Set 26-27 Vol.1', NEWS + '2026/03/23/swM6g9kPMoWEnnwo/04_1.webp', 'Finalist'),
-  alt('OP07-113_C1', 'OP07-113', 'Roronoa Zoro', 'Regionals Champion Card Set 26-27 Vol.1 (art 1)', NEWS + '2026/03/23/PiialOPYKgGKSov2/01_2.webp', 'Champion'),
-  alt('OP07-113_C2', 'OP07-113', 'Roronoa Zoro', 'Regionals Champion Card Set 26-27 Vol.1 (art 2)', NEWS + '2026/03/23/lRhz2xjS0jZ4Qsuy/02_2.webp', 'Champion'),
+  alt('OP07-113_C1', 'OP07-113', 'Roronoa Zoro', 'Regionals Champion Card Set 26-27 Vol.1', NEWS + '2026/03/23/PiialOPYKgGKSov2/01_2.webp', 'Champion'),
+  alt('OP12-071_C', 'OP12-071', 'Charlotte Pudding', 'Regionals Champion Card Set 26-27 Vol.1', NEWS + '2026/03/23/lRhz2xjS0jZ4Qsuy/02_2.webp', 'Champion'),
   alt('OP12-089_C', 'OP12-089', 'Hack', 'Regionals Champion Card Set 26-27 Vol.1', NEWS + '2026/03/23/xPFhIQ5SxPfhaJUb/03_2.webp', 'Champion'),
   alt('ST12-003_C', 'ST12-003', 'Dracule Mihawk', 'Regionals Champion Card Set 26-27 Vol.1', NEWS + '2026/03/23/Sxqpj0CQ93hVe2Qo/04_2.webp', 'Champion'),
   // Championship 25-26 Finals Season 2
@@ -200,6 +200,29 @@ const csf1: [string, string, string, Printing['colors']][] = [
 for (const [n, num, name, colors] of csf1)
   printings.push({ id: `${num}_CSF1`, cardNumber: num, name, variant: 'Finalist', category: 'Character', colors,
     description: 'CS 25-26 Finalist Card Set 1 (Finals Season 1)', imageUrl: CSF1 + n + '.png?v2' })
+
+// Championship Finals 2023 and 2024: trophy cards and the 2024 Finalist / Winner card sets.
+for (const place of ['1st', '2nd', '3rd'])
+  printings.push(
+    alt(`ST04-003_${place}`, 'ST04-003', 'Kaido', `Championship 2023 ${place} Place Trophy Card`, PRIZE + `ST04-003_${place}.png?v2`, 'Trophy'),
+    alt(`OP04-112_${place}`, 'OP04-112', 'Yamato', `Championship 2024 ${place} Place Trophy Card`, PRIZE + `OP04-112_${place}.png?v2`, 'Trophy'),
+  )
+const cs24: [string, string, Printing['colors'], Printing['category']][] = [
+  ['OP01-077', 'Perona', ['Blue'], 'Character'], ['OP05-102', 'Gedatsu', ['Yellow'], 'Character'],
+  ['OP06-025', 'Camie', ['Green'], 'Character'], ['OP06-092', 'Brook', ['Black'], 'Character'],
+  ['OP07-064', 'Sanji', ['Purple'], 'Character'], ['OP08-020', 'Drum Kingdom', ['Red'], 'Stage'],
+]
+cs24.forEach(([num, name, colors, category], i) => {
+  const n = (k: number) => String(k).padStart(2, '0') + '.png'
+  for (const [suffix, kind, folder, variant, period, k] of [
+    ['CSF24a', 'Finalist', 'cs2024_finalist_card_set', 'Finalist', 'Sept-Oct', i + 1],
+    ['CSF24b', 'Finalist', 'cs2024_finalist_card_set', 'Finalist', 'Dec-Jan', i + 7],
+    ['CSW24a', 'Winner', 'cs2024_winner_card_set', 'Champion', 'Sept-Oct', i + 1],
+    ['CSW24b', 'Winner', 'cs2024_winner_card_set', 'Champion', 'Dec-Jan', i + 7],
+  ] as const)
+    printings.push({ id: `${num}_${suffix}`, cardNumber: num, name, variant, category, colors,
+      description: `Championship 2024 ${kind} Card Set (${period} Finals)`, imageUrl: PRIZE + folder + '/' + n(k) })
+})
 
 // Serial cards that come as random pulls from packs. They can't be counted from the official pages.
 printings.push(

@@ -212,10 +212,10 @@ events.push(
     ],
     prizeTiers: [
       { label: 'Top 64', playersPerEvent: 64, items: one('OP14-112_rs1') },
-      { label: 'Top 32', playersPerEvent: 32, items: set('OP07-113_F1', 'OP07-113_F2', 'OP12-089_F', 'ST12-003_F') },
+      { label: 'Top 32', playersPerEvent: 32, items: set('OP07-113_F1', 'OP12-071_F', 'OP12-089_F', 'ST12-003_F') },
       { label: 'Top 16', playersPerEvent: 16, items: one('OP14-120_rs1') },
       { label: 'Top 8', playersPerEvent: 8, items: set('OP14-119_rs1', 'EB04-061_serial') },
-      { label: 'Champion', playersPerEvent: 1, items: set('OP07-113_C1', 'OP07-113_C2', 'OP12-089_C', 'ST12-003_C') },
+      { label: 'Champion', playersPerEvent: 1, items: set('OP07-113_C1', 'OP12-071_C', 'OP12-089_C', 'ST12-003_C') },
     ],
   },
   {
@@ -328,7 +328,7 @@ events.push(
   { id: 'storecs-apr-2026', name: 'CS26-27 Store Championship April (Season 1)', kind: 'Store Championship', url: SC + '2026/championship/store_championship_april.php', collectedOn: '2026-12-03',
     notes: [scNote], locations: [], storeEventPeriod: { from: '2026-04-03', to: '2026-04-30' },
     prizeTiers: [
-      { label: 'Top 2', playersPerEvent: 2, items: set('OP07-113_F1', 'OP07-113_F2', 'OP12-089_F', 'ST12-003_F') },
+      { label: 'Top 2', playersPerEvent: 2, items: set('OP07-113_F1', 'OP12-071_F', 'OP12-089_F', 'ST12-003_F') },
       { label: 'Champion', playersPerEvent: 1, items: one('OP14-120_rs1') },
     ] },
   { id: 'storecs-oct-2026', name: 'CS26-27 Store Championship October (Season 2)', kind: 'Store Championship', url: SC + 'storecs_october.html', collectedOn: '2026-12-03',
@@ -337,5 +337,31 @@ events.push(
       { label: 'Top 2', playersPerEvent: 2, items: set('OP07-015_F', 'OP08-047_F', 'OP14-026_F', 'OP14-107_F') },
       { label: 'Winner', playersPerEvent: 1, items: one('OP15-109_rs2') },
     ] },
+)
+
+// Championship Finals 2023 and 2024. Random packs (event, celebration, top player packs) are not counted.
+const CS24 = ['OP01-077', 'OP05-102', 'OP06-025', 'OP06-092', 'OP07-064', 'OP08-020']
+const trophies = (card: string) => (['1st', '2nd', '3rd'] as const).map(p => ({ label: `${p} Place`, playersPerEvent: 1, items: one(`${card}_${p}`) }))
+const cs24Tiers = (half: 'a' | 'b') => [
+  { label: 'Top 16 (9th-16th)', playersPerEvent: 8, items: CS24.map(c => ({ printingId: `${c}_CSF24${half}`, copiesPerPlayer: 1 })) },
+  { label: 'Top 8 (5th-8th)', playersPerEvent: 4, items: CS24.map(c => ({ printingId: `${c}_CSF24${half}`, copiesPerPlayer: 2 })) },
+  { label: '2nd-4th Place', playersPerEvent: 3, items: CS24.map(c => ({ printingId: `${c}_CSF24${half}`, copiesPerPlayer: 2 })) },
+  { label: 'Champion', playersPerEvent: 1, items: CS24.map(c => ({ printingId: `${c}_CSW24${half}`, copiesPerPlayer: 2 })) },
+  ...trophies('OP04-112'),
+]
+const f24note = 'Top 16 is counted as 9th-16th and Top 8 as 5th-8th, because 2nd-4th place are listed on their own. The random packs and the Top Players Packs are not counted. The page says prizes may differ by region; the same line-up is assumed everywhere.'
+events.push(
+  { id: 'finals-2023', name: 'Championship 2023 Finals', kind: 'Finals', url: SC + '2023/championship/finals.php', collectedOn: '2026-12-03',
+    notes: ['One Finals per region. Only the trophy cards are counted: the Top Players Packs are random (1 card per pack).'],
+    locations: [loc('2024-01-27', 'Los Angeles, CA (BCG Fest)', 'USA', NA), loc('2024-01-20', 'Utrecht', 'Netherlands', EU), loc('2024-01-27', 'Santiago', 'Chile', LA), loc('2024-01-26', 'Bundoora, VIC', 'Australia', OC)],
+    prizeTiers: trophies('ST04-003') },
+  { id: 'finals-2024-a', name: 'Championship 2024 Finals (Sept – Oct)', kind: 'Finals', url: SC + '2024/championship/finals.php', collectedOn: '2026-12-03',
+    notes: [f24note],
+    locations: [loc('2024-09-14', 'Dallas, TX (BCG Fest)', 'USA', NA), loc('2024-09-07', 'Liverpool', 'UK', EU), loc('2024-10-12', 'Rungis', 'France', EU), loc('2024-10-26', 'Segrate', 'Italy', EU)],
+    prizeTiers: cs24Tiers('a') },
+  { id: 'finals-2024-b', name: 'Championship 2024 Finals (Dec – Jan)', kind: 'Finals', url: SC + '2024/championship/finals.php', collectedOn: '2026-12-03',
+    notes: [f24note],
+    locations: [loc('2024-12-07', 'Utrecht (BCG Fest)', 'Netherlands', EU), loc('2025-01-04', 'Orlando, FL (BCG Fest)', 'USA', NA), loc('2025-01-25', 'Docklands, VIC', 'Australia', OC), loc('2025-01-11', 'Mexico City', 'Mexico', LA)],
+    prizeTiers: cs24Tiers('b') },
 )
 

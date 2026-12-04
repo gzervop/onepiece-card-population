@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/check-images.mjs
+      - run: node --experimental-strip-types scripts/check-images.mjs
       - run: node scripts/dump-pages.mjs
         env:
           EXTRA_PAGES: ${{ inputs.extra_pages }}

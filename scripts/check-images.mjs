@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 
 import { printingImages } from './image-urls.mjs'
-const urls = printingImages().map(({ id, url }) => [id, `'${url}'`])
+const urls = (await printingImages()).map(({ id, url }) => [id, `'${url}'`])
 const resolve = expr => expr.slice(1, -1)
 
 const UA = { 'user-agent': 'Mozilla/5.0 (card image checker)' }

@@ -8,7 +8,7 @@ import { printingImages } from './image-urls.mjs'
 const UA = { 'user-agent': 'Mozilla/5.0 (card image mirror)' }
 const map = {}
 mkdirSync('public/mirror', { recursive: true })
-for (const { id, url } of printingImages()) {
+for (const { id, url } of (await printingImages())) {
   try {
     const r = await fetch(url, { headers: UA })
     const corp = (r.headers.get('cross-origin-resource-policy') ?? '').toLowerCase()
