@@ -75,13 +75,13 @@ function applyFilters(cards: CardView[], f: Filters) {
 
 function CardImage({ card, withLink = false }: { card: CardView; withLink?: boolean }) {
   const [failed, setFailed] = useState(false)
-  if (failed) {
+  if (failed || !imgSrc(card)) {
     return (
       <div className="ph" aria-label={`${card.name} image unavailable`}>
         <span className="ph-num">{card.cardNumber}</span>
         <span>{card.variant}</span>
-        <span className="ph-note">This image can't be shown here</span>
-        {withLink && <a className="ph-link" href={card.imageUrl} target="_blank" rel="noreferrer">View on official site</a>}
+        <span className="ph-note">{imgSrc(card) ? "This image can't be shown here" : 'No official image yet'}</span>
+        {withLink && card.imageUrl && <a className="ph-link" href={card.imageUrl} target="_blank" rel="noreferrer">View on official site</a>}
       </div>
     )
   }
@@ -127,12 +127,12 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
             {card.otherSources?.map((o, i) => (
               <li key={`o${i}`}>
                 {o.url ? <a href={o.url} target="_blank" rel="noreferrer">{o.label}</a> : <b>{o.label}</b>}
-                <span className="calc">Random pull, not countable from the official site</span>
+                <span className="calc">Not countable from the official site</span>
                 {o.note && <span className="note">{o.note}</span>}
               </li>
             ))}
           </ul>
-          <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image</a>
+          {card.imageUrl && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image</a>}
         </div>
       </div>
     </div>

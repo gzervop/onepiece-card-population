@@ -20,6 +20,7 @@ export type Variant =
   | 'Promo'
   | 'Winner promo'
   | 'Trophy'
+  | 'Uncut sheet'
 
 export type Category = 'Leader' | 'Character' | 'Event' | 'Stage'
 export type Color = 'Red' | 'Green' | 'Blue' | 'Purple' | 'Black' | 'Yellow'

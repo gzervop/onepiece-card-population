@@ -244,6 +244,24 @@ printings.push(
   { id: 'OP14-069_3rd', cardNumber: 'OP14-069', name: 'Donquixote Doflamingo', variant: 'Trophy', category: 'Character', colors: ['Purple'], description: 'CS 26-27 3rd Place Trophy Card', imageUrl: N26 + '1nsBFr01CJ3AjnFN/batch_OP14-069_3.webp' },
 )
 
+// Uncut sheets (prize sheets of a whole set's cards).
+printings.push(
+  { id: 'UNCUT_OP-12', cardNumber: 'OP-12', name: 'Uncut Sheet [OP-12]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: PRIZE + 'uncut_sheet_op12.png' },
+  { id: 'UNCUT_OP-13', cardNumber: 'OP-13', name: 'Uncut Sheet [OP-13]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: PRIZE + 'uncut_sheet_op13.png', otherSources: [{ label: 'Finals 26-27 Season 1 side event prize wall (tickets)', url: 'https://en.onepiece-cardgame.com/events/Finals-2026s1-side.html', note: 'Exchanged for prize wall tickets. Not countable.' }] },
+  { id: 'UNCUT_OP14-EB04', cardNumber: 'OP14-EB04', name: 'Uncut Sheet [OP14-EB04]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: NEWS + '2026/03/18/J4C1UZUthHUGNgWJ/uncut_sheet_op14.webp' },
+  { id: 'UNCUT_OP-15', cardNumber: 'OP-15', name: 'Uncut Sheet [OP-15]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: NEWS + '2026/07/23/COKTsCasMkKyZPjc/image_e-OP15_uncutsheet.webp', otherSources: [{ label: 'Finals 26-27 Season 1 side event prize wall (tickets)', url: 'https://en.onepiece-cardgame.com/events/Finals-2026s1-side.html', note: 'Exchanged for prize wall tickets. Not countable.' }] },
+  { id: 'UNCUT_OP-16', cardNumber: 'OP-16', name: 'Uncut Sheet [OP-16]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: NEWS + '2026/11/09/GnYvXrbXWa2t2j9b/image_OPCGE-UncutSheet_OP-16.webp' },
+  { id: 'UNCUT_EB-03', cardNumber: 'EB-03', name: 'Uncut Sheet [EB03]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: '' },
+  { id: 'UNCUT_CS2023', cardNumber: 'CS2023', name: 'Championship 2023 Uncut Sheet', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: PRIZE + 'uncut_sheet.png?v2' },
+  { id: 'UNCUT_CS2024a', cardNumber: 'CS2024a', name: 'Championship 2024 Uncut Sheet (Sept-Oct Finals)', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: PRIZE + 'uncut_sheet_season.png?v2' },
+  { id: 'UNCUT_CS2024b', cardNumber: 'CS2024b', name: 'Championship 2024 Uncut Sheet (Dec-Jan Finals)', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: PRIZE + 'uncut_sheet_season_02.png?v2' },
+  { id: 'UNCUT_OP-08', cardNumber: 'OP-08', name: 'Uncut Sheet [OP-08]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: PRIZE + 'uncut_sheet_op08.png', otherSources: [{ label: 'Finals 25-26 side event prize wall (tickets)', url: 'https://en.onepiece-cardgame.com/events/2025/championship/finals_season1.php', note: 'Exchanged for prize wall tickets at the Finals 25-26 side events. Not countable.' }] },
+  { id: 'UNCUT_OP-09', cardNumber: 'OP-09', name: 'Uncut Sheet [OP-09]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: PRIZE + 'uncut_sheet_op09.png', otherSources: [{ label: 'Finals 25-26 side event prize wall (tickets)', url: 'https://en.onepiece-cardgame.com/events/2025/championship/finals_season1.php', note: 'Exchanged for prize wall tickets at the Finals 25-26 side events. Not countable.' }] },
+  { id: 'UNCUT_OP-10', cardNumber: 'OP-10', name: 'Uncut Sheet [OP-10]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: PRIZE + 'uncut_sheet_op10.png', otherSources: [{ label: 'Finals 25-26 side event prize wall (tickets)', url: 'https://en.onepiece-cardgame.com/events/2025/championship/finals_season1.php', note: 'Exchanged for prize wall tickets at the Finals 25-26 side events. Not countable.' }] },
+  { id: 'UNCUT_OP-11', cardNumber: 'OP-11', name: 'Uncut Sheet [OP-11]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: PRIZE + 'uncut_sheet_op11.png', otherSources: [{ label: 'Finals 25-26 side event prize wall (tickets)', url: 'https://en.onepiece-cardgame.com/events/2025/championship/finals_season1.php', note: 'Exchanged for prize wall tickets at the Finals 25-26 side events. Not countable.' }] },
+  { id: 'UNCUT_OP-14', cardNumber: 'OP-14', name: 'Uncut Sheet [OP-14]', variant: 'Uncut sheet', description: 'Uncut sheet prize', imageUrl: NEWS + '2026/08/26/vUxF1GfFkjCzsg2S/image_e-OP14_uncutsheet.webp', otherSources: [{ label: 'Finals 26-27 Season 1 side event prize wall (tickets)', url: 'https://en.onepiece-cardgame.com/events/Finals-2026s1-side.html', note: 'Exchanged for prize wall tickets. Not countable.' }] },
+)
+
 // Serial cards that come as random pulls from packs. They can't be counted from the official pages.
 printings.push(
   { id: 'OP08-106_serial', cardNumber: 'OP08-106', name: 'Nami', variant: 'Serial number', category: 'Character', colors: ['Yellow'],

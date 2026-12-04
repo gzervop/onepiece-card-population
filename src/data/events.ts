@@ -40,6 +40,7 @@ export const events: EventSeries[] = [
       loc('2026-09-19', 'Mexico City', 'Mexico', LA),
     ],
     prizeTiers: [
+      { label: 'Top 2 (2nd and Champion)', playersPerEvent: 2, items: [{ printingId: 'UNCUT_OP-15', copiesPerPlayer: 1 }] },
       { label: 'Top 64', playersPerEvent: 64, items: [{ printingId: 'OP15-092_tc-aug26', copiesPerPlayer: 1 }] },
       { label: 'Top 16', playersPerEvent: 16, items: [{ printingId: 'OP15-113_tc-aug26', copiesPerPlayer: 1 }] },
       { label: 'Top 8', playersPerEvent: 8, items: [{ printingId: 'OP16-032_tc-aug26', copiesPerPlayer: 1 }] },
@@ -68,6 +69,7 @@ export const events: EventSeries[] = [
       loc('2026-12-05', 'Mexico City', 'Mexico', LA),
     ],
     prizeTiers: [
+      { label: 'Top 2 (2nd and Champion)', playersPerEvent: 2, items: [{ printingId: 'UNCUT_OP-16', copiesPerPlayer: 1 }] },
       { label: 'Top 64', playersPerEvent: 64, items: [{ printingId: 'OP16-015_tc-dec26', copiesPerPlayer: 1 }] },
       { label: 'Top 16', playersPerEvent: 16, items: [{ printingId: 'OP17-027_tc-dec26', copiesPerPlayer: 1 }] },
       { label: 'Top 8', playersPerEvent: 8, items: [{ printingId: 'ST32-003_tc-dec26', copiesPerPlayer: 1 }] },
@@ -141,6 +143,7 @@ events.push(
       ...many(LA, [['2025-11-07', 'Mexico City', 'Mexico'], ['2025-11-08', 'São Paulo', 'Brazil'], ['2025-12-27', 'San Isidro', 'Peru'], ['2025-12-27', 'Santiago', 'Chile']]),
     ],
     prizeTiers: [
+      { label: 'Top 2 (2nd and Champion)', playersPerEvent: 2, items: one('UNCUT_OP-12') },
       { label: 'Top 64', playersPerEvent: 64, items: one('OP12-015_tc-nov25') },
       { label: 'Top 16', playersPerEvent: 16, items: one('OP12-031_tc-nov25') },
       { label: 'Top 8', playersPerEvent: 8, items: one('OP10-005_tc-nov25') },
@@ -157,6 +160,7 @@ events.push(
       ...many(LA, [['2026-03-29', 'Santiago', 'Chile'], ['2026-03-29', 'Naucalpan de Juárez', 'Mexico']]),
     ],
     prizeTiers: [
+      { label: 'Top 2 (2nd and Champion)', playersPerEvent: 2, items: one('UNCUT_OP-13') },
       { label: 'Top 64', playersPerEvent: 64, items: one('OP13-016_tc-mar26') },
       { label: 'Top 16', playersPerEvent: 16, items: one('OP13-119_tc-mar26') },
       { label: 'Top 8', playersPerEvent: 8, items: one('OP13-118_tc-mar26') },
@@ -179,6 +183,7 @@ events.push(
       ...many(LA, [['2026-05-02', 'São Paulo', 'Brazil'], ['2026-05-17', 'Mérida', 'Mexico'], ['2026-06-07', 'Santiago', 'Chile'], ['2026-06-21', 'Mexico City', 'Mexico'], ['2026-07-18', 'São Paulo', 'Brazil'], ['2026-07-26', 'Puebla', 'Mexico']]),
     ],
     prizeTiers: [
+      { label: 'Top 2 (2nd and Champion)', playersPerEvent: 2, items: one('UNCUT_OP14-EB04') },
       { label: 'Top 64', playersPerEvent: 64, items: one('OP14-031_tc-may26') },
       { label: 'Top 16', playersPerEvent: 16, items: one('OP13-108_tc-may26') },
       { label: 'Top 8', playersPerEvent: 8, items: one('OP15-060_tc-may26') },
@@ -279,6 +284,7 @@ events.push(
       ...many(LA, [['2026-10-25', 'Monterrey', 'Mexico'], ['2026-11-14', 'São Paulo', 'Brazil']]),
     ],
     prizeTiers: [
+      { label: 'Top 2 (2nd and Champion)', playersPerEvent: 2, items: one('UNCUT_EB-03') },
       { label: 'Top 64', playersPerEvent: 64, items: one('OP13-002_egb26') },
       { label: 'Top 16', playersPerEvent: 16, items: one('OP11-040_egb26') },
       { label: 'Top 8', playersPerEvent: 8, items: one('OP14-033_egb26') },
@@ -343,6 +349,7 @@ events.push(
 const CS24 = ['OP01-077', 'OP05-102', 'OP06-025', 'OP06-092', 'OP07-064', 'OP08-020']
 const trophies = (card: string) => (['1st', '2nd', '3rd'] as const).map(p => ({ label: `${p} Place`, playersPerEvent: 1, items: one(`${card}_${p}`) }))
 const cs24Tiers = (half: 'a' | 'b') => [
+  { label: 'Top 8', playersPerEvent: 8, items: one(`UNCUT_CS2024${half}`) },
   { label: 'Top 16', playersPerEvent: 16, items: CS24.map(c => ({ printingId: `${c}_CSF24${half}`, copiesPerPlayer: 1 })) },
   { label: 'Top 8', playersPerEvent: 8, items: CS24.map(c => ({ printingId: `${c}_CSF24${half}`, copiesPerPlayer: 2 })) },
   { label: '2nd-4th Place', playersPerEvent: 3, items: CS24.map(c => ({ printingId: `${c}_CSF24${half}`, copiesPerPlayer: 2 })) },
@@ -352,9 +359,9 @@ const cs24Tiers = (half: 'a' | 'b') => [
 const f24note = 'Prize tiers stack: the Top 8 also get the Top 16 prizes, and 2nd-4th place also get the Top 8 and Top 16 prizes. The random packs and the Top Players Packs are not counted. The page says prizes may differ by region; the same line-up is assumed everywhere.'
 events.push(
   { id: 'finals-2023', name: 'Championship 2023 Finals', kind: 'Finals', url: SC + '2023/championship/finals.php', collectedOn: '2026-12-03',
-    notes: ['One Finals per region. Only the trophy cards are counted: the Top Players Packs are random (1 card per pack).'],
+    notes: ['One Finals per region. Only the trophy cards and the Uncut Sheet are counted: the Top Players Packs are random (1 card per pack).'],
     locations: [loc('2024-01-27', 'Los Angeles, CA (BCG Fest)', 'USA', NA), loc('2024-01-20', 'Utrecht', 'Netherlands', EU), loc('2024-01-27', 'Santiago', 'Chile', LA), loc('2024-01-26', 'Bundoora, VIC', 'Australia', OC)],
-    prizeTiers: trophies('ST04-003') },
+    prizeTiers: [{ label: 'Top 16', playersPerEvent: 16, items: one('UNCUT_CS2023') }, ...trophies('ST04-003')] },
   { id: 'finals-2024-a', name: 'Championship 2024 Finals (Sept – Oct)', kind: 'Finals', url: SC + '2024/championship/finals.php', collectedOn: '2026-12-03',
     notes: [f24note],
     locations: [loc('2024-09-14', 'Dallas, TX (BCG Fest)', 'USA', NA), loc('2024-09-07', 'Liverpool', 'UK', EU), loc('2024-10-12', 'Rungis', 'France', EU), loc('2024-10-26', 'Segrate', 'Italy', EU)],
