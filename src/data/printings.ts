@@ -349,6 +349,21 @@ printings.push(
   ...(['1st', '2nd', '3rd'] as const).map((place, i) => alt(`OP07-109_wf24-${place}`, 'OP07-109', 'Monkey.D.Luffy', `Championship 2024 World Final ${place} Place Prize (${['gold', 'silver', 'bronze'][i]})`, STC + `world-final/WF_EN_0${i + 1}${['gold', 'silver', 'bronze'][i]}.png`, 'Trophy')),
 )
 
+// Flame-Flame Fruit Coliseum (2026-27). The same six cards are given in every region.
+const FF = NEWS + '2026/07/31/'
+printings.push(
+  alt('OP10-022_ff', 'OP10-022', 'Trafalgar Law', 'Flame-Flame Fruit Coliseum', FF + 'hhq7h6lpwycXguyw/batch_OP10-022.webp'),
+  alt('OP10-042_ff', 'OP10-042', 'Usopp', 'Flame-Flame Fruit Coliseum', FF + 'FuBssHtMeTQALo8o/batch_OP10-042.webp'),
+  alt('OP13-004_ff', 'OP13-004', 'Sabo', 'Flame-Flame Fruit Coliseum', FF + 'xujfuF1HWyuLY8vv/batch_OP13-004.webp'),
+  alt('OP14-060_ff', 'OP14-060', 'Donquixote Doflamingo', 'Flame-Flame Fruit Coliseum', FF + '4RJf9t0ViwIHXqhh/batch_OP14-060.webp'),
+  alt('OP15-039_ff', 'OP15-039', 'Rebecca', 'Flame-Flame Fruit Coliseum', FF + 'aVnqQFcesPwnQP4m/batch_OP15-039.webp'),
+  alt('OP15-002_ff', 'OP15-002', 'Lucy', 'Flame-Flame Fruit Coliseum', FF + 'abKFs9VHfrb47RKj/batch_OP15-002.webp'),
+  { id: 'TROPHY_ff-na', cardNumber: 'FFC', name: 'Flame-Flame Fruit Coliseum North America Champion', variant: 'Trophy', description: 'Champion Trophy Card (North America)', imageUrl: NEWS + '2026/08/28/1pbRATlhfwQ4iNJP/ENG_forNorthAmerica_meramera_torophy_dummy.webp' },
+  { id: 'TROPHY_ff-eu', cardNumber: 'FFC', name: 'Flame-Flame Fruit Coliseum Europe Champion', variant: 'Trophy', description: 'Champion Trophy Card (Europe)', imageUrl: FF + 'YApjRmfrsc1MThsO/ENG_forEurope_meramera_torophy_dummy_sample.webp' },
+  { id: 'TROPHY_ff-la', cardNumber: 'FFC', name: 'Flame-Flame Fruit Coliseum Latin America Champion', variant: 'Trophy', description: 'Champion Trophy Card (Latin America)', imageUrl: NEWS + '2026/10/19/2no9hg41VsVnM82s/ENG_forLatinAmerica_meramera_torophy_dummy_sample.webp' },
+  { id: 'TROPHY_ff-oc', cardNumber: 'FFC', name: 'Flame-Flame Fruit Coliseum Oceania Champion', variant: 'Trophy', description: 'Champion Trophy Card (Oceania)', imageUrl: NEWS + '2026/10/19/NRGAEFGs0AY40Ftw/ENG_forOceania_meramera_torophy_dummy_sample.webp' },
+)
+
 // Serial cards that come as random pulls from packs. They can't be counted from the official pages.
 printings.push(
   { id: 'OP08-106_serial', cardNumber: 'OP08-106', name: 'Nami', variant: 'Serial number', category: 'Character', colors: ['Yellow'],

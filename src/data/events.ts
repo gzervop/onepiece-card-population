@@ -462,3 +462,31 @@ events.push(
     locations: [loc('2025-03-16', 'Chiba (Makuhari Messe)', 'Japan', 'Japan')],
     prizeTiers: (['1st', '2nd', '3rd'] as const).map(p => ({ label: `${p} Place`, playersPerEvent: 1, items: one2(`OP07-109_wf24-${p}`) })) },
 )
+
+// Flame-Flame Fruit Coliseum. One big event per region, each with its own structure.
+const FFC = SC + 'flameflame_Coliseum.html'
+const ffStack = 'Elimination prizes stack: a player who reaches the Top 8 of a block also got the Top 16 card, and so on.'
+const ffSwiss = (rounds: number, cap: number) => `Phase 1 Swiss lines are estimates, not official counts: they assume the event was full (${cap.toLocaleString('en-US')} players) and that wins follow the usual Swiss spread over ${rounds} Best-of-1 rounds. The real attendance isn't published.`
+const ffTop = (label: string, n: number, id: string) => ({ label, playersPerEvent: n, items: one2(id) })
+const ffBlocks = [ffTop('Phase 2 Top 16 (16 per block × 4)', 64, 'OP14-060_ff'), ffTop('Phase 2 Top 8 (8 per block × 4)', 32, 'OP15-039_ff'), ffTop('Phase 2 Top 4 (4 per block × 4)', 16, 'OP15-002_ff')]
+const ffOpen = (trophy: string) => [
+  ffTop('Top 512', 512, 'OP10-022_ff'), ffTop('Top 256', 256, 'OP10-042_ff'), ffTop('Top 128', 128, 'OP13-004_ff'),
+  ffTop('Top 64', 64, 'OP14-060_ff'), ffTop('Top 32', 32, 'OP15-039_ff'), ffTop('Top 16', 16, 'OP15-002_ff'), ffTop('Champion', 1, trophy)]
+events.push(
+  { id: 'ffc-na-2026', name: 'Flame-Flame Fruit Coliseum North America', kind: 'Special event', url: SC + 'bcgfest-d-flameflame.html', collectedOn: '2026-12-04',
+    notes: ['BCG Fest Dallas, Sept 19-20, 2026. One registration, capacity 5,000, run in 4 blocks: 6 Swiss rounds, then the Top 32 of each block play single elimination, then the 4 block champions play off.', ffSwiss(6, 5000), 'Swiss prizes are not cumulative, but each win level includes the cards below it: 3+ wins Law, 5+ wins Usopp, 6 wins Sabo.', ffStack],
+    locations: [loc('2026-09-19', 'Dallas, TX (BCG Fest)', 'USA', NA)],
+    prizeTiers: [ffTop('Phase 1: 3+ wins (estimate, 42/64 of 5,000)', 3281, 'OP10-022_ff'), ffTop('Phase 1: 5+ wins (estimate, 7/64 of 5,000)', 547, 'OP10-042_ff'), ffTop('Phase 1: 6 wins (estimate, 1/64 of 5,000)', 78, 'OP13-004_ff'), ...ffBlocks, ffTop('Champion', 1, 'TROPHY_ff-na')] },
+  { id: 'ffc-eu-2026', name: 'Flame-Flame Fruit Coliseum Europe', kind: 'Special event', url: SC + 'bcgfest-u-flameflame.html', collectedOn: '2026-12-04',
+    notes: ['BCG Fest Utrecht, Sept 4, 2026. One registration, capacity 4,096 in 4 blocks of 1,024: 5 Swiss rounds, then the Top 32 of each block play single elimination, then the 4 block champions play off.', ffSwiss(5, 4096), 'Swiss prizes are not cumulative, but each win level includes the cards below it: 3+ wins Law, 4+ wins Usopp, 5 wins Sabo.', ffStack],
+    locations: [loc('2026-09-04', 'Utrecht (BCG Fest)', 'Netherlands', EU)],
+    prizeTiers: [ffTop('Phase 1: 3+ wins (estimate, 16/32 of 4,096)', 2048, 'OP10-022_ff'), ffTop('Phase 1: 4+ wins (estimate, 6/32 of 4,096)', 768, 'OP10-042_ff'), ffTop('Phase 1: 5 wins (estimate, 1/32 of 4,096)', 128, 'OP13-004_ff'), ...ffBlocks, ffTop('Champion', 1, 'TROPHY_ff-eu')] },
+  { id: 'ffc-la-2027', name: 'Flame-Flame Fruit Coliseum Latin America', kind: 'Special event', url: FFC, collectedOn: '2026-12-04',
+    notes: ['Upcoming: Puebla, Mexico, Jan 30-31, 2027. Not split into blocks; prizes go by final standing down to the Top 512.', 'Tiers stack (the Top 256 also get the Top 512 card). The counts assume at least 512 players.'],
+    locations: [loc('2027-01-30', 'Puebla', 'Mexico', LA)],
+    prizeTiers: ffOpen('TROPHY_ff-la') },
+  { id: 'ffc-oc-2027', name: 'Flame-Flame Fruit Coliseum Oceania', kind: 'Special event', url: FFC, collectedOn: '2026-12-04',
+    notes: ['Upcoming: Marvel Stadium, Docklands VIC, Jan 22-24, 2027. Not split into blocks; prizes go by final standing down to the Top 512.', 'Tiers stack (the Top 256 also get the Top 512 card). The counts assume at least 512 players.'],
+    locations: [loc('2027-01-22', 'Docklands, VIC', 'Australia', OC)],
+    prizeTiers: ffOpen('TROPHY_ff-oc') },
+)
