@@ -91,5 +91,7 @@ export interface EventSeries {
   prizeTiers: PrizeTier[]
   /** For store events with no listed locations: the period they ran, used by the date filters. */
   storeEventPeriod?: { from: string; to: string }
+  /** Estimated number of events when the site doesn't list them. Shown only as a labelled estimate. */
+  estimate?: { events: number; low: number; high: number; note: string }
   notes?: string[]
 }

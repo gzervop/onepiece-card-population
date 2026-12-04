@@ -108,6 +108,7 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
             <span>{card.populationOverride ? 'copies (set by hand)' : card.partial && card.population !== null ? 'copies at least' : 'copies given out'}</span>
             {card.populationNote && <span className="pnote">{card.populationNote}</span>}
           </div>
+          {card.estimate && <p className="est">Estimate including Store Championships: ~{card.estimate.mid.toLocaleString()} (range {card.estimate.low.toLocaleString()}–{card.estimate.high.toLocaleString()}). This is a rough estimate, not an official count.</p>}
           {card.populationOverride && <p className="manual">{card.populationOverride.note}. Calculated from the event pages: {fmt(card.calculated)}{card.partial || card.obtain.some(o => o.copies === null) ? ' (at least)' : ''}.</p>}
           <h3>How to get it</h3>
           <ul className="obtain">
@@ -117,7 +118,7 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
                 <span className="tier">{o.tier.label}</span>
                 <span className="calc">
                   {o.copies === null
-                    ? 'Not countable from the official site'
+                    ? o.est ? `Estimate: ${o.tier.playersPerEvent} × ${o.copiesPerPlayer} × ~${o.event.estimate!.events} events = ~${o.est.mid.toLocaleString()} (${o.est.low.toLocaleString()}–${o.est.high.toLocaleString()})` : 'Not countable from the official site'
                     : `${o.tier.playersPerEvent} ${o.tier.playersPerEvent === 1 ? "player" : "players"} × ${o.copiesPerPlayer} × ${o.eventCount} events = ${o.copies.toLocaleString()}${o.manualCount ? ` (includes ${o.manualCount} events added manually)` : ''}`}
                 </span>
                 {o.regions.length > 0 && <span className="regions">{o.regions.join(', ')}</span>}
@@ -252,6 +253,7 @@ export default function App() {
                     <span className="meta">{c.cardNumber} · {c.variant}</span>
                     <span className="name">{c.name}</span>
                     <span className="pop"><b>{fmt(c.population)}</b> {c.populationOverride ? 'copies, set by hand' : c.population !== null && (c.partial ? 'copies, at least' : 'copies')}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
+                    {c.estimate && <span className="est">Est. ~{c.estimate.mid.toLocaleString()} with Store Championships</span>}
                     {narrowed(f) && <span className="sel">{fmt(selectionPopulation(c, f))} in this selection</span>}
                     <span className="from">{[...new Set([...c.obtain.map(o => `${o.event.name} · ${o.tier.label}`), ...(c.otherSources ?? []).map(o => o.label)])].join('; ')}</span>
                   </div>

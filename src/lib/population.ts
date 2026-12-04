@@ -17,6 +17,8 @@ export interface ObtainLine {
   manualCount: number
   /** null when the official site doesn't give enough to count. */
   copies: number | null
+  /** Estimated copies when the event count is an estimate. */
+  est: { mid: number; low: number; high: number } | null
 }
 
 export interface CardView extends Printing {
@@ -27,6 +29,8 @@ export interface CardView extends Printing {
   partial: boolean
   /** The calculated total, kept when a hand-set population replaces it. */
   calculated: number | null
+  /** Counted copies plus estimated ones; null when nothing is estimated. */
+  estimate: { mid: number; low: number; high: number } | null
 }
 
 function linesFor(p: Printing): ObtainLine[] {
@@ -45,6 +49,9 @@ function linesFor(p: Printing): ObtainLine[] {
           regions: [...new Set(counted.map(l => l.region))],
           manualCount: counted.filter(l => l.source === 'manual').length,
           copies: known ? tier.playersPerEvent! * item.copiesPerPlayer * counted.length : null,
+          est: !known && event.estimate && tier.playersPerEvent !== null
+            ? { mid: tier.playersPerEvent * item.copiesPerPlayer * event.estimate.events, low: tier.playersPerEvent * item.copiesPerPlayer * event.estimate.low, high: tier.playersPerEvent * item.copiesPerPlayer * event.estimate.high }
+            : null,
         })
       }
     }
@@ -61,6 +68,7 @@ export function buildCards(): CardView[] {
       ...p,
       obtain,
       calculated,
+      estimate: obtain.some(o => o.est) ? obtain.reduce((a, o) => o.est ? { mid: a.mid + o.est.mid, low: a.low + o.est.low, high: a.high + o.est.high } : a, { mid: calculated ?? 0, low: calculated ?? 0, high: calculated ?? 0 }) : null,
       population: p.populationOverride ? p.populationOverride.value : calculated,
       partial: !p.populationOverride && (obtain.some(o => o.copies === null) || !!p.otherSources?.length),
     }

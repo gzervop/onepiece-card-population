@@ -318,27 +318,28 @@ events.push(...olderEvents)
 // Store Championships (North America and Europe). The site doesn't publish how many stores ran one,
 // so these lines can't be counted: the cards they give show as "at least".
 const SC = 'https://en.onepiece-cardgame.com/events/'
-const scNote = 'The official site does not list how many stores held one, so these prizes are not counted.'
+const scNote = 'The official site does not list how many stores held one, so these prizes are not in the counted total. They are shown as a separate estimate.'
+const scEstimate = { events: 130, low: 100, high: 250, note: 'Estimate: Greece had 6 Store Championships in a round and 1 of 22 North America/Europe Regionals, so about 6 × 22 = 130 events per round (range 100-250).' }
 events.push(
-  { id: 'storecs-apr-2025', name: 'CS25-26 Store Championship April (Season 1)', kind: 'Store Championship', url: SC + '2025/championship/store_championship_april.php', collectedOn: '2026-12-03',
-    notes: [scNote], locations: [], storeEventPeriod: { from: '2025-04-01', to: '2025-04-30' },
+  { id: 'storecs-apr-2025', name: 'CS25-26 Store Championship April (Season 1)', kind: 'Store Championship', estimate: scEstimate, url: SC + '2025/championship/store_championship_april.php', collectedOn: '2026-12-03',
+    notes: [scNote, scEstimate.note], locations: [], storeEventPeriod: { from: '2025-04-01', to: '2025-04-30' },
     prizeTiers: [
       { label: 'Top 2', playersPerEvent: 2, items: set('EB01-043_F25', 'OP07-021_F25', 'OP09-106_F25', 'P-078_F25') },
       { label: 'Champion', playersPerEvent: 1, items: one('OP09-076_rs1-25') },
     ] },
-  { id: 'storecs-sep-2025', name: 'CS25-26 Store Championship September (Season 2)', kind: 'Store Championship', url: SC + '2025/championship/store_championship_september.php', collectedOn: '2026-12-03',
-    notes: [scNote, '2nd place also gets the Offline Regional Finalist Card Set 2025 Vol.2, which is not listed in the app yet.'], locations: [], storeEventPeriod: { from: '2025-09-01', to: '2025-09-30' },
+  { id: 'storecs-sep-2025', name: 'CS25-26 Store Championship September (Season 2)', kind: 'Store Championship', estimate: scEstimate, url: SC + '2025/championship/store_championship_september.php', collectedOn: '2026-12-03',
+    notes: [scNote, scEstimate.note, '2nd place also gets the Offline Regional Finalist Card Set 2025 Vol.2, which is not listed in the app yet.'], locations: [], storeEventPeriod: { from: '2025-09-01', to: '2025-09-30' },
     prizeTiers: [
       { label: 'Champion', playersPerEvent: 1, items: one('OP09-009_rs2-25') },
     ] },
-  { id: 'storecs-apr-2026', name: 'CS26-27 Store Championship April (Season 1)', kind: 'Store Championship', url: SC + '2026/championship/store_championship_april.php', collectedOn: '2026-12-03',
-    notes: [scNote], locations: [], storeEventPeriod: { from: '2026-04-03', to: '2026-04-30' },
+  { id: 'storecs-apr-2026', name: 'CS26-27 Store Championship April (Season 1)', kind: 'Store Championship', estimate: scEstimate, url: SC + '2026/championship/store_championship_april.php', collectedOn: '2026-12-03',
+    notes: [scNote, scEstimate.note], locations: [], storeEventPeriod: { from: '2026-04-03', to: '2026-04-30' },
     prizeTiers: [
       { label: 'Top 2', playersPerEvent: 2, items: set('OP07-113_F1', 'OP12-071_F', 'OP12-089_F', 'ST12-003_F') },
       { label: 'Champion', playersPerEvent: 1, items: one('OP14-120_rs1') },
     ] },
-  { id: 'storecs-oct-2026', name: 'CS26-27 Store Championship October (Season 2)', kind: 'Store Championship', url: SC + 'storecs_october.html', collectedOn: '2026-12-03',
-    notes: [scNote, 'Tiers depend on store size: Top 2 / Winner at 32-64 players, Top 4 / Top 2 at 128, Top 8 / Top 4 at 256. The 32-64 player tiers are shown.'], locations: [], storeEventPeriod: { from: '2026-10-01', to: '2026-10-31' },
+  { id: 'storecs-oct-2026', name: 'CS26-27 Store Championship October (Season 2)', kind: 'Store Championship', estimate: scEstimate, url: SC + 'storecs_october.html', collectedOn: '2026-12-03',
+    notes: [scNote, scEstimate.note, 'Tiers depend on store size: Top 2 / Winner at 32-64 players, Top 4 / Top 2 at 128, Top 8 / Top 4 at 256. The 32-64 player tiers are shown.'], locations: [], storeEventPeriod: { from: '2026-10-01', to: '2026-10-31' },
     prizeTiers: [
       { label: 'Top 2', playersPerEvent: 2, items: set('OP07-015_F', 'OP08-047_F', 'OP14-026_F', 'OP14-107_F') },
       { label: 'Winner', playersPerEvent: 1, items: one('OP15-109_rs2') },
