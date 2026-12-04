@@ -221,11 +221,11 @@ events.push(
   {
     id: 'finals-s1-25-26', name: 'Championship 25-26 Finals Season 1', kind: 'Finals',
     url: 'https://en.onepiece-cardgame.com/events/2025/championship/finals_season1.php', collectedOn: '2026-12-03',
-    notes: ['Two Finals: Europe (CS-International, Rungis, Aug 2-3, 2025) and North America (BCG Fest Dallas, Sept 20-21, 2025). The Top 16 tier is counted as 9th-16th and Top 8 as 5th-8th, because 2nd-4th place are listed on their own. The Winner Card Set and the random packs are not counted.'],
+    notes: ['Two Finals: Europe (CS-International, Rungis, Aug 2-3, 2025) and North America (BCG Fest Dallas, Sept 20-21, 2025). Prize tiers stack: the Top 8 also get the Top 16 prizes, and 2nd-4th place also get the Top 8 and Top 16 prizes. The Winner Card Set and the random packs are not counted.'],
     locations: [loc('2025-08-02', 'Rungis', 'France', EU), loc('2025-09-20', 'Dallas, TX (BCG Fest)', 'USA', NA)],
     prizeTiers: [
-      { label: 'Top 16 (9th-16th)', playersPerEvent: 8, items: CSF1.map(id => ({ printingId: id, copiesPerPlayer: 2 })) },
-      { label: 'Top 8 (5th-8th)', playersPerEvent: 4, items: CSF1.map(id => ({ printingId: id, copiesPerPlayer: 3 })) },
+      { label: 'Top 16', playersPerEvent: 16, items: CSF1.map(id => ({ printingId: id, copiesPerPlayer: 2 })) },
+      { label: 'Top 8', playersPerEvent: 8, items: CSF1.map(id => ({ printingId: id, copiesPerPlayer: 3 })) },
       { label: '2nd-4th Place', playersPerEvent: 3, items: CSF1.map(id => ({ printingId: id, copiesPerPlayer: 3 })) },
       { label: '1st Place', playersPerEvent: 1, items: one('ST21-015_1st') },
       { label: '2nd Place', playersPerEvent: 1, items: one('ST21-015_2nd') },
@@ -343,13 +343,13 @@ events.push(
 const CS24 = ['OP01-077', 'OP05-102', 'OP06-025', 'OP06-092', 'OP07-064', 'OP08-020']
 const trophies = (card: string) => (['1st', '2nd', '3rd'] as const).map(p => ({ label: `${p} Place`, playersPerEvent: 1, items: one(`${card}_${p}`) }))
 const cs24Tiers = (half: 'a' | 'b') => [
-  { label: 'Top 16 (9th-16th)', playersPerEvent: 8, items: CS24.map(c => ({ printingId: `${c}_CSF24${half}`, copiesPerPlayer: 1 })) },
-  { label: 'Top 8 (5th-8th)', playersPerEvent: 4, items: CS24.map(c => ({ printingId: `${c}_CSF24${half}`, copiesPerPlayer: 2 })) },
+  { label: 'Top 16', playersPerEvent: 16, items: CS24.map(c => ({ printingId: `${c}_CSF24${half}`, copiesPerPlayer: 1 })) },
+  { label: 'Top 8', playersPerEvent: 8, items: CS24.map(c => ({ printingId: `${c}_CSF24${half}`, copiesPerPlayer: 2 })) },
   { label: '2nd-4th Place', playersPerEvent: 3, items: CS24.map(c => ({ printingId: `${c}_CSF24${half}`, copiesPerPlayer: 2 })) },
   { label: 'Champion', playersPerEvent: 1, items: CS24.map(c => ({ printingId: `${c}_CSW24${half}`, copiesPerPlayer: 2 })) },
   ...trophies('OP04-112'),
 ]
-const f24note = 'Top 16 is counted as 9th-16th and Top 8 as 5th-8th, because 2nd-4th place are listed on their own. The random packs and the Top Players Packs are not counted. The page says prizes may differ by region; the same line-up is assumed everywhere.'
+const f24note = 'Prize tiers stack: the Top 8 also get the Top 16 prizes, and 2nd-4th place also get the Top 8 and Top 16 prizes. The random packs and the Top Players Packs are not counted. The page says prizes may differ by region; the same line-up is assumed everywhere.'
 events.push(
   { id: 'finals-2023', name: 'Championship 2023 Finals', kind: 'Finals', url: SC + '2023/championship/finals.php', collectedOn: '2026-12-03',
     notes: ['One Finals per region. Only the trophy cards are counted: the Top Players Packs are random (1 card per pack).'],
