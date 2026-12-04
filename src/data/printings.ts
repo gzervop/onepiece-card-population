@@ -274,6 +274,13 @@ printings.push(
     otherSources: [{ label: 'Finals 26-27 Season 1 side event prize wall (tickets)', url: 'https://en.onepiece-cardgame.com/events/Finals-2026s1-side.html', note: 'Exchanged for prize wall tickets. Not countable.' }] },
 )
 
+// Red Bull Double DON!! (2026).
+printings.push(
+  { id: 'PRB02-005_rb', cardNumber: 'PRB02-005', name: 'Monkey.D.Luffy', variant: 'Promo', category: 'Character', description: 'Red Bull Double DON!! participation promo', imageUrl: PRIZE + 'PRB02-005.png' },
+  { id: 'PRB02-005_rb-win', cardNumber: 'PRB02-005', name: 'Monkey.D.Luffy', variant: 'Winner promo', category: 'Character', description: 'Red Bull Double DON!! Winner (silver foil, gold stamp)', imageUrl: PRIZE + 'PRB02-005_02.png' },
+  { id: 'PRB02-005_rb-fin', cardNumber: 'PRB02-005', name: 'Monkey.D.Luffy', variant: 'Winner promo', category: 'Character', description: 'Red Bull Double DON!! Finals (silver foil, gold stamp, textured foil)', imageUrl: PRIZE + 'PRB02-005_03.png' },
+)
+
 // Serial cards that come as random pulls from packs. They can't be counted from the official pages.
 printings.push(
   { id: 'OP08-106_serial', cardNumber: 'OP08-106', name: 'Nami', variant: 'Serial number', category: 'Character', colors: ['Yellow'],

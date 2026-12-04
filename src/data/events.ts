@@ -395,3 +395,26 @@ events.push(
     prizeTiers: [{ label: 'Top 8', playersPerEvent: 8, items: one('JUMBO_OP13-001') }, ...trophies('OP14-069')] },
 )
 
+// Red Bull Double DON!! (2026): store qualifiers and the Milwaukee Finals.
+const RB = 'https://en.onepiece-cardgame.com/events/2026/red-bull-double-don'
+events.push(
+  { id: 'redbull-qual-2026', name: 'Red Bull Double DON!! Store Qualifiers', kind: 'Special event', url: RB, collectedOn: '2026-12-04',
+    notes: ['Held at stores from Feb 15 to Mar 6, 2026. The page does not say how many stores or players took part, so these are not counted.'],
+    locations: [], storeEventPeriod: { from: '2026-02-15', to: '2026-03-06' },
+    prizeTiers: [
+      { label: 'Participation', playersPerEvent: null, items: one('PRB02-005_rb') },
+      { label: 'Top 2', playersPerEvent: 2, items: one('PRB02-005_rb-win') },
+    ] },
+  { id: 'redbull-finals-2026', name: 'Red Bull Double DON!! Finals', kind: 'Special event', url: RB, collectedOn: '2026-12-04',
+    notes: ['One Finals in Milwaukee, WI (April 11, 2026). Tiers stack: each Top tier is given to every player in it.'],
+    locations: [loc('2026-04-11', 'Milwaukee, WI', 'USA', NA)],
+    prizeTiers: [
+      { label: 'Top 128', playersPerEvent: 128, items: one('OP13-016_tc-mar26') },
+      { label: 'Top 64', playersPerEvent: 64, items: one('OP13-119_tc-mar26') },
+      { label: 'Top 32', playersPerEvent: 32, items: one('PRB02-005_rb-fin') },
+      { label: 'Top 16', playersPerEvent: 16, items: one('OP13-118_tc-mar26') },
+      { label: 'Top 8', playersPerEvent: 8, items: one('OP12-020_serial') },
+      { label: 'Top 2 (2nd and Champion)', playersPerEvent: 2, items: one('UNCUT_OP-13') },
+    ] },
+)
+
