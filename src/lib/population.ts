@@ -64,8 +64,16 @@ export function buildCards(): CardView[] {
     const obtain = linesFor(p)
     const known = obtain.filter(o => o.copies !== null)
     const calculated = known.length ? known.reduce((s, o) => s + o.copies!, 0) : null
+    // Alt arts are split by the prize tier they were given for (the line that gave the most copies).
+    let variant = p.variant
+    if (variant === 'Alt art') {
+      const main = [...obtain].sort((a, b) => (b.copies ?? -1) - (a.copies ?? -1))[0]
+      const t = main?.tier.label.match(/^Top (8|16|64)\b/)?.[1]
+      variant = t ? (`Top ${t} alt art` as Printing['variant']) : 'Other alt art'
+    }
     return {
       ...p,
+      variant,
       obtain,
       calculated,
       estimate: obtain.some(o => o.est) ? obtain.reduce((a, o) => o.est ? { mid: a.mid + o.est.mid, low: a.low + o.est.low, high: a.high + o.est.high } : a, { mid: calculated ?? 0, low: calculated ?? 0, high: calculated ?? 0 }) : null,
