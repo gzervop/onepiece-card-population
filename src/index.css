@@ -5,15 +5,15 @@ PICTURE: the card grid itself, official art large, population big under it.
 COLOUR and TYPE: Straw Hat red band, sea blue for controls, white ground; Anton titles, Inter body.
 LAYOUT: red header band, filter bar, responsive grid, sheet dialog for details.
 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#17181c,#eceef2);--mute:light-dark(#5b5f69,#a4a9b4);
---red:#b3122b;--sea:light-dark(#0b5f96,#5fb2e6);--line:light-dark(#e3e5ea,#2a2d34);--card:light-dark(#f6f7f9,#1b1d22)}
+:root{color-scheme:light dark;--bg:light-dark(#f5eedc,#0b1724);--ink:light-dark(#2a1d10,#efe6d2);--mute:light-dark(#6b5a45,#a9b4c2);
+--red:light-dark(#a8152b,#ff7a6b);--sea:light-dark(#0d4f86,#6cc0f0);--line:light-dark(#dccba6,#22374d);--card:light-dark(#fffaee,#102136);--gold:#e8b43c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1600px;margin:0 auto;padding-inline:max(4vw,16px)}
 a{color:var(--sea)}
-.top{background:var(--red);color:#fff;padding-block:clamp(24px,4vw,48px)}
-h1{font:400 clamp(34px,5vw,52px)/1.05 Anton,Impact,sans-serif;margin:0 0 10px;text-wrap:balance}
+
+
 .lede{margin:0;max-width:62ch;opacity:.95}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
@@ -38,8 +38,6 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1
 .meta{font-size:13px;color:var(--mute)}
 .name{font-weight:700;font-size:17px}
 .pop{margin-top:6px;color:var(--mute);font-size:14px}.pop b{font:400 26px/1 Anton,Impact,sans-serif;color:var(--red);margin-right:4px}
-:root[data-theme=dark] .pop b{color:#ff6b7f}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pop b{color:#ff6b7f}}
 .from{font-size:13px;color:var(--mute);margin-top:4px}
 .empty{padding:48px 0;text-align:center;color:var(--mute)}
 .foot{padding:24px 0 40px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
@@ -95,3 +93,38 @@ legend,.field{font-size:13px;font-weight:600;color:var(--mute);padding:0;margin-
 }
 .pnote{font-size:13px;font-weight:600;color:var(--ink)}
 .est{font-size:13px;font-style:italic;color:#8a5a00}
+
+/* Pirate / nautical theme */
+body{background:var(--bg) radial-gradient(circle at 20% 0,light-dark(#fff8e6,#12253a),transparent 60%) fixed}
+.top{position:relative;overflow:hidden;color:#fff8e8;padding:clamp(28px,5vw,56px) 0 clamp(56px,7vw,84px);
+  background:linear-gradient(180deg,#0d2a4a 0%,#1d4f7a 45%,#d9824a 82%,#f2b65a 100%)}
+.sky{position:absolute;inset:0;pointer-events:none}
+.sun{position:absolute;right:12%;bottom:22px;width:clamp(70px,10vw,130px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffe6a3,#f6b24a 60%,transparent 70%);opacity:.9}
+.gulls{position:absolute;right:22%;top:18%;width:clamp(70px,9vw,120px);fill:none;stroke:#fff3d6;stroke-width:2;opacity:.75}
+.head{position:relative;display:flex;gap:clamp(14px,3vw,28px);align-items:center}
+.wheel{flex:0 0 auto;width:clamp(64px,9vw,104px);color:var(--gold);filter:drop-shadow(0 3px 6px rgb(0 0 0/.35));animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.wheel{animation:none}}
+.kicker{margin:0 0 2px;font:600 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffd98a}
+h1{font:400 clamp(38px,6vw,68px)/1 'Pirata One',Anton,serif;margin:0 0 10px;text-wrap:balance;text-shadow:0 3px 0 rgb(0 0 0/.25);letter-spacing:.01em}
+.lede{color:#fdf3dc}
+.waves{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(40px,6vw,80px)}
+.waves .w1{fill:light-dark(#2f7fb5,#174a74);opacity:.8}.waves .w2{fill:var(--bg)}
+.side-head h2,.sheet h2{font-family:'Pirata One',Anton,serif;letter-spacing:.01em}
+.side-head h2{font-size:30px}
+.filters{background:var(--card);border:2px solid var(--line);box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgb(60 40 10/.5)}
+.chip[aria-pressed=true],.filters .chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.card{border:2px solid var(--line);border-radius:10px;box-shadow:0 10px 24px -18px rgb(60 40 10/.6);background:var(--card)}
+.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 16px 30px -18px rgb(60 40 10/.7)}
+.img{margin:8px 8px 0;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px rgb(0 0 0/.08)}
+.info{border-top:1px dashed var(--line);margin-top:8px}
+.pop b{color:var(--red)}
+.big-n{color:var(--red)}
+.sheet{background:var(--card);border:2px solid var(--line)}
+.obtain li{background:var(--bg)}
+.bar{border-bottom:2px solid var(--line)}
+.foot{border-top:2px solid var(--line)}
+.est{color:light-dark(#8a5a00,#f0c060)}
+.done{background:var(--sea)!important}
+.chip[aria-pressed=true],.filters .chip[aria-pressed=true]{color:light-dark(#fff,#0b1724)}
+@media(max-width:600px){.sun{right:-20px;bottom:30px;opacity:.6}.gulls{display:none}.head{align-items:flex-start}.wheel{width:48px;margin-top:6px}.kicker{font-size:11px}}

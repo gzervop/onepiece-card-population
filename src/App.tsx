@@ -160,10 +160,28 @@ export default function App() {
   return (
     <>
       <header className="top">
-        <div className="wrap">
-          <h1>One Piece card population</h1>
-          <p className="lede">How many copies of each prize card were given out, counted from the official event pages: players who reach the tier × copies each × number of events.</p>
+        <div className="sky" aria-hidden="true">
+          <span className="sun" />
+          <svg className="gulls" viewBox="0 0 120 40"><path d="M10 20q6-7 12 0q6-7 12 0M60 10q5-6 10 0q5-6 10 0M92 26q4-5 8 0q4-5 8 0" /></svg>
         </div>
+        <div className="wrap head">
+          <svg className="wheel" viewBox="0 0 100 100" aria-hidden="true">
+            <g fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
+              <circle cx="50" cy="50" r="30" /><circle cx="50" cy="50" r="9" />
+              {[0, 45, 90, 135, 180, 225, 270, 315].map(a => <line key={a} x1="50" y1="41" x2="50" y2="4" transform={`rotate(${a} 50 50)`} />)}
+            </g>
+            <g fill="currentColor">{[0, 45, 90, 135, 180, 225, 270, 315].map(a => <circle key={a} cx="50" cy="4" r="5" transform={`rotate(${a} 50 50)`} />)}</g>
+          </svg>
+          <div>
+            <p className="kicker">Prize card log of the Grand Line</p>
+            <h1>One Piece Card Population</h1>
+            <p className="lede">How many copies of each prize card were given out, counted from the official event pages: players who reach the tier × copies each × number of events.</p>
+          </div>
+        </div>
+        <svg className="waves" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+          <path className="w1" d="M0 40c120 25 240 25 360 0s240-25 360 0 240 25 360 0 240-25 360 0v50H0z" />
+          <path className="w2" d="M0 60c120-20 240-20 360 0s240 20 360 0 240-20 360 0 240 20 360 0v30H0z" />
+        </svg>
       </header>
 
       <main className="wrap layout">
