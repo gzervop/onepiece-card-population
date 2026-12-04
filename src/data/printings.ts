@@ -1,4 +1,5 @@
 import type { Printing } from './types'
+import { packPrintings } from './packs'
 
 // Image URLs are the official ones from en.onepiece-cardgame.com event pages.
 const NEWS = 'https://en.onepiece-cardgame.com/onepiececg/bccard/en/news/'
@@ -389,6 +390,8 @@ printings.push(
       { label: 'Championship 2024 Event Pack (random pull)', url: 'https://en.onepiece-cardgame.com/events/2024/championship/finals.php', note: 'Event Packs (2 cards per pack) were given at the Championship 2024 Finals: 2 per player for participation, more for higher placings.' },
     ] },
 )
+
+printings.push(...packPrintings)
 
 const overrides: Record<string, Printing['populationOverride']> = {
   'OP08-106_serial': { value: 1200, note: 'Serial print run: numbered up to 1,200' },

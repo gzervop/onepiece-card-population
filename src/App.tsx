@@ -8,7 +8,7 @@ const MIRROR = mirrored as Record<string, string>
 /** Local copy for images the official site blocks on other websites, else the official URL. */
 const imgSrc = (c: CardView) => MIRROR[c.id] ?? c.imageUrl
 const ALL_CARDS = buildCards()
-const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store Championship', 'Flame-Flame Fruit', 'Special event', 'Side event', 'Store event']
+const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store Championship', 'Flame-Flame Fruit', 'Special event', 'Side event', 'Random pack', 'Store event']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Other alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card']
 const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))].sort((a, b) => VARIANT_ORDER.indexOf(a) - VARIANT_ORDER.indexOf(b))
@@ -32,15 +32,17 @@ function lineMatches(o: ObtainLine, f: Filters) {
 }
 
 /** Copies given out within the selected type / year / month; null if none can be counted. */
-function selectionPopulation(c: CardView, f: Filters): number | null {
+function selectionPopulation(c: CardView, f: Filters): { n: number | null; est: boolean } {
   const prefix = f.year ? (f.month ? `${f.year}-${f.month}` : f.year) : ''
   let total: number | null = null
+  let est = false
   for (const o of c.obtain) {
     if (!lineMatches(o, f) || o.perEvent === null || o.locations.length === 0) continue
     const n = o.locations.filter(l => l.date.startsWith(prefix)).length
     total = (total ?? 0) + o.perEvent * n
+    if (o.tier.random && n) est = true
   }
-  return total
+  return { n: total === null ? null : Math.round(total), est }
 }
 const narrowed = (f: Filters) => !!(f.kind || f.year)
 
@@ -137,7 +139,11 @@ function relatedOf(card: CardView) {
 function ObtainRow({ o }: { o: ObtainLine }) {
   const estimated = o.copies === null && o.est
   const value = o.copies !== null ? o.copies.toLocaleString() : o.est ? `~${o.est.mid.toLocaleString()}` : '?'
-  const calc = o.copies === null
+  const r = o.tier.random
+  const fmt = (n: number) => n.toLocaleString()
+  const calc = r && o.est
+    ? `${fmt(o.tier.playersPerEvent ?? 0)} players × ${r.packs} ${r.packs === 1 ? 'pack' : 'packs'} × ${r.perPack} ${r.perPack === 1 ? 'card' : 'cards'} ÷ ${r.types} cards (equal odds) × ${o.eventCount} events${r.playersLow !== r.playersHigh ? ` (range ${fmt(o.est.low)}–${fmt(o.est.high)}, by attendance)` : ''}`
+    : o.copies === null
     ? o.est ? `${o.tier.playersPerEvent} × ${o.copiesPerPlayer} × ~${o.event.estimate!.events} events (range ${o.est.low.toLocaleString()}–${o.est.high.toLocaleString()})` : 'Not countable from the official site'
     : `${o.tier.playersPerEvent} ${o.tier.playersPerEvent === 1 ? 'player' : 'players'} × ${o.copiesPerPlayer} × ${o.eventCount} ${o.eventCount === 1 ? 'event' : 'events'}${o.manualCount ? ` (incl. ${o.manualCount} added by hand)` : ''}`
   return (
@@ -219,7 +225,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
               </div>
             </div>
             {card.populationOverride && <p className="manual">{card.populationOverride.note}. Calculated from the event pages: {fmt(card.calculated)}{card.partial || card.obtain.some(o => o.copies === null) ? ' (at least)' : ''}.</p>}
-            {card.estimate && <p className="est">Estimates cover events whose number isn’t published, like Store Championships and side events. They are rough, not official counts.</p>}
+            {card.estimate && <p className="est">Estimates cover events whose number isn’t published, like Store Championships, side events and random packs. They are rough, not official counts.</p>}
             <section className="d-sec">
               <h3>How to get it</h3>
               <ul className="obtain">
@@ -377,7 +383,7 @@ export default function App() {
                     <span className="name">{c.name}</span>
                     <span className="pop"><b>{fmt(c.population)}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && (c.partial ? 'copies, at least' : 'copies')}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
                     {c.estimate && <span className="est">Est. ~{c.estimate.mid.toLocaleString()} incl. estimates</span>}
-                    {narrowed(f) && <span className="sel">{fmt(selectionPopulation(c, f))} in this selection</span>}
+                    {narrowed(f) && (() => { const sp = selectionPopulation(c, f); return <span className="sel">{sp.est ? '~' : ''}{fmt(sp.n)} in this selection{sp.est ? ' (estimate)' : ''}</span> })()}
                     <span className="from">{[...new Set([...c.obtain.map(o => `${o.event.name} · ${o.tier.label}`), ...(c.otherSources ?? []).map(o => o.label)])].join('; ')}</span>
                   </div>
                 </button>
@@ -386,7 +392,7 @@ export default function App() {
           </ul>
         )}
         <footer className="foot">
-          Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Side event prizes are shown only as labelled estimates (about 2 copies per venue for each card listed, range 1 to 4), because the number handed out isn’t published. Card names and images belong to their rights holders; images load from the official site.
+          Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Side event prizes are shown only as labelled estimates (about 2 copies per venue for each card listed, range 1 to 4), because the number handed out isn’t published. Cards from random Championship packs are estimates too, assuming every card in a pack has the same chance. Card names and images belong to their rights holders; images load from the official site.
         </footer>
         </div>
       </main>

@@ -48,8 +48,10 @@ function linesFor(p: Printing): ObtainLine[] {
           perEvent: tier.playersPerEvent === null ? null : tier.playersPerEvent * item.copiesPerPlayer,
           regions: [...new Set(counted.map(l => l.region))],
           manualCount: counted.filter(l => l.source === 'manual').length,
-          copies: known ? tier.playersPerEvent! * item.copiesPerPlayer * counted.length : null,
-          est: !known && event.estimate && tier.playersPerEvent !== null
+          copies: known && !tier.random ? tier.playersPerEvent! * item.copiesPerPlayer * counted.length : null,
+          est: tier.random && counted.length > 0 && tier.playersPerEvent !== null
+            ? { mid: Math.round(tier.playersPerEvent * item.copiesPerPlayer * counted.length), low: Math.round(tier.random.playersLow * item.copiesPerPlayer * counted.length), high: Math.round(tier.random.playersHigh * item.copiesPerPlayer * counted.length) }
+            : !known && event.estimate && tier.playersPerEvent !== null
             ? { mid: tier.playersPerEvent * item.copiesPerPlayer * event.estimate.events, low: tier.playersPerEvent * item.copiesPerPlayer * event.estimate.low, high: tier.playersPerEvent * item.copiesPerPlayer * event.estimate.high }
             : null,
         })

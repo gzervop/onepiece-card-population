@@ -1,4 +1,5 @@
 import type { EventLocation, EventSeries, Region } from './types'
+import { packEvents } from './packs'
 
 const loc = (date: string, city: string, country: string, region: Region, standardPrizes = true): EventLocation =>
   ({ date, city, country, region, standardPrizes })
@@ -228,7 +229,7 @@ events.push(
   {
     id: 'finals-s1-25-26', name: 'Championship 25-26 Finals Season 1', kind: 'Finals',
     url: 'https://en.onepiece-cardgame.com/events/2025/championship/finals_season1.php', collectedOn: '2026-12-03',
-    notes: ['Two Finals: Europe (CS-International, Rungis, Aug 2-3, 2025) and North America (BCG Fest Dallas, Sept 20-21, 2025). Prize tiers stack: the Top 8 also get the Top 16 prizes, and 2nd-4th place also get the Top 8 and Top 16 prizes. The random packs are not counted. The Winner Card Set 1 (x6) has no image on the page; it is assumed to hold the same 6 cards as Finalist Card Set 1.'],
+    notes: ['Two Finals: Europe (CS-International, Rungis, Aug 2-3, 2025) and North America (BCG Fest Dallas, Sept 20-21, 2025). Prize tiers stack: the Top 8 also get the Top 16 prizes, and 2nd-4th place also get the Top 8 and Top 16 prizes. The random packs are shown separately as equal-odds estimates. The Winner Card Set 1 (x6) has no image on the page; it is assumed to hold the same 6 cards as Finalist Card Set 1.'],
     locations: [loc('2025-08-02', 'Rungis', 'France', EU), loc('2025-09-20', 'Dallas, TX (BCG Fest)', 'USA', NA)],
     prizeTiers: [
       { label: 'Champion', playersPerEvent: 1, items: CSF1.map(id => ({ printingId: id.replace('_CSF1', '_CSW1'), copiesPerPlayer: 6 })) },
@@ -356,7 +357,7 @@ events.push(
     ] },
 )
 
-// Championship Finals 2023 and 2024. Random packs (event, celebration, top player packs) are not counted.
+// Championship Finals 2023 and 2024. Random packs (event, celebration, top player packs) are shown separately in packs.ts.
 const CS24 = ['OP01-077', 'OP05-102', 'OP06-025', 'OP06-092', 'OP07-064', 'OP08-020']
 const trophies = (card: string) => (['1st', '2nd', '3rd'] as const).map(p => ({ label: `${p} Place`, playersPerEvent: 1, items: one(`${card}_${p}`) }))
 const cs24Tiers = (half: 'a' | 'b') => [
@@ -367,10 +368,10 @@ const cs24Tiers = (half: 'a' | 'b') => [
   { label: 'Champion', playersPerEvent: 1, items: CS24.map(c => ({ printingId: `${c}_CSW24${half}`, copiesPerPlayer: 2 })) },
   ...trophies('OP04-112'),
 ]
-const f24note = 'Prize tiers stack: the Top 8 also get the Top 16 prizes, and 2nd-4th place also get the Top 8 and Top 16 prizes. The random packs and the Top Players Packs are not counted. The page says prizes may differ by region; the same line-up is assumed everywhere.'
+const f24note = 'Prize tiers stack: the Top 8 also get the Top 16 prizes, and 2nd-4th place also get the Top 8 and Top 16 prizes. The random packs (including the Top Players Packs) are shown separately as equal-odds estimates. The page says prizes may differ by region; the same line-up is assumed everywhere.'
 events.push(
   { id: 'finals-2023', name: 'Championship 2023 Finals', kind: 'Finals', url: SC + '2023/championship/finals.php', collectedOn: '2026-12-03',
-    notes: ['One Finals per region. Only the trophy cards and the Uncut Sheet are counted: the Top Players Packs are random (1 card per pack).'],
+    notes: ['One Finals per region. The trophy cards and the Uncut Sheet are counted here; the random packs (including the Top Players Packs) are shown separately as equal-odds estimates.'],
     locations: [loc('2024-01-27', 'Los Angeles, CA (BCG Fest)', 'USA', NA), loc('2024-01-20', 'Utrecht', 'Netherlands', EU), loc('2024-01-27', 'Santiago', 'Chile', LA), loc('2024-01-26', 'Bundoora, VIC', 'Australia', OC)],
     prizeTiers: [{ label: 'Top 16', playersPerEvent: 16, items: one('UNCUT_OP-05') }, ...trophies('ST04-003')] },
   { id: 'finals-2024-a', name: 'Championship 2024 Finals (Sept – Oct)', kind: 'Finals', url: SC + '2024/championship/finals.php', collectedOn: '2026-12-03',
@@ -387,7 +388,7 @@ events.push(
 const CS26 = ['EB02-054', 'OP10-032', 'OP11-012', 'OP13-046', 'OP13-067', 'OP13-087']
 events.push(
   { id: 'finals-s1-26-27', name: 'Championship 26-27 Finals Season 1', kind: 'Finals', url: SC + '26-27_Finals_Season_1.html', collectedOn: '2026-12-04',
-    notes: ['Three Finals: Santiago (Aug 15-16), Utrecht (Sept 5-6) and Dallas (Sept 18-19, 2026). Random packs are not counted. The 4th place Finalist Card Set line is counted for all of the Top 4.'],
+    notes: ['Three Finals: Santiago (Aug 15-16), Utrecht (Sept 5-6) and Dallas (Sept 18-19, 2026). Random packs are shown separately as equal-odds estimates. The 4th place Finalist Card Set line is counted for all of the Top 4.'],
     locations: [loc('2026-08-15', 'Santiago', 'Chile', LA), loc('2026-09-05', 'Utrecht (BCG Fest)', 'Netherlands', EU), loc('2026-09-18', 'Dallas, TX (BCG Fest)', 'USA', NA)],
     prizeTiers: [
       { label: 'Top 8', playersPerEvent: 8, items: [{ printingId: 'JUMBO_OP13-001', copiesPerPlayer: 2 }] },
@@ -603,3 +604,6 @@ events.push(
   uncutSide('side-uncut-finals-25-26-s2', 'Side event prize wall: Finals 25-26 Season 2 (uncut sheets)', SC + '2025/championship/finals_season2.php', 'finals-s2-25-26', UNCUT2526),
   uncutSide('side-uncut-finals-26-27-s1', 'Side event prize wall: Finals 26-27 Season 1 (uncut sheets)', SC + 'Finals-2026s1-side.html', 'finals-s1-26-27', ['UNCUT_OP-13', 'UNCUT_OP14-EB04', 'UNCUT_OP-15']),
 )
+
+// Random packs at the Championship Finals, shown as equal-odds estimates (see packs.ts).
+events.push(...packEvents(events))

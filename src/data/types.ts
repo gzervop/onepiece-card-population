@@ -55,7 +55,7 @@ export interface Printing {
   otherSources?: { label: string; url?: string; note?: string }[]
 }
 
-export type EventKind = 'Treasure Cup' | 'Flame-Flame Fruit' | 'Regionals' | 'Extra Grand Battle' | 'Finals' | 'Store Championship' | 'Special event' | 'Side event' | 'Store event'
+export type EventKind = 'Treasure Cup' | 'Flame-Flame Fruit' | 'Regionals' | 'Extra Grand Battle' | 'Finals' | 'Store Championship' | 'Special event' | 'Side event' | 'Random pack' | 'Store event'
 
 export interface EventLocation {
   date: string // ISO date of the first day
@@ -84,6 +84,12 @@ export interface PrizeTier {
    */
   playersPerEvent: number | null
   items: PrizeItem[]
+  /**
+   * Random packs: each card is an expected value (equal odds for every card in the pack),
+   * so these lines are shown only as estimates. playersLow/High give the range when the
+   * number of players in the tier depends on attendance.
+   */
+  random?: { pack: string; packs: number; perPack: number; types: number; playersLow: number; playersHigh: number }
 }
 
 export interface EventSeries {
