@@ -158,6 +158,9 @@ export const PACK_DATA: { code: string; name: string; per: number; cards: [strin
     ["P-069", "Koala", "Character", "Red", "https://en.onepiece-cardgame.com/images/prize/cs25-26_event_pack_finalist_ver/04.png?v2"],
     ["P-070", "Carrot", "Character", "", "https://en.onepiece-cardgame.com/images/prize/cs25-26_event_pack_finalist_ver/05.png?v2"],
     ["P-077", "Ulti", "Character", "", "https://en.onepiece-cardgame.com/images/prize/cs25-26_event_pack_finalist_ver/06.png?v2"],
+    // The pack art says 8 types but the page only pictures 6; these 2 are in the pack too (pictured: the regular Event Pack version).
+    ["P-079", "Lim", "Character", "", "https://en.onepiece-cardgame.com/images/prize/cs25-26_event_pack/07.png?v2"],
+    ["P-083", "Shanks", "Character", "", "https://en.onepiece-cardgame.com/images/prize/cs25-26_event_pack/08.png?v2"],
   ] },
   { code: "CS25TP2", name: "CS 25-26 Top Player Pack 2", per: 1, cards: [
     ["OP06-063", "Vinsmoke Sora", "Character", "Purple", "https://en.onepiece-cardgame.com/images/prize/cs25-26_top_players_pack_2/01.png?v2"],

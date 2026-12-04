@@ -19,6 +19,9 @@ export const packPrintings: Printing[] = PACK_DATA.flatMap(p => p.cards.map(([nu
   ...(color ? { colors: [color as Color] } : {}),
   description: `${p.name} (random pull, ${p.cards.length} cards in the pack)`,
   imageUrl: img,
+  ...(p.code === 'CS25EF' && (num === 'P-079' || num === 'P-083')
+    ? { imageNote: 'Not pictured on the official page (the pack art says 8 types, the page shows 6). This image is the regular CS 25-26 Event Pack version.' }
+    : {}),
 })))
 
 const ATT = { low: 256, mid: 512, high: 1024 }
