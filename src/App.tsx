@@ -279,7 +279,7 @@ export default function App() {
           </ul>
         )}
         <footer className="foot">
-          Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Card names and images belong to their rights holders; images load from the official site.
+          Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Prize cards from side events are not counted. Card names and images belong to their rights holders; images load from the official site.
         </footer>
         </div>
       </main>
