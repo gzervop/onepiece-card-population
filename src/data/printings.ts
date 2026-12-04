@@ -406,6 +406,7 @@ printings.push(
   wp('OP09-027_3rd', 'OP09-027', 'Sabo', '3rd Anniversary Event Winner (Silver Foil + Gold Stamp)', EV + '2025/store_tournament_op13/card_03.png'),
   ...([['P-111', 'Nico Robin'], ['P-112', 'Nami'], ['P-113', 'Jewelry Bonney']] as const).map(([n, name]) =>
     wp(`${n}_hb`, n, name, 'Heroines Battle Winner Pack (random pull, 3 cards in the pack)', PRIZE + `winner_pack_eb03/${n}.png`)),
+  wp('EB03-006_hb2', 'EB03-006', 'Nami', 'Heroines Battle Vol.2 Winner', 'https://en.onepiece-cardgame.com/onepiececg/bccard/en/news/2026/10/08/Xzk5KF4NIj8FhKM7/EB03-006_win.webp'),
   ...([['OP06-101', 'O-Nami'], ['EB01-027', 'Mr.1(Daz.Bonez)'], ['ST16-005', 'Monkey.D.Luffy'], ['OP09-002', 'Uta'], ['OP09-069', 'Trafalgar Law'], ['OP10-085', 'Jesus Burgess']] as const).map(([n, name], i) =>
     wp(`${n}_bdp`, n, name, 'Beginners Deck Party [ST-23]~[ST-28] Winner Pack (random pull, 6 cards in the pack, silver foil)', PRIZE + `winner_pack_st23-28/0${i + 1}.png`)),
 )

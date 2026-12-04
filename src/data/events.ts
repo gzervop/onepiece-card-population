@@ -670,6 +670,7 @@ events.push(
     pack(['OP06-101_bdp', 'EB01-027_bdp', 'ST16-005_bdp', 'OP09-002_bdp', 'OP09-069_bdp', 'OP10-085_bdp']), 'The Winner got 1 Winner Pack (1 card, 6 types, silver foil).'),
   storeWin('store-3rd-anniv', '3rd Anniversary Event', SC + '2025/store_tournament_op13/', '2025-10-31', '2025-11-20', ['ST01-012_3rd', 'OP07-053_3rd', 'OP09-027_3rd'].map(printingId => ({ printingId, copiesPerPlayer: 1 })), 'The page lists 3 Silver Foil + Gold Stamp cards under Winner (Luffy, Ace, Sabo).'),
   storeWin('store-heroines-2026', 'Heroines Battle', SC + '2026/heroines-battle/', '2026-02-27', '2026-03-22', pack(['P-111_hb', 'P-112_hb', 'P-113_hb']), 'The Winner got 1 Winner Pack (1 card, 3 types).'),
+  storeWin('store-heroines-vol2-2026', 'Heroines Battle Vol.2', SC + 'heroines-battle-vol2.html', '2026-11-06', '2026-12-06', one('EB03-006_hb2'), 'The Winner got the EB03-006 Nami Winner version; every player got the regular participation version.'),
 )
 
 // Random packs at the Championship Finals, shown as equal-odds estimates (see packs.ts).
