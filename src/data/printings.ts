@@ -273,14 +273,10 @@ printings.push(
 )
 
 // Jumbo cards from Championship Finals.
-const wall2526 = (season: 1 | 2) => ({ label: `Finals 25-26 Season ${season} side event prize wall (tickets)`, url: `https://en.onepiece-cardgame.com/events/2025/championship/finals_season${season}.php`, note: 'Exchanged for prize wall tickets. Not countable.' })
 printings.push(
-  { id: 'JUMBO_OP09-061', cardNumber: 'OP09-061', name: 'Monkey.D.Luffy', variant: 'Jumbo card', category: 'Leader', description: 'CS 25-26 Jumbo Card OP09-061 Monkey.D.Luffy', imageUrl: PRIZE + 'OP09-061_cs25-26_jumbo_card.png?1',
-    otherSources: [wall2526(1), wall2526(2)] },
-  { id: 'JUMBO_OP13-003', cardNumber: 'OP13-003', name: 'Gol.D.Roger', variant: 'Jumbo card', category: 'Leader', description: 'CS 25-26 Jumbo Card 2', imageUrl: PRIZE + 'cs25-26_jumbo_card_2/01.png',
-    otherSources: [wall2526(2)] },
-  { id: 'JUMBO_OP13-001', cardNumber: 'OP13-001', name: 'Monkey.D.Luffy', variant: 'Jumbo card', category: 'Leader', description: 'CS26-27 Jumbo Card', imageUrl: NEWS + '2026/07/30/KnwTrKbbpXU5fpkq/batch_OP13-001_p1.webp',
-    otherSources: [{ label: 'Finals 26-27 Season 1 side event prize wall (tickets)', url: 'https://en.onepiece-cardgame.com/events/Finals-2026s1-side.html', note: 'Exchanged for prize wall tickets. Not countable.' }] },
+  { id: 'JUMBO_OP09-061', cardNumber: 'OP09-061', name: 'Monkey.D.Luffy', variant: 'Jumbo card', category: 'Leader', description: 'CS 25-26 Jumbo Card OP09-061 Monkey.D.Luffy', imageUrl: PRIZE + 'OP09-061_cs25-26_jumbo_card.png?1', },
+  { id: 'JUMBO_OP13-003', cardNumber: 'OP13-003', name: 'Gol.D.Roger', variant: 'Jumbo card', category: 'Leader', description: 'CS 25-26 Jumbo Card 2', imageUrl: PRIZE + 'cs25-26_jumbo_card_2/01.png', },
+  { id: 'JUMBO_OP13-001', cardNumber: 'OP13-001', name: 'Monkey.D.Luffy', variant: 'Jumbo card', category: 'Leader', description: 'CS26-27 Jumbo Card', imageUrl: NEWS + '2026/07/30/KnwTrKbbpXU5fpkq/batch_OP13-001_p1.webp', },
 )
 
 // Red Bull Double DON!! (2026).

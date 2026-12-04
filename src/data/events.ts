@@ -583,7 +583,9 @@ const WALL_LOW = { mid: 4, low: 2, high: 4 }
 const wallEvent = (id: string, name: string, url: string, baseId: string, cards: string[], extra = '', from?: string, to?: string): EventSeries[] => {
   const b = sideBase(baseId, from, to)
   const days = `${b.n} ${b.n === 1 ? 'venue-day' : 'venue-days'}`
-  const lowCards = cards.filter(c => !c.endsWith('_serial')), hiCards = cards.filter(c => c.endsWith('_serial'))
+  const isHi = (c: string) => c.endsWith('_serial') || c.startsWith('JUMBO_')
+  const lowCards = cards.filter(c => !isHi(c)), hiCards = cards.filter(isHi)
+  const hiKinds = [hiCards.some(c => c.endsWith('_serial')) && 'serial', hiCards.some(c => c.startsWith('JUMBO_')) && 'jumbo'].filter(Boolean).join(' and ')
   const base = { kind: 'Side event' as const, url, collectedOn: '2026-12-04', locations: [], storeEventPeriod: b.period }
   const out: EventSeries[] = []
   if (lowCards.length) {
@@ -593,8 +595,8 @@ const wallEvent = (id: string, name: string, url: string, baseId: string, cards:
       prizeTiers: [{ label: 'Prize wall, lower tier (up to 4 per venue)', playersPerEvent: 1, items: ids(...lowCards) }] })
   }
   if (hiCards.length) {
-    const note = `Estimate: high-tier prize wall item (serial card), at most 1 copy per venue-day, at ${days}. The real number handed out isn't published.`
-    out.push({ ...base, id: id + '-serial', name: name + ' (serial cards)', notes: [note, wallNote],
+    const note = `Estimate: high-tier prize wall item (${hiKinds} card), at most 1 copy per venue-day, at ${days}. The real number handed out isn't published.`
+    out.push({ ...base, id: id + '-serial', name: name + ` (${hiKinds} cards)`, notes: [note, wallNote],
       estimate: { events: b.n, low: b.n, high: b.n, note },
       prizeTiers: [{ label: 'Prize wall, high tier (1 per venue)', playersPerEvent: 1, items: ids(...hiCards) }] })
   }
@@ -621,16 +623,16 @@ events.push(
   ...wallEvent('side-rg-25-26-s2b', 'Side event prize wall: Regionals 25-26 Season 2 (from October)', SC + '2025/championship/offline_regional_season2_side.php', 'regionals-s2-25-26',
     ['EB01-048_tc25', 'OP03-112_rg24', 'OP09-013_rs2-25', 'OP09-009_rs2-25', ...F24v3, ...F25s2], 'The Koby was swapped for the Laboon from November; October venues are counted with the Laboon.', '2025-10-01'),
   ...wallEvent('side-finals-25-26-s1', 'Side event prize wall: Finals 25-26 Season 1', SC + '2025/championship/finals_season1.php', 'finals-s1-25-26',
-    ['ST10-013_rg24', 'OP03-112_rg24', 'OP02-098_tc24', 'ST12-008_tc24', 'EB01-006_tc24', 'OP09-050_rs1-25', 'EB01-048_tc25', ...F25s1, 'ST01-001_serial', 'OP01-120_serial', 'OP07-119_serial'], 'Uncut sheets are estimated separately (1 per side event). The serial cards (ST01-001 Luffy, ST01-120 Shanks, OP07-119 Ace) were 180-ticket prizes, shown separately at 1 per venue. Jumbo cards from this wall are not estimated.'),
+    ['ST10-013_rg24', 'OP03-112_rg24', 'OP02-098_tc24', 'ST12-008_tc24', 'EB01-006_tc24', 'OP09-050_rs1-25', 'EB01-048_tc25', ...F25s1, 'ST01-001_serial', 'OP01-120_serial', 'OP07-119_serial', 'JUMBO_OP09-061'], 'Uncut sheets are estimated separately (1 per side event). The serial cards (ST01-001 Luffy, ST01-120 Shanks, OP07-119 Ace) were 180-ticket prizes; they and the Jumbo Card are shown separately at 1 per venue-day.'),
   ...wallEvent('side-finals-25-26-s2', 'Side event prize wall: Finals 25-26 Season 2', SC + '2025/championship/finals_season2.php', 'finals-s2-25-26',
-    ['ST10-013_rg24', 'OP03-112_rg24', 'OP02-098_tc24', 'ST12-008_tc24', 'EB01-006_tc24', 'OP09-050_rs1-25', 'EB01-048_tc25', ...F25s1, ...F25s2, 'ST01-001_serial', 'OP01-120_serial', 'OP07-119_serial', 'OP12-020_serial'], 'Uncut sheets are estimated separately (1 per side event). The serial cards (ST01-001 Luffy, ST01-120 Shanks, OP07-119 Ace, OP12-020 Zoro) were 100-ticket prizes, shown separately at 1 per venue. Jumbo cards from this wall are not estimated.'),
+    ['ST10-013_rg24', 'OP03-112_rg24', 'OP02-098_tc24', 'ST12-008_tc24', 'EB01-006_tc24', 'OP09-050_rs1-25', 'EB01-048_tc25', ...F25s1, ...F25s2, 'ST01-001_serial', 'OP01-120_serial', 'OP07-119_serial', 'OP12-020_serial', 'JUMBO_OP09-061', 'JUMBO_OP13-003'], 'Uncut sheets are estimated separately (1 per side event). The serial cards (ST01-001 Luffy, ST01-120 Shanks, OP07-119 Ace, OP12-020 Zoro) were 100-ticket prizes; they and the 2 Jumbo Cards are shown separately at 1 per venue-day.'),
   ...wallEvent('side-rg-26-27-s1', 'Side event prize wall: Regionals 26-27 Season 1', SC + '2026/championship/regional-season1-side.php', 'regionals-s1-26-27',
     ['ST18-003_tc25', 'OP09-050_rs1-25', 'OP12-015_tc-nov25', 'OP14-112_rs1', ...RF26a]),
   ...wallEvent('side-rg-26-27-s2', 'Side event prize wall: Regionals 26-27 Season 2', SC + 'regional-season2-side.html', 'regionals-s2-26-27',
     ['OP09-050_rs1-25', 'OP02-098_tc24', 'OP01-121_tc24', 'OP15-108_rs2', ...RF26b]),
   ...wallEvent('side-finals-26-27-s1', 'Side event prize wall: Finals 26-27 Season 1', SC + 'Finals-2026s1-side.html', 'finals-s1-26-27',
-    ['OP15-108_rs2', 'OP14-112_rs1', 'OP15-092_tc-aug26', 'OP13-016_tc-mar26', 'OP14-031_tc-may26', 'OP14-120_rs1', 'OP15-109_rs2', 'OP15-113_tc-aug26', 'OP13-119_tc-mar26', 'OP13-108_tc-may26', 'EB02-006_serial', 'OP07-119_serial'],
-    'Uncut sheets are estimated separately (1 per side event). The serial cards (EB02-006 Yamato, 30 tickets, and OP07-119 Ace, 35 tickets) are shown separately at 1 per venue.'),
+    ['OP15-108_rs2', 'OP14-112_rs1', 'OP15-092_tc-aug26', 'OP13-016_tc-mar26', 'OP14-031_tc-may26', 'OP14-120_rs1', 'OP15-109_rs2', 'OP15-113_tc-aug26', 'OP13-119_tc-mar26', 'OP13-108_tc-may26', 'EB02-006_serial', 'OP07-119_serial', 'JUMBO_OP13-001'],
+    'Uncut sheets are estimated separately (1 per side event). The serial cards (EB02-006 Yamato, 30 tickets, and OP07-119 Ace, 35 tickets) and the Jumbo Card are shown separately at 1 per venue-day.'),
 )
 // The PAX Aus 2023 and 3on3 side events get the same per-venue estimate.
 for (const [id, n] of [['pax-aus-2023-side', 3], ['3on3-2023-side', 4]] as const) {
