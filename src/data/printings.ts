@@ -402,6 +402,7 @@ const popNotes: Record<string, string> = {
   'OP08-106_serial': '(Given in random packs)',
   'OP07-109_serial': '(Given in random packs)',
 }
+for (const n of ['OP07-066', 'OP07-109', 'OP10-033', 'OP10-092', 'ST15-005', 'ST17-003']) popNotes[`${n}_CSW1`] = '(Community reports say about 24-30 exist; the official pages only show the 2 Finals Season 1 champions)'
 for (const p of printings) if (popNotes[p.id]) p.populationNote = popNotes[p.id]
 
 // Alt-art tier group set by hand.
