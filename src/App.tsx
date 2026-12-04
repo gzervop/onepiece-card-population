@@ -392,7 +392,7 @@ export default function App() {
           </ul>
         )}
         <footer className="foot">
-          Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Side event prizes are shown only as labelled estimates (about 2 copies per venue for each card listed, range 1 to 4), because the number handed out isn’t published. Cards from random Championship packs are estimates too, assuming every card in a pack has the same chance. Card names and images belong to their rights holders; images load from the official site.
+          Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Side event prizes are shown only as labelled estimates, because the number handed out isn’t published. On prize walls, lower-tier items (alt-arts, single promos, Regional Finalist Card Sets) are counted at up to 4 per venue-day and high-tier items (serial cards, uncut sheets) at 1. Side tournaments that only list a Champion prize are counted at about 2 per venue (range 1 to 4). Cards from random Championship packs are estimates too, assuming every card in a pack has the same chance. Card names and images belong to their rights holders; images load from the official site.
         </footer>
         </div>
       </main>
