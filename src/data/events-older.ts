@@ -212,6 +212,8 @@ export const olderEvents: EventSeries[] = [
   { id: 'orl-2024-w2', name: 'Championship 2024 Online Regionals (Jun – Jul)', kind: 'Regionals', url: B + '2024/championship/online_regional_wave2.php', collectedOn: ON,
     locations: [web(NA, '2024-06-08'), web(NA, '2024-06-15'), web(NA, '2024-06-29'), web(EU, '2024-06-08'), web(EU, '2024-06-09'), web(EU, '2024-06-15'), web(EU, '2024-06-29'), web(LA, '2024-06-29'), web(LA, '2024-07-14'), web(OC, '2024-06-29')],
     prizeTiers: [
+      { label: 'Top 32', playersPerEvent: 32, items: set('ST03-008_OF24', 'P-001_OF24', 'P-003_OF24', 'P-041_OF24') },
+      { label: 'Champion', playersPerEvent: 1, items: set('ST03-008_OC24', 'P-001_OC24', 'P-003_OC24', 'P-041_OC24') },
       { label: 'Top 64', playersPerEvent: 64, items: one('OP03-112_rg24') },
       { label: 'Top 16', playersPerEvent: 16, items: one('OP03-123_rg24') },
       { label: 'Top 8', playersPerEvent: 8, items: set('OP03-114_rg24', 'OP01-120_serial') },
