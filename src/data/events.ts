@@ -173,10 +173,10 @@ events.push(
     notes: [
       'São Paulo had two separate events (May and July); both are counted.',
       'Versus Games Orlando (May 22-24) and Top Cut Peoria (June 20-21) had a separate registration for each day, so each day counts as its own event. Venues with one registration over several days count once.',
-      'Includes 3 Europe events on 29, 30 and 31 May 2026 that are not listed on the official page (added manually).',
+      'Includes 3 events at UK Games Expo, Birmingham, UK on 29, 30 and 31 May 2026. They are listed on the UK Games Expo page (https://en.onepiece-cardgame.com/events/2026/uk_games_expo/), not on the Treasure Cup page.',
     ],
     locations: [
-      ...[29, 30, 31].map(d => ({ ...loc(`2026-05-${d}`, 'Not listed', 'Europe', EU), source: 'manual' as const, sourceNote: 'Not on the official page; added manually' })),
+      ...[29, 30, 31].map(d => ({ ...loc(`2026-05-${d}`, 'Birmingham (UK Games Expo)', 'UK', EU), source: 'manual' as const, sourceNote: 'UK Games Expo 2026 side event, from https://en.onepiece-cardgame.com/events/2026/uk_games_expo/ (not on the Treasure Cup page)' })),
       ...many(NA, [['2026-05-16', 'Toronto, ON', 'Canada'], ['2026-05-22', 'Orlando, FL (day 1)', 'USA'], ['2026-05-23', 'Orlando, FL (day 2)', 'USA'], ['2026-05-24', 'Orlando, FL (day 3)', 'USA'], ['2026-06-13', 'Toronto, ON', 'Canada'], ['2026-06-14', 'Los Angeles, CA', 'USA'], ['2026-06-20', 'Peoria, IL (day 1)', 'USA'], ['2026-06-21', 'Peoria, IL (day 2)', 'USA'], ['2026-06-27', 'Toronto, ON', 'Canada'], ['2026-07-11', 'Hampton, VA', 'USA'], ['2026-07-25', 'Peoria, IL', 'USA']]),
       ...many(OC, [['2026-05-10', 'Brisbane', 'Australia'], ['2026-05-24', 'Hurstville', 'Australia'], ['2026-06-07', 'Perth', 'Australia']]),
       ...many(EU, [['2026-05-03', 'Warsaw', 'Poland'], ['2026-05-10', 'Sabadell', 'Spain'], ['2026-05-24', 'Venice', 'Italy'], ['2026-06-07', 'Lucca', 'Italy'], ['2026-06-28', 'Labège', 'France'], ['2026-07-04', 'Bielefeld', 'Germany'], ['2026-07-12', 'Utrecht', 'Netherlands'], ['2026-07-19', 'Wolverhampton', 'UK'], ['2026-07-26', 'Sofia', 'Bulgaria']]),
