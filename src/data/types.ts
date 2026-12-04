@@ -16,6 +16,7 @@ export type Variant =
   | 'Alt art'
   | 'Top 8 alt art'
   | 'Top 16 alt art'
+  | 'Top 32 alt art'
   | 'Top 64 alt art'
   | 'Other alt art'
   | 'Serial number'
@@ -46,6 +47,8 @@ export interface Printing {
   populationOverride?: { value: number; note: string }
   /** Short note shown next to the population, e.g. "(Also given in Local EGB)". */
   populationNote?: string
+  /** Alt-art tier group when it can't be read from the prize tiers, e.g. '8'. */
+  altTier?: '8' | '16' | '32' | '64'
   /** Ways to get the card that can't be counted, e.g. a random pull from an event pack. */
   otherSources?: { label: string; url?: string; note?: string }[]
 }

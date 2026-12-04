@@ -303,3 +303,7 @@ const popNotes: Record<string, string> = {
   'OP07-109_serial': '(Given in random packs)',
 }
 for (const p of printings) if (popNotes[p.id]) p.populationNote = popNotes[p.id]
+
+// Alt-art tier group set by hand.
+const altTiers: Record<string, Printing['altTier']> = { 'OP14-033_egb-store': '8' }
+for (const p of printings) if (altTiers[p.id]) p.altTier = altTiers[p.id]

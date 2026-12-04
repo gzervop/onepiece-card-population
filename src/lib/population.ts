@@ -68,7 +68,7 @@ export function buildCards(): CardView[] {
     let variant = p.variant
     if (variant === 'Alt art') {
       const main = [...obtain].sort((a, b) => (b.copies ?? -1) - (a.copies ?? -1))[0]
-      const t = main?.tier.label.match(/^Top (8|16|64)\b/)?.[1]
+      const t = p.altTier ?? main?.tier.label.match(/^Top (8|16|32|64)\b/)?.[1]
       variant = t ? (`Top ${t} alt art` as Printing['variant']) : 'Other alt art'
     }
     return {
