@@ -8,7 +8,7 @@ const MIRROR = mirrored as Record<string, string>
 /** Local copy for images the official site blocks on other websites, else the official URL. */
 const imgSrc = (c: CardView) => MIRROR[c.id] ?? c.imageUrl
 const ALL_CARDS = buildCards()
-const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store Championship', 'Flame-Flame Fruit', 'Special event', 'Store event']
+const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store Championship', 'Flame-Flame Fruit', 'Special event', 'Side event', 'Store event']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Other alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card']
 const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))].sort((a, b) => VARIANT_ORDER.indexOf(a) - VARIANT_ORDER.indexOf(b))
@@ -109,7 +109,7 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
             <span>{card.populationOverride ? (card.populationOverride.note.startsWith('Serial print run') ? 'copies (serial print run)' : 'copies (set by hand)') : card.partial && card.population !== null ? 'copies at least' : 'copies given out'}</span>
             {card.populationNote && <span className="pnote">{card.populationNote}</span>}
           </div>
-          {card.estimate && <p className="est">Estimate including Store Championships: ~{card.estimate.mid.toLocaleString()} (range {card.estimate.low.toLocaleString()}–{card.estimate.high.toLocaleString()}). This is a rough estimate, not an official count.</p>}
+          {card.estimate && <p className="est">Estimate including Store Championships and side events: ~{card.estimate.mid.toLocaleString()} (range {card.estimate.low.toLocaleString()}–{card.estimate.high.toLocaleString()}). This is a rough estimate, not an official count.</p>}
           {card.populationOverride && <p className="manual">{card.populationOverride.note}. Calculated from the event pages: {fmt(card.calculated)}{card.partial || card.obtain.some(o => o.copies === null) ? ' (at least)' : ''}.</p>}
           <h3>How to get it</h3>
           <ul className="obtain">
@@ -279,7 +279,7 @@ export default function App() {
           </ul>
         )}
         <footer className="foot">
-          Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Prize cards from side events are not counted, except where noted. Card names and images belong to their rights holders; images load from the official site.
+          Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Side event prizes are shown only as labelled estimates (about 2 copies per venue for each card listed, range 1 to 4), because the number handed out isn’t published. Card names and images belong to their rights holders; images load from the official site.
         </footer>
         </div>
       </main>

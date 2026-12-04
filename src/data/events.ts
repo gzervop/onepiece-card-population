@@ -494,15 +494,15 @@ events.push(
 // Convention and team events where a card we already track was also given.
 const sideChopper = 'Side events (64-player, Best-of-1). The Champion of each side event got the ST01-006 Chopper Alt-Art from Treasure Cup February 2023.'
 events.push(
-  { id: 'ukge-2023-side', name: 'UK Games Expo 2023 Side Events', kind: 'Special event', url: SC + '2023/uk_games_expo/', collectedOn: '2026-12-04',
+  { id: 'ukge-2023-side', name: 'UK Games Expo 2023 Side Events', kind: 'Side event', url: SC + '2023/uk_games_expo/', collectedOn: '2026-12-04',
     notes: [sideChopper, 'Two side events, both on June 4, 2023 (10AM and 1PM). Random event packs are not counted.'],
     locations: [loc('2023-06-04', 'Birmingham (UK Games Expo, 10AM)', 'UK', EU), loc('2023-06-04', 'Birmingham (UK Games Expo, 1PM)', 'UK', EU)],
     prizeTiers: [{ label: 'Side event Champion', playersPerEvent: 1, items: one2('ST01-006_tc23') }] },
-  { id: 'pax-aus-2023-side', name: 'PAX Aus 2023 Side Events', kind: 'Special event', url: SC + '2023/pax_aus_2023/', collectedOn: '2026-12-04',
+  { id: 'pax-aus-2023-side', name: 'PAX Aus 2023 Side Events', kind: 'Side event', url: SC + '2023/pax_aus_2023/', collectedOn: '2026-12-04',
     notes: [sideChopper, 'Melbourne, Oct 6-8, 2023. The page doesn\'t say how many side events ran, so the count is unknown.'],
     locations: [], storeEventPeriod: { from: '2023-10-06', to: '2023-10-08' },
     prizeTiers: [{ label: 'Side event Champion', playersPerEvent: 1, items: one2('ST01-006_tc23') }] },
-  { id: '3on3-2023-side', name: '3on3 Cup 2023 Side Events', kind: 'Special event', url: SC + '2023/3on3/', collectedOn: '2026-12-04',
+  { id: '3on3-2023-side', name: '3on3 Cup 2023 Side Events', kind: 'Side event', url: SC + '2023/3on3/', collectedOn: '2026-12-04',
     notes: [sideChopper, 'Run at the 3on3 Cups in Peoria, Monroeville, Greenville and Los Angeles (Aug – Dec 2023). The page doesn\'t say how many side events ran, so the count is unknown.'],
     locations: [], storeEventPeriod: { from: '2023-08-26', to: '2023-12-16' },
     prizeTiers: [{ label: 'Side event Champion', playersPerEvent: 1, items: one2('ST01-006_tc23') }] },
@@ -532,3 +532,59 @@ events.push(
     locations: [loc('2026-03-15', 'Japan (stream only)', 'Japan', 'Japan')],
     prizeTiers: (['1st', '2nd', '3rd'] as const).map(p => ({ label: `${p} Place`, playersPerEvent: 1, items: one2(`WF25_${p}`) })) },
 )
+
+// Side events. Prize walls (tickets) and small side tournaments run next to the main events.
+// The official pages list what could be won, not how many copies were handed out, so these are labelled estimates:
+// each listing at each venue is assumed to give out about 2 copies (range 1 to 4).
+const SIDE_PER_VENUE = { mid: 2, low: 1, high: 4 }
+const sideBase = (id: string, from?: string, to?: string) => {
+  const locs = events.find(e => e.id === id)!.locations.filter(l => (!from || l.date >= from) && (!to || l.date < to))
+  const dates = locs.map(l => l.date).sort()
+  return { n: locs.length, period: { from: dates[0], to: dates[dates.length - 1] } }
+}
+const sideEvent = (id: string, name: string, url: string, baseId: string, cards: string[], extra = '', from?: string, to?: string): EventSeries => {
+  const b = sideBase(baseId, from, to)
+  const note = `Estimate: listed at the side events of ${b.n} ${b.n === 1 ? 'venue' : 'venue-days'} × about ${SIDE_PER_VENUE.mid} copies each (range ${SIDE_PER_VENUE.low} to ${SIDE_PER_VENUE.high}). The real number handed out isn't published.`
+  return { id, name, kind: 'Side event', url, collectedOn: '2026-12-04', notes: [note, ...(extra ? [extra] : [])], locations: [], storeEventPeriod: b.period,
+    estimate: { events: b.n * SIDE_PER_VENUE.mid, low: b.n * SIDE_PER_VENUE.low, high: b.n * SIDE_PER_VENUE.high, note },
+    prizeTiers: [{ label: 'Side event prize (per copy)', playersPerEvent: 1, items: ids(...cards) }] }
+}
+const set4 = (suffix: string, nums: string[]) => nums.map(n => `${n}_${suffix}`)
+const F24v2 = ['ST03-008_F24', 'P-001_F24', 'P-003_F24', 'P-041_F24']
+const F25s1 = set4('F25', ['EB01-043', 'OP07-021', 'OP09-106', 'P-078'])
+const F25s2 = set4('F25B', ['EB01-003', 'OP07-047', 'P-085', 'P-089'])
+const F24v3 = set4('R24F3', ['OP01-015', 'OP02-063', 'OP06-110', 'OP07-091'])
+const RF26a = ['OP07-113_F1', 'OP12-071_F', 'OP12-089_F', 'ST12-003_F']
+const RF26b = ['OP14-026_F', 'OP08-047_F', 'OP14-107_F', 'OP07-015_F']
+const wallNote = 'Prize wall: players earn tickets in side events and exchange them for prizes.'
+const champNote = 'Side tournament: the Champion of each side event got the card. Venues usually ran more than one side event.'
+events.push(
+  sideEvent('side-rg-2023-w1', 'Side events: 2023 Offline Regionals (Apr – Jul)', SC + '2023/championship/offline_regional_wave1.php', 'rg-2023-w1', ['ST01-006_tc23'], champNote),
+  sideEvent('side-rg-2023-w2', 'Side events: 2023 Offline Regionals (Aug – Sep)', SC + '2023/championship/offline_regional_wave2.php', 'rg-2023-w2', ['ST01-006_tc23'], champNote),
+  sideEvent('side-rg-2023-w3', 'Side events: 2023 Offline Regionals (Oct – Dec)', SC + '2023/championship/offline_regional_wave3.php', 'rg-2023-w3', ['OP02-008_rg23'], champNote),
+  sideEvent('side-tc-feb-2023', 'Side events: Treasure Cup February 2023', SC + '2023/officialevents/treasure_cup_february.php', 'tc-feb-2023', ['ST01-006_tc23'], champNote),
+  sideEvent('side-rg-25-26-s1', 'Side event prize wall: Regionals 25-26 Season 1', SC + '2025/championship/offline_regional_season1_side.php', 'rg-25-26-s1',
+    ['OP03-112_rg24', 'OP09-050_rs1-25', 'ST18-003_tc25', 'OP09-076_rs1-25', ...F24v2, ...F25s1], wallNote),
+  sideEvent('side-rg-25-26-s2a', 'Side event prize wall: Regionals 25-26 Season 2 (before October)', SC + '2025/championship/offline_regional_season2_side.php', 'regionals-s2-25-26',
+    ['OP11-119_tc25', 'OP03-112_rg24', 'OP09-013_rs2-25', 'OP09-009_rs2-25', ...F24v3, ...F25s2], wallNote, undefined, '2025-10-01'),
+  sideEvent('side-rg-25-26-s2b', 'Side event prize wall: Regionals 25-26 Season 2 (from October)', SC + '2025/championship/offline_regional_season2_side.php', 'regionals-s2-25-26',
+    ['EB01-048_tc25', 'OP03-112_rg24', 'OP09-013_rs2-25', 'OP09-009_rs2-25', ...F24v3, ...F25s2], wallNote + ' The Koby was swapped for the Laboon from November; October venues are counted with the Laboon.', '2025-10-01'),
+  sideEvent('side-finals-25-26-s1', 'Side event prize wall: Finals 25-26 Season 1', SC + '2025/championship/finals_season1.php', 'finals-s1-25-26',
+    ['ST10-013_rg24', 'OP03-112_rg24', 'OP02-098_tc24', 'ST12-008_tc24', 'EB01-006_tc24', 'OP09-050_rs1-25', 'EB01-048_tc25', ...F25s1], wallNote + ' Serial cards, uncut sheets and jumbo cards from this wall are not estimated.'),
+  sideEvent('side-finals-25-26-s2', 'Side event prize wall: Finals 25-26 Season 2', SC + '2025/championship/finals_season2.php', 'finals-s2-25-26',
+    ['ST10-013_rg24', 'OP03-112_rg24', 'OP02-098_tc24', 'ST12-008_tc24', 'EB01-006_tc24', 'OP09-050_rs1-25', 'EB01-048_tc25', ...F25s1, ...F25s2], wallNote + ' Serial cards, uncut sheets and jumbo cards from this wall are not estimated.'),
+  sideEvent('side-rg-26-27-s1', 'Side event prize wall: Regionals 26-27 Season 1', SC + '2026/championship/regional-season1-side.php', 'regionals-s1-26-27',
+    ['ST18-003_tc25', 'OP09-050_rs1-25', 'OP12-015_tc-nov25', 'OP14-112_rs1', ...RF26a], wallNote),
+  sideEvent('side-rg-26-27-s2', 'Side event prize wall: Regionals 26-27 Season 2', SC + 'regional-season2-side.html', 'regionals-s2-26-27',
+    ['OP09-050_rs1-25', 'OP02-098_tc24', 'OP01-121_tc24', 'OP15-108_rs2', ...RF26b], wallNote),
+  sideEvent('side-finals-26-27-s1', 'Side event prize wall: Finals 26-27 Season 1', SC + 'Finals-2026s1-side.html', 'finals-s1-26-27',
+    ['OP15-108_rs2', 'OP14-112_rs1', 'OP15-092_tc-aug26', 'OP13-016_tc-mar26', 'OP14-031_tc-may26', 'OP14-120_rs1', 'OP15-109_rs2', 'OP15-113_tc-aug26', 'OP13-119_tc-mar26', 'OP13-108_tc-may26'],
+    wallNote + ' Uncut sheets from this wall are listed separately and not estimated.'),
+)
+// The PAX Aus 2023 and 3on3 side events get the same per-venue estimate.
+for (const [id, n] of [['pax-aus-2023-side', 3], ['3on3-2023-side', 4]] as const) {
+  const e = events.find(x => x.id === id)!
+  const note = `Estimate: ${n} ${id.startsWith('pax') ? 'event days' : 'venues'} × about ${SIDE_PER_VENUE.mid} side events each (range ${SIDE_PER_VENUE.low} to ${SIDE_PER_VENUE.high}).`
+  e.estimate = { events: n * SIDE_PER_VENUE.mid, low: n * SIDE_PER_VENUE.low, high: n * SIDE_PER_VENUE.high, note }
+  e.notes = [...(e.notes ?? []), note]
+}
