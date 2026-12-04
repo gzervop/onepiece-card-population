@@ -570,16 +570,16 @@ events.push(
   sideEvent('side-rg-25-26-s2b', 'Side event prize wall: Regionals 25-26 Season 2 (from October)', SC + '2025/championship/offline_regional_season2_side.php', 'regionals-s2-25-26',
     ['EB01-048_tc25', 'OP03-112_rg24', 'OP09-013_rs2-25', 'OP09-009_rs2-25', ...F24v3, ...F25s2], wallNote + ' The Koby was swapped for the Laboon from November; October venues are counted with the Laboon.', '2025-10-01'),
   sideEvent('side-finals-25-26-s1', 'Side event prize wall: Finals 25-26 Season 1', SC + '2025/championship/finals_season1.php', 'finals-s1-25-26',
-    ['ST10-013_rg24', 'OP03-112_rg24', 'OP02-098_tc24', 'ST12-008_tc24', 'EB01-006_tc24', 'OP09-050_rs1-25', 'EB01-048_tc25', ...F25s1], wallNote + ' Serial cards, uncut sheets and jumbo cards from this wall are not estimated.'),
+    ['ST10-013_rg24', 'OP03-112_rg24', 'OP02-098_tc24', 'ST12-008_tc24', 'EB01-006_tc24', 'OP09-050_rs1-25', 'EB01-048_tc25', ...F25s1], wallNote + ' Uncut sheets are estimated separately (1 per side event). Serial cards and jumbo cards from this wall are not estimated.'),
   sideEvent('side-finals-25-26-s2', 'Side event prize wall: Finals 25-26 Season 2', SC + '2025/championship/finals_season2.php', 'finals-s2-25-26',
-    ['ST10-013_rg24', 'OP03-112_rg24', 'OP02-098_tc24', 'ST12-008_tc24', 'EB01-006_tc24', 'OP09-050_rs1-25', 'EB01-048_tc25', ...F25s1, ...F25s2], wallNote + ' Serial cards, uncut sheets and jumbo cards from this wall are not estimated.'),
+    ['ST10-013_rg24', 'OP03-112_rg24', 'OP02-098_tc24', 'ST12-008_tc24', 'EB01-006_tc24', 'OP09-050_rs1-25', 'EB01-048_tc25', ...F25s1, ...F25s2], wallNote + ' Uncut sheets are estimated separately (1 per side event). Serial cards and jumbo cards from this wall are not estimated.'),
   sideEvent('side-rg-26-27-s1', 'Side event prize wall: Regionals 26-27 Season 1', SC + '2026/championship/regional-season1-side.php', 'regionals-s1-26-27',
     ['ST18-003_tc25', 'OP09-050_rs1-25', 'OP12-015_tc-nov25', 'OP14-112_rs1', ...RF26a], wallNote),
   sideEvent('side-rg-26-27-s2', 'Side event prize wall: Regionals 26-27 Season 2', SC + 'regional-season2-side.html', 'regionals-s2-26-27',
     ['OP09-050_rs1-25', 'OP02-098_tc24', 'OP01-121_tc24', 'OP15-108_rs2', ...RF26b], wallNote),
   sideEvent('side-finals-26-27-s1', 'Side event prize wall: Finals 26-27 Season 1', SC + 'Finals-2026s1-side.html', 'finals-s1-26-27',
     ['OP15-108_rs2', 'OP14-112_rs1', 'OP15-092_tc-aug26', 'OP13-016_tc-mar26', 'OP14-031_tc-may26', 'OP14-120_rs1', 'OP15-109_rs2', 'OP15-113_tc-aug26', 'OP13-119_tc-mar26', 'OP13-108_tc-may26'],
-    wallNote + ' Uncut sheets from this wall are listed separately and not estimated.'),
+    wallNote + ' Uncut sheets are estimated separately (1 per side event).'),
 )
 // The PAX Aus 2023 and 3on3 side events get the same per-venue estimate.
 for (const [id, n] of [['pax-aus-2023-side', 3], ['3on3-2023-side', 4]] as const) {
@@ -588,3 +588,18 @@ for (const [id, n] of [['pax-aus-2023-side', 3], ['3on3-2023-side', 4]] as const
   e.estimate = { events: n * SIDE_PER_VENUE.mid, low: n * SIDE_PER_VENUE.low, high: n * SIDE_PER_VENUE.high, note }
   e.notes = [...(e.notes ?? []), note]
 }
+
+// Uncut sheets on the Finals side event prize walls: 1 of each sheet per side event venue-day (per the site owner).
+const uncutSide = (id: string, name: string, url: string, baseId: string, sheets: string[]): EventSeries => {
+  const b = sideBase(baseId)
+  const note = `Estimate: 1 of each uncut sheet per side event, at ${b.n} ${b.n === 1 ? 'venue-day' : 'venue-days'}.`
+  return { id, name, kind: 'Side event', url, collectedOn: '2026-12-04', notes: [note, wallNote], locations: [], storeEventPeriod: b.period,
+    estimate: { events: b.n, low: b.n, high: b.n, note },
+    prizeTiers: [{ label: 'Side event prize wall (1 per side event)', playersPerEvent: 1, items: ids(...sheets) }] }
+}
+const UNCUT2526 = ['UNCUT_OP-08', 'UNCUT_OP-09', 'UNCUT_OP-10', 'UNCUT_OP-11']
+events.push(
+  uncutSide('side-uncut-finals-25-26-s1', 'Side event prize wall: Finals 25-26 Season 1 (uncut sheets)', SC + '2025/championship/finals_season1.php', 'finals-s1-25-26', UNCUT2526),
+  uncutSide('side-uncut-finals-25-26-s2', 'Side event prize wall: Finals 25-26 Season 2 (uncut sheets)', SC + '2025/championship/finals_season2.php', 'finals-s2-25-26', UNCUT2526),
+  uncutSide('side-uncut-finals-26-27-s1', 'Side event prize wall: Finals 26-27 Season 1 (uncut sheets)', SC + 'Finals-2026s1-side.html', 'finals-s1-26-27', ['UNCUT_OP-13', 'UNCUT_OP14-EB04', 'UNCUT_OP-15']),
+)
