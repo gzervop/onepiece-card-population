@@ -410,6 +410,17 @@ printings.push(
     wp(`${n}_bdp`, n, name, 'Beginners Deck Party [ST-23]~[ST-28] Winner Pack (random pull, 6 cards in the pack, silver foil)', PRIZE + `winner_pack_st23-28/0${i + 1}.png`)),
 )
 
+// 3on3 Cup 2023 alt-arts and the Pirates League 2025 textured event card.
+const TO3 = SITE + '/images/events/2023/3on3/'
+printings.push(
+  ...([['ST01-006', 'Tony Tony.Chopper'], ['ST01-002', 'Usopp'], ['ST01-013', 'Roronoa Zoro']] as const).flatMap(([n, name]) => [
+    { id: `${n}_3on3`, cardNumber: n, name, variant: 'Other alt art' as const, category: 'Character' as const, description: '3on3 Cup 2023 Top Prize (Alt-Art)', imageUrl: TO3 + `${n.toLowerCase()}.png` },
+    { id: `${n}_3on3-win`, cardNumber: n, name, variant: 'Champion' as const, category: 'Character' as const, description: '3on3 Cup 2023 Winner Prize (Alt-Art)', imageUrl: TO3 + `${n.toLowerCase()}-winner.png` },
+  ]),
+  { id: 'OP05-076_pl25', cardNumber: 'OP05-076', name: "When You're at Sea You Fight against Pirates!!", variant: 'Promo', category: 'Event',
+    description: 'Pirates League 2025 Top 32 Teams (Silver Foil + Textured Foil)', imageUrl: PRIZE + 'OP05-076_win.png' },
+)
+
 printings.push(...packPrintings)
 
 const overrides: Record<string, Printing['populationOverride']> = {
