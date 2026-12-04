@@ -15,7 +15,7 @@ const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))].sort((a,
 const REGIONS: Region[] = ['North America', 'Europe', 'Oceania', 'Latin America', 'Japan']
 const TIERS = [...new Set(events.flatMap(e => e.prizeTiers.map(t => t.label)))]
 
-type Sort = 'rarest' | 'common' | 'number' | 'name'
+type Sort = 'rarest' | 'common' | 'newest' | 'oldest' | 'number' | 'name'
 interface Filters {
   q: string; kind: EventKind | ''; year: string; month: string; variants: Variant[]; eventId: string; region: string
   tier: string; maxPop: string; sort: Sort
@@ -48,6 +48,17 @@ function loadFilters(): Filters {
   try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return EMPTY }
 }
 
+/** The first date a card was given out: the earliest event date among the ways to get it. */
+const FIRST_GIVEN = new Map<string, string>()
+function firstGiven(c: CardView): string {
+  let d = FIRST_GIVEN.get(c.id)
+  if (d === undefined) {
+    const dates = c.obtain.flatMap(o => [...o.event.locations.map(l => l.date), ...(o.event.storeEventPeriod ? [o.event.storeEventPeriod.from] : [])]).filter(Boolean).sort()
+    d = dates[0] ?? ''
+    FIRST_GIVEN.set(c.id, d)
+  }
+  return d
+}
 const fmt = (n: number | null) => (n === null ? 'Unknown' : n.toLocaleString())
 
 function toggle<T>(list: T[], v: T) { return list.includes(v) ? list.filter(x => x !== v) : [...list, v] }
@@ -65,10 +76,13 @@ function applyFilters(cards: CardView[], f: Filters) {
     if (max !== null && (c.population === null || c.population > max)) return false
     return true
   })
+  const dated = (c: CardView, dir: 1 | -1) => { const d = firstGiven(c); return d ? d : dir === 1 ? '9999' : '0000' }
   const pop = (c: CardView, dir: 1 | -1) => (c.population === null ? Infinity : c.population * dir)
   out.sort((a, b) =>
     f.sort === 'rarest' ? pop(a, 1) - pop(b, 1)
     : f.sort === 'common' ? pop(a, -1) - pop(b, -1)
+    : f.sort === 'newest' ? dated(b, -1).localeCompare(dated(a, -1)) || pop(a, 1) - pop(b, 1)
+    : f.sort === 'oldest' ? dated(a, 1).localeCompare(dated(b, 1)) || pop(a, 1) - pop(b, 1)
     : f.sort === 'name' ? a.name.localeCompare(b.name)
     : a.cardNumber.localeCompare(b.cardNumber))
   return out
@@ -170,6 +184,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
               <span className="d-num">{card.cardNumber}</span>
               <span className={`vchip v-${slug(card.variant)}`}>{card.variant}</span>
               {card.colors?.map(c => <span key={c} className={`dot c-${slug(c)}`} title={c} />)}
+              {firstGiven(card) && <span className="d-date">First given {new Date(firstGiven(card) + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span>}
             </p>
             <h2 id="dt">{card.name}</h2>
           </div>
@@ -342,6 +357,8 @@ export default function App() {
               <select value={f.sort} onChange={e => set('sort', e.target.value as Sort)}>
                 <option value="rarest">Rarest first</option>
                 <option value="common">Most common first</option>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
                 <option value="number">Card number</option>
                 <option value="name">Name</option>
               </select>
