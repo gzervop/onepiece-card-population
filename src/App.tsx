@@ -179,6 +179,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
           <aside className="d-side">
             <div className="sheet-img"><CardImage card={card} withLink /></div>
             {card.imageUrl.startsWith('http') && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image ↗</a>}
+            <div className="side-variants"><RelatedStrip title="Other versions of this card" cards={variants} onPick={onPick} /></div>
           </aside>
           <div className="d-main">
             {card.description && <p className="d-desc">{card.description}</p>}
@@ -222,7 +223,6 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
               </ul>
             </section>
             <RelatedStrip title="Given together in the same set" cards={sameSet} onPick={onPick} />
-            <RelatedStrip title="Other versions of this card" cards={variants} onPick={onPick} />
           </div>
         </div>
       </div>

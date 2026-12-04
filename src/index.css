@@ -237,3 +237,18 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 }
 .stat-n,.row-n,.strip-n{font-family:Anton,Impact,sans-serif;letter-spacing:.01em}
 .stat-main .stat-n{font-size:38px}.stat-n{font-size:28px}.row-n{font-size:24px}.strip-n{font-size:16px}
+/* Other versions under the card image */
+.side-variants{width:100%}
+.side-variants .d-sec{margin-top:6px}
+.side-variants .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;padding:0}
+.side-variants .strip li{flex:none}
+.side-variants .strip button{padding:4px;gap:3px}
+.side-variants .strip-num{font-size:11px}
+.side-variants .strip .vchip{font-size:9.5px;padding:0 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.side-variants .strip-img .ph-num{font-size:11px}
+@media(max-width:700px){
+  .d-side{flex-wrap:wrap}
+  .side-variants .strip{display:flex;overflow-x:auto;padding-bottom:6px}
+  .side-variants .strip li{flex:0 0 96px}
+}
+.d-side{position:static}
