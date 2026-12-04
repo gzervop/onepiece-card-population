@@ -321,7 +321,7 @@ events.push(...olderEvents)
 // so these lines can't be counted: the cards they give show as "at least".
 const SC = 'https://en.onepiece-cardgame.com/events/'
 const scNote = 'The official site does not list how many stores held one, so these prizes are not in the counted total. They are shown as a separate estimate.'
-const scEstimate = { events: 130, low: 100, high: 250, note: 'Estimate: Greece had 6 Store Championships in a round and 1 of 22 North America/Europe Regionals, so about 6 × 22 = 130 events per round (range 100-250).' }
+const scEstimate = { events: 250, low: 130, high: 300, note: 'Estimate: about 250 events per round (range 130-300). The low end scales the known Greece count (6 events, 1 of 22 North America/Europe Regionals, so 6 × 22 = 130); the central figure is set higher on the owner\'s judgement.' }
 events.push(
   { id: 'storecs-apr-2025', name: 'CS25-26 Store Championship April (Season 1)', kind: 'Store Championship', estimate: scEstimate, url: SC + '2025/championship/store_championship_april.php', collectedOn: '2026-12-03',
     notes: [scNote, scEstimate.note], locations: [], storeEventPeriod: { from: '2025-04-01', to: '2025-04-30' },

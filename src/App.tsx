@@ -105,7 +105,7 @@ function Detail({ card, onClose }: { card: CardView; onClose: () => void }) {
           {card.description && <p>{card.description}</p>}
           <div className="big">
             <span className="big-n">{fmt(card.population)}</span>
-            <span>{card.populationOverride ? 'copies (set by hand)' : card.partial && card.population !== null ? 'copies at least' : 'copies given out'}</span>
+            <span>{card.populationOverride ? (card.populationOverride.note.startsWith('Serial print run') ? 'copies (serial print run)' : 'copies (set by hand)') : card.partial && card.population !== null ? 'copies at least' : 'copies given out'}</span>
             {card.populationNote && <span className="pnote">{card.populationNote}</span>}
           </div>
           {card.estimate && <p className="est">Estimate including Store Championships: ~{card.estimate.mid.toLocaleString()} (range {card.estimate.low.toLocaleString()}–{card.estimate.high.toLocaleString()}). This is a rough estimate, not an official count.</p>}
@@ -252,7 +252,7 @@ export default function App() {
                   <div className="info">
                     <span className="meta">{c.cardNumber} · {c.variant}</span>
                     <span className="name">{c.name}</span>
-                    <span className="pop"><b>{fmt(c.population)}</b> {c.populationOverride ? 'copies, set by hand' : c.population !== null && (c.partial ? 'copies, at least' : 'copies')}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
+                    <span className="pop"><b>{fmt(c.population)}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && (c.partial ? 'copies, at least' : 'copies')}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
                     {c.estimate && <span className="est">Est. ~{c.estimate.mid.toLocaleString()} with Store Championships</span>}
                     {narrowed(f) && <span className="sel">{fmt(selectionPopulation(c, f))} in this selection</span>}
                     <span className="from">{[...new Set([...c.obtain.map(o => `${o.event.name} · ${o.tier.label}`), ...(c.otherSources ?? []).map(o => o.label)])].join('; ')}</span>

@@ -290,7 +290,10 @@ printings.push(
     ] },
 )
 
-const overrides: Record<string, Printing['populationOverride']> = {}
+const overrides: Record<string, Printing['populationOverride']> = {
+  'OP08-106_serial': { value: 1000, note: 'Serial print run: numbered up to 1,000' },
+  'OP07-109_serial': { value: 1200, note: 'Serial print run: numbered up to 1,200' },
+}
 for (const p of printings) if (overrides[p.id]) p.populationOverride = overrides[p.id]
 
 // Notes shown next to the population.
