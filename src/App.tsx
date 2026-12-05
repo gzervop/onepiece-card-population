@@ -3,6 +3,7 @@ import { events } from './data/events'
 import type { EventKind, Region, Variant } from './data/types'
 import mirrored from './data/mirrored.json'
 import { facts as STATIC_FACTS, type Fact } from './data/facts'
+import { marketLinks } from './data/links'
 import { buildCards, eventMonths, type CardView, type ObtainLine } from './lib/population'
 
 const MIRROR = mirrored as Record<string, string>
@@ -208,11 +209,16 @@ function searchQuery(c: CardView): string {
   const num = /^(OP|ST|EB|PRB|P)\d*-\d+$/.test(c.cardNumber) ? c.cardNumber : ''
   return [num, c.name, c.name.toLowerCase().includes(tag) ? '' : tag].filter(Boolean).join(' ')
 }
-const SHOPS: { name: string; url: (q: string) => string }[] = [
-  { name: 'eBay', url: q => `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent('one piece ' + q)}` },
-  { name: 'TCGplayer', url: q => `https://www.tcgplayer.com/search/one-piece-card-game/product?q=${encodeURIComponent(q)}` },
-  { name: 'Cardmarket', url: q => `https://www.cardmarket.com/en/OnePiece/Products/Search?searchString=${encodeURIComponent(q)}` },
-  { name: 'CardTrader', url: q => `https://www.cardtrader.com/en/search?q=${encodeURIComponent(q)}` },
+/** Marketplace links: the exact product page when we have a confident match, otherwise a search. */
+const SHOPS: { name: string; url: (q: string, id: string) => { href: string; direct: boolean } }[] = [
+  { name: 'eBay', url: q => ({ href: `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent('one piece ' + q)}`, direct: false }) },
+  { name: 'TCGplayer', url: (q, id) => marketLinks[id]?.tcgplayer
+    ? { href: `https://www.tcgplayer.com/product/${marketLinks[id].tcgplayer}?Language=English`, direct: true }
+    : { href: `https://www.tcgplayer.com/search/one-piece-card-game/product?q=${encodeURIComponent(q)}`, direct: false } },
+  { name: 'Cardmarket', url: (q, id) => marketLinks[id]?.cardmarket
+    ? { href: `https://www.cardmarket.com/en/OnePiece/Products/Singles/${marketLinks[id].cardmarket}`, direct: true }
+    : { href: `https://www.cardmarket.com/en/OnePiece/Products/Search?searchString=${encodeURIComponent(q)}`, direct: false } },
+  { name: 'CardTrader', url: q => ({ href: `https://www.cardtrader.com/en/search?q=${encodeURIComponent(q)}`, direct: false }) },
 ]
 
 let touchY = 0
@@ -279,9 +285,9 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
             <section className="d-sec shops">
               <h3>Find it on</h3>
               <div className="shop-row">
-                {SHOPS.map(sh => <a key={sh.name} className="shop" href={sh.url(searchQuery(card))} target="_blank" rel="noreferrer noopener">{sh.name} ↗</a>)}
+                {SHOPS.map(sh => { const l = sh.url(searchQuery(card), card.id); return <a key={sh.name} className={`shop${l.direct ? ' shop-direct' : ''}`} href={l.href} target="_blank" rel="noreferrer noopener" title={l.direct ? 'Opens this exact card' : 'Opens a search'}>{sh.name}{l.direct ? ' · card page' : ''} ↗</a> })}
               </div>
-              <p className="shop-q">Searches for “{searchQuery(card)}”. Listings vary; check the stamp and language before buying.</p>
+              <p className="shop-q">{SHOPS.some(sh => sh.url('', card.id).direct) ? 'Buttons marked “card page” open this exact card; the others search' : 'Searches'} for “{searchQuery(card)}”. Listings vary; check the stamp and language before buying.</p>
             </section>
             <section className="d-sec">
               <h3>How to get it</h3>
