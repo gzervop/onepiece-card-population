@@ -535,7 +535,11 @@ export default function App() {
               </select>
             </label>
           </div>
-        <p className="legend"><b>+</b> at least: some ways to get the card can’t be counted · <b>≈</b> estimate{!f.upcoming && ' · upcoming events left out'}</p>
+        <ul className="legend" aria-label="How to read the numbers">
+          <li title="Some ways to get the card can’t be counted, so the real number is at least this"><span className="lg-n">120<i>+</i></span><span className="lg-t"><b>At least</b>some ways can’t be counted</span></li>
+          <li title="Worked out from attendance or pack odds, not official counts"><span className="lg-n"><i>≈</i>120</span><span className="lg-t"><b>Estimate</b>from attendance or pack odds</span></li>
+          {!f.upcoming && <li className="lg-off"><span className="lg-t"><b>Upcoming events</b>left out</span></li>}
+        </ul>
         {shown.length === 0 ? (
           <p className="empty">No cards match these filters.</p>
         ) : (
