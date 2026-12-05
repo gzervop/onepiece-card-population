@@ -366,3 +366,6 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 .shop-q{margin:6px 0 0;font-size:12px;color:var(--mute)}
 .shop-direct{border-color:var(--sea);color:var(--sea)}
 .c-aka{font-weight:400;font-size:12px;color:var(--mute)}
+
+/* OPGrails wordmark */
+.brand{letter-spacing:.02em}.brand-op{color:var(--gold)}
