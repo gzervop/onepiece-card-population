@@ -329,7 +329,8 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
 // Facts: the hand-checked list, plus the rarest counted card for each event type, worked out from the data.
 const KIND_PLURAL: Partial<Record<EventKind, string>> = { Regionals: 'Regionals', Finals: 'Championship Finals', 'Random pack': 'random Championship packs', 'Side event': 'side events', 'Special event': 'special events', 'Store Championship': 'Store Championships', 'Treasure Cup': 'Treasure Cups', 'Extra Grand Battle': 'Extra Grand Battles', 'Flame-Flame Fruit': 'Flame-Flame Fruit events' }
 const RARE_FACTS: Fact[] = KINDS.flatMap(k => {
-  const pool = ALL_CARDS.filter(c => c.population !== null && c.population > 0 && !c.partial && c.obtain.some(o => o.event.kind === k))
+  // Uncut sheets aren't single cards, so they get their own fact below.
+  const pool = ALL_CARDS.filter(c => c.variant !== 'Uncut sheet' && c.population !== null && c.population > 0 && !c.partial && c.obtain.some(o => o.event.kind === k))
   if (!pool.length) return []
   const min = Math.min(...pool.map(c => c.population!))
   const low = pool.filter(c => c.population === min)
@@ -338,6 +339,17 @@ const RARE_FACTS: Fact[] = KINDS.flatMap(k => {
   const tail = low.length > 1 ? `, tied with ${low.length - 1} other ${low.length === 2 ? 'card' : 'cards'}` : ''
   return [{ text: `Rarest counted card from ${KIND_PLURAL[k] ?? k}: ${what}, with ${min.toLocaleString()} ${min === 1 ? 'copy' : 'copies'}${tail}.`, cardId: c.id }]
 })
+// Uncut sheet fact: how many sheets there are, and the rarest fully counted Treasure Cup sheet (Top 2 at each event).
+const UNCUT_FACTS: Fact[] = (() => {
+  const sheets = ALL_CARDS.filter(c => c.variant === 'Uncut sheet')
+  const tc = sheets.filter(c => c.population !== null && !c.partial && c.obtain.length === 1 && c.obtain[0].event.kind === 'Treasure Cup' && c.obtain[0].tier.playersPerEvent === 2)
+  if (!tc.length) return []
+  const min = Math.min(...tc.map(c => c.population!))
+  const low = tc.filter(c => c.population === min)
+  const c = low[0], o = c.obtain[0]
+  const tied = low.length > 1 ? ` The ${low.slice(1).map(x => x.cardNumber).join(' and ')} ${low.length === 2 ? 'sheet is' : 'sheets are'} tied with it.` : ''
+  return [{ text: `${sheets.length} different uncut sheets have been given out as prizes. At Treasure Cups only the two finalists at each event get one, so the ${c.cardNumber} sheet from the ${o.event.name} adds up to just ${min} copies over ${o.eventCount} events.${tied}`, cardId: c.id }]
+})()
 // Artist facts, worked out from the illustrator credits.
 const ARTIST_FACTS: Fact[] = (() => {
   const by = new Map<string, CardView[]>()
@@ -360,7 +372,7 @@ const ARTIST_FACTS: Fact[] = (() => {
   }
   return out
 })()
-const FACTS = [...STATIC_FACTS, ...RARE_FACTS, ...ARTIST_FACTS]
+const FACTS = [...STATIC_FACTS, ...RARE_FACTS, ...UNCUT_FACTS, ...ARTIST_FACTS]
 const BY_ID = new Map(ALL_CARDS.map(c => [c.id, c]))
 
 function FactsPanel({ onPick }: { onPick: (c: CardView) => void }) {
