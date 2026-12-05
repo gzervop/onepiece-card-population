@@ -6,6 +6,7 @@ import { facts as STATIC_FACTS, type Fact } from './data/facts'
 import { marketLinks } from './data/links'
 import { buildCards, eventMonths, type CardView, type ObtainLine } from './lib/population'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
+import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
 
 const MIRROR = mirrored as Record<string, string>
 /**
@@ -19,6 +20,9 @@ const ALL_CARDS = buildCards()
 /** Each card's own page, e.g. /card/op15-092-monkey-d-luffy-alt-art-tc-aug26/. */
 const cardHref = (c: CardView) => ROOT + cardPath(c)
 const LABELS = cardLabels(ALL_CARDS)
+/** Landing pages by set, character and artist (written at build time), linked from each card. */
+const HUBS = buildHubs(ALL_CARDS)
+const hubLabel = (h: Hub) => h.kind === 'artist' ? `More by ${h.key}` : h.kind === 'set' ? (h.key === 'P' ? 'All P promo cards' : `All ${h.key} prize cards`) : `All ${h.key} prize cards`
 const BY_PATH = new Map(ALL_CARDS.map(c => [cardPath(c), c]))
 const cardFromUrl = () => { const p = location.pathname; return p.startsWith(ROOT) ? BY_PATH.get(p.slice(ROOT.length).replace(/\/?$/, '/')) ?? null : null }
 /** Today's date (local), for leaving out upcoming events. */
@@ -271,6 +275,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
           <div className="d-main">
             {card.description && <p className="d-desc">{card.description}</p>}
             {card.artist && <p className="d-artist">Illustrated by <b>{card.artist}</b></p>}
+            {(() => { const hs = hubsForCard(card, HUBS); return hs.length > 0 && <p className="d-hubs">{hs.map(h => <a key={h.path} href={ROOT + h.path}>{hubLabel(h)}</a>)}</p> })()}
             <div className="stats">
               <div className="stat stat-main">
                 <span className="stat-n">{fmt(card.population)}{card.partial && card.population !== null ? '+' : ''}</span>
@@ -696,6 +701,7 @@ export default function App() {
           </ul>
         )}
         <footer className="foot">
+          <nav className="foot-links"><a href={ROOT + 'browse/'}>Browse by set, character or artist</a><a href={ROOT + 'guides/how-rare-are-one-piece-prize-cards/'}>How rare are prize cards?</a><a href={ROOT + 'about/'}>About OPGrails</a></nav>
           Card names and images belong to their rights holders; images load from the official site. <button className="link" onClick={() => setShowInfo(true)}>How the counts work</button>
         </footer>
         </div>

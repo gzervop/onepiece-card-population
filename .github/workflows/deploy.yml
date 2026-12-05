@@ -22,6 +22,14 @@ jobs:
       - run: npm ci
       - name: Copy images the official site blocks from other websites
         run: node --experimental-strip-types scripts/mirror-images.mjs
+      # Wide link-preview images: kept between runs, so only new or changed cards are drawn.
+      - uses: actions/cache@v4
+        with:
+          path: public/og
+          key: og-${{ hashFiles('src/data/**', 'src/lib/**', 'scripts/og-images.ts', 'scripts/fonts/**') }}
+          restore-keys: og-
+      - name: Make link-preview images
+        run: node --experimental-strip-types scripts/og-images.ts
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

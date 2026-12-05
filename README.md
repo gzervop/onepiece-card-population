@@ -19,6 +19,12 @@ Card images load from the official site. A few older ones are blocked by the off
 ## Card pages (SEO and link previews)
 Each card has its own address, e.g. `https://opgrails.com/card/op05-119-monkey-d-luffy-trophy-wf23-1st/`. At build time `scripts/card-pages.ts` (a Vite plugin) writes a static HTML page per card with its own title, description, link-preview image and structured data, plus `sitemap.xml` and a `404.html`. The app reads the address and opens that card's panel; opening a card in the app changes the address, and Back closes it. The address comes from `cardSlug` in `src/lib/slugs.ts`: changing it breaks links people have shared.
 
+## Landing pages
+`scripts/site-pages.ts` writes static pages with no JavaScript (fast on phones) from the same data: `/browse/`, one page per set (`/set/op05/`), character (`/character/monkey-d-luffy/`) and artist (`/artist/bashikou/`) with at least 2 cards (grouping in `src/lib/hubs.ts`), `/about/` and the guide `/guides/how-rare-are-one-piece-prize-cards/`. Every figure on them is worked out from the data at build time. They share `public/pages.css` and are added to the sitemap.
+
+## Link-preview images
+`scripts/og-images.ts` draws a 1200x630 preview for each card (art on the right, name and population on the left) into `public/og/` (not committed). The deploy workflow runs it before the build and caches the folder; file names carry a hash of what's drawn, so only new or changed cards are redrawn. Card pages use these when present and fall back to the card image. Fonts are in `scripts/fonts/` (SIL Open Font License).
+
 ## Run
 ```
 npm install
