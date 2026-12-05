@@ -1,4 +1,6 @@
-# One Piece card population
+# OPGrails
+
+One Piece prize card population, live at https://opgrails.com (custom domain setup below).
 
 Web app that lists One Piece Card Game prize cards with how many copies were given out and how to get them.
 
@@ -19,3 +21,6 @@ Card images load from the official site. A few older ones are blocked by the off
 npm install
 npm run dev
 ```
+
+## Custom domain (opgrails.com)
+`public/CNAME` holds the domain. The site deploys through GitHub Actions, so GitHub Pages takes the domain from the repo's Pages settings, not from that file; the file is kept as a record. The Vite base is `./` (relative), so the same build works at `opgrails.com/` and at `gzervop.github.io/onepiece-card-population/`.
