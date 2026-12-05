@@ -1,0 +1,145 @@
+// Vite build step: after the app is built, writes one static HTML page per card at
+// dist/card/<slug>/index.html (own title, description, link preview and structured data),
+// adds crawlable links to every card on the home page, and writes sitemap.xml and 404.html.
+// GitHub Pages has no server, so each page is a real file; the app then opens that card's panel.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import type { Plugin, ResolvedConfig } from 'vite'
+import mirrored from '../src/data/mirrored.json' with { type: 'json' }
+import { buildCards, type CardView } from '../src/lib/population.ts'
+import { SITE_URL, cardDescription, cardLabels, cardPath, cardTitle, populationPhrase } from '../src/lib/seo.ts'
+
+const MIRROR = mirrored as Record<string, string>
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+/** Image path as the app serves it: official URL, or a file in the site (mirror/, owner/). */
+const imagePath = (c: CardView) => MIRROR[c.id] ?? c.imageUrl
+const absImage = (c: CardView) => { const p = imagePath(c); return p ? (p.startsWith('http') ? p : SITE_URL + p.replace(/^\.?\//, '')) : '' }
+/** JSON for a <script> tag: no "</script>" can end it early. */
+const ldJson = (o: unknown) => JSON.stringify(o, null, 2).replace(/</g, '\\u003c')
+
+/** Replaces a tag in the head, found by its attribute (e.g. property="og:title"). */
+function setMeta(html: string, attr: string, key: string, content: string) {
+  const re = new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(")`)
+  if (!re.test(html)) throw new Error(`card pages: <meta ${attr}="${key}"> not found in index.html`)
+  return html.replace(re, `$1${esc(content)}$2`)
+}
+function setOnce(html: string, re: RegExp, value: string, what: string) {
+  if (!re.test(html)) throw new Error(`card pages: ${what} not found in index.html`)
+  return html.replace(re, value)
+}
+const ROOT_RE = /<div id="root">[\s\S]*?<\/div>\s*(?=<noscript>)/
+
+function cardBody(c: CardView, related: CardView[], up: string, labels: Map<string, string>) {
+  const pop = populationPhrase(c)
+  const src = imagePath(c)
+  const img = src ? `<img src="${esc(src.startsWith('http') ? src : up + src)}" alt="${esc(`${c.name} ${c.cardNumber} ${c.variant}`)}" width="300" referrerpolicy="no-referrer" />` : ''
+  const lines = c.obtain.map(o => {
+    const n = o.copies !== null ? `${o.copies.toLocaleString('en-US')} ${o.copies === 1 ? 'copy' : 'copies'}` : o.est ? `about ${o.est.mid.toLocaleString('en-US')} copies (estimate)` : 'not countable'
+    return `<li><a href="${esc(o.event.url)}" rel="noreferrer">${esc(o.event.name)}</a>: ${esc(o.tier.label)}, ${n}</li>`
+  })
+  for (const o of c.otherSources ?? []) lines.push(`<li>${o.url ? `<a href="${esc(o.url)}" rel="noreferrer">${esc(o.label)}</a>` : esc(o.label)}: not countable</li>`)
+  return `<div id="root">
+      <article class="seo-card">
+        <p><a href="${up}">OPGrails</a> › One Piece prize cards</p>
+        <h1>${esc(labels.get(c.id)!)}</h1>
+        ${img}
+        ${c.description ? `<p>${esc(c.description)}</p>` : ''}
+        <p>Population: <strong>${pop ? esc(pop) : 'unknown'}</strong>${c.printRun ? ` of ${c.printRun.toLocaleString('en-US')} printed` : ''}.</p>
+        ${c.artist ? `<p>Illustrated by ${esc(c.artist)}.</p>` : ''}
+        ${lines.length ? `<h2>How to get it</h2>\n        <ul>${lines.join('')}</ul>` : ''}
+        ${related.length ? `<h2>Other versions of this card</h2>\n        <ul>${related.map(r => `<li><a href="${up}${cardPath(r)}">${esc(labels.get(r.id)!)}</a></li>`).join('')}</ul>` : ''}
+      </article>
+    </div>
+    `
+}
+
+function cardPage(base: string, c: CardView, related: CardView[], labels: Map<string, string>) {
+  const label = labels.get(c.id)!
+  const url = SITE_URL + cardPath(c)
+  const title = cardTitle(label)
+  const desc = cardDescription(c)
+  const image = absImage(c)
+  let html = base
+  // Assets are linked relative to the home page ("./assets/..."); card pages sit two folders down.
+  html = html.replace(/(href|src)="\.\//g, '$1="../../')
+  html = setOnce(html, /<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`, '<title>')
+  html = setMeta(html, 'name', 'description', desc)
+  html = setOnce(html, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`, 'canonical link')
+  html = setMeta(html, 'property', 'og:type', 'article')
+  html = setMeta(html, 'property', 'og:title', label)
+  html = setMeta(html, 'property', 'og:description', desc)
+  html = setMeta(html, 'property', 'og:url', url)
+  html = setMeta(html, 'name', 'twitter:title', label)
+  html = setMeta(html, 'name', 'twitter:description', desc)
+  if (image) {
+    // Card art is portrait, so drop the fixed 1200x630 size of the site image and use the tall card preview.
+    html = html.replace(/\s*<meta property="og:image:(width|height|type)" content="[^"]*" \/>/g, '')
+    html = setMeta(html, 'property', 'og:image', image)
+    html = setMeta(html, 'property', 'og:image:alt', `${c.name} ${c.cardNumber} ${c.variant}`)
+    html = setMeta(html, 'name', 'twitter:image', image)
+    html = setMeta(html, 'name', 'twitter:image:alt', `${c.name} ${c.cardNumber} ${c.variant}`)
+  }
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage', '@id': url, url, name: title, description: desc, inLanguage: 'en',
+        isPartOf: { '@id': `${SITE_URL}#website` },
+        ...(image ? { primaryImageOfPage: { '@type': 'ImageObject', url: image } } : {}),
+        about: { '@type': 'Thing', name: `${c.name} ${c.cardNumber}`, description: c.description ?? c.variant, ...(image ? { image } : {}) },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'OPGrails', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: label, item: url },
+        ],
+      },
+    ],
+  }
+  html = setOnce(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${ldJson(ld)}\n    </script>`, 'structured data')
+  return setOnce(html, ROOT_RE, cardBody(c, related, '../../', labels), 'root element')
+}
+
+export function cardPages(): Plugin {
+  let config: ResolvedConfig
+  return {
+    name: 'opgrails-card-pages',
+    apply: 'build',
+    configResolved(c) { config = c },
+    closeBundle() {
+      const out = config.build.outDir
+      const base = readFileSync(join(out, 'index.html'), 'utf8')
+      const cards = buildCards()
+      const labels = cardLabels(cards)
+      const today = new Date().toISOString().slice(0, 10)
+      const urls: { loc: string; lastmod: string }[] = [{ loc: SITE_URL, lastmod: today }]
+      for (const c of cards) {
+        const related = cards.filter(r => r.id !== c.id && r.cardNumber === c.cardNumber)
+        const dir = join(out, cardPath(c))
+        mkdirSync(dir, { recursive: true })
+        writeFileSync(join(dir, 'index.html'), cardPage(base, c, related, labels))
+        const read = c.obtain.map(o => o.event.collectedOn).filter(Boolean).sort().pop()
+        urls.push({ loc: SITE_URL + cardPath(c), lastmod: read ?? today })
+      }
+      // Home page: keep the intro and add a plain list of links to every card page, for search engines
+      // (the app replaces it as soon as it loads).
+      const intro = base.match(ROOT_RE)?.[0].replace(/<\/div>\s*$/, '') ?? '<div id="root">'
+      const list = [...cards].sort((a, b) => a.cardNumber.localeCompare(b.cardNumber) || a.name.localeCompare(b.name))
+        .map(c => `<li><a href="./${cardPath(c)}">${esc(labels.get(c.id)!)}</a></li>`).join('')
+      writeFileSync(join(out, 'index.html'), setOnce(base, ROOT_RE, `${intro}  <h2>All prize cards</h2>\n      <ul class="seo-list">${list}</ul>\n    </div>\n    `, 'root element'))
+      writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u => `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n  </url>`).join('\n')}
+</urlset>
+`)
+      // Unknown addresses: send people to the home page (the site may also be served from a sub-folder).
+      writeFileSync(join(out, '404.html'), `<!doctype html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="robots" content="noindex" /><title>Page not found · OPGrails</title>
+<script>var m = location.pathname.match(/^\\/onepiece-card-population\\//); location.replace(m ? m[0] : '/')</script>
+</head><body><p>Page not found. <a href="/">Go to OPGrails</a></p></body></html>
+`)
+      config.logger.info(`card pages: wrote ${cards.length} pages, sitemap.xml and 404.html`)
+    },
+  }
+}

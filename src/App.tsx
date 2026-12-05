@@ -1,15 +1,26 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { events } from './data/events'
 import type { EventKind, Region, Variant } from './data/types'
 import mirrored from './data/mirrored.json'
 import { facts as STATIC_FACTS, type Fact } from './data/facts'
 import { marketLinks } from './data/links'
 import { buildCards, eventMonths, type CardView, type ObtainLine } from './lib/population'
+import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 
 const MIRROR = mirrored as Record<string, string>
+/**
+ * The site's root path, worked out from where this script is served (assets/ in a build, src/ in dev),
+ * so card links work both at opgrails.com/ and under a sub-folder.
+ */
+const ROOT = new URL(/* @vite-ignore */ '../', import.meta.url).pathname
 /** Local copy for images the official site blocks on other websites, else the official URL. */
-const imgSrc = (c: CardView) => MIRROR[c.id] ?? c.imageUrl
+const imgSrc = (c: CardView) => { const u = MIRROR[c.id] ?? c.imageUrl; return u && !/^(https?:)?\/\//.test(u) ? ROOT + u.replace(/^\.?\//, '') : u }
 const ALL_CARDS = buildCards()
+/** Each card's own page, e.g. /card/op15-092-monkey-d-luffy-alt-art-tc-aug26/. */
+const cardHref = (c: CardView) => ROOT + cardPath(c)
+const LABELS = cardLabels(ALL_CARDS)
+const BY_PATH = new Map(ALL_CARDS.map(c => [cardPath(c), c]))
+const cardFromUrl = () => { const p = location.pathname; return p.startsWith(ROOT) ? BY_PATH.get(p.slice(ROOT.length).replace(/\/?$/, '/')) ?? null : null }
 /** Today's date (local), for leaving out upcoming events. */
 const TODAY = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })()
 const HELD_CARDS = buildCards(TODAY)
@@ -484,7 +495,24 @@ function InfoPanel({ onClose, onPick }: { onClose: () => void; onPick: (c: CardV
 
 export default function App() {
   const [f, setF] = useState<Filters>(loadFilters)
-  const [open, setOpen] = useState<CardView | null>(null)
+  const [open, setOpen] = useState<CardView | null>(cardFromUrl)
+  // Each open card has its own address: opening one adds a history entry, so Back closes it.
+  useEffect(() => {
+    const onPop = () => setOpen(cardFromUrl())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  useEffect(() => { document.title = open ? cardTitle(LABELS.get(open.id)!) : SITE_TITLE }, [open])
+  const openCard = useCallback((c: CardView) => {
+    // A card picked from inside the panel replaces the open one, so Back still returns to the list.
+    if (history.state?.card) history.replaceState({ card: true }, '', cardHref(c))
+    else history.pushState({ card: true }, '', cardHref(c))
+    setOpen(c)
+  }, [])
+  const closeCard = useCallback(() => {
+    if (history.state?.card) history.back()
+    else { history.replaceState(null, '', ROOT); setOpen(null) }
+  }, [])
   const [showFilters, setShowFilters] = useState(false)
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)) } catch { /* storage unavailable */ } }, [f])
   const pool = f.upcoming ? ALL_CARDS : HELD_CARDS
@@ -639,7 +667,7 @@ export default function App() {
           <ul className="grid" style={{ '--cols': f.perRow } as React.CSSProperties}>
             {shown.map(c => (
               <li key={c.id}>
-                <button className="card" onClick={() => setOpen(c)}>
+                <a className="card" href={cardHref(c)} onClick={e => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openCard(c) }}>
                   <div className="img"><CardImage card={c} />{c.imageNote && <span className="img-badge">Edited preview</span>}</div>
                   <div className="info">
                     <span className="meta">{c.cardNumber} · {c.variant}</span>
@@ -650,7 +678,7 @@ export default function App() {
                     {narrowed(f) && (() => { const sp = selectionPopulation(c, f); return <span className="sel">{sp.est ? '≈' : ''}{fmt(sp.n)} in this selection{sp.est ? ' (estimate)' : ''}</span> })()}
                     {(() => { const src = [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])]; return <span className="from" title={src.join('\n')}>{src.join('; ')}</span> })()}
                   </div>
-                </button>
+                </a>
               </li>
             ))}
           </ul>
@@ -659,11 +687,11 @@ export default function App() {
           Card names and images belong to their rights holders; images load from the official site. <button className="link" onClick={() => setShowInfo(true)}>How the counts work</button>
         </footer>
         </div>
-        <FactsPanel onPick={setOpen} />
+        <FactsPanel onPick={openCard} />
       </main>
-      {showInfo && <InfoPanel onClose={() => setShowInfo(false)} onPick={setOpen} />}
+      {showInfo && <InfoPanel onClose={() => setShowInfo(false)} onPick={openCard} />}
       {showChars && <CharacterIndex cards={pool} onClose={() => setShowChars(false)} onPick={name => { setF(prev => ({ ...prev, character: name, sort: 'rarest' })); setShowChars(false) }} />}
-      {open && <Detail key={open.id} card={open} onClose={() => setOpen(null)} onPick={setOpen} />}
+      {open && <Detail key={open.id} card={open} onClose={closeCard} onPick={openCard} />}
     </>
   )
 }

@@ -16,6 +16,9 @@ To add a new event, add it to `events.ts` and its prize cards to `printings.ts`.
 ## Images
 Card images load from the official site. A few older ones are blocked by the official site from showing on other websites; the deploy workflow runs `scripts/mirror-images.mjs` to copy just those into the build (`public/mirror/`, not committed).
 
+## Card pages (SEO and link previews)
+Each card has its own address, e.g. `https://opgrails.com/card/op05-119-monkey-d-luffy-trophy-wf23-1st/`. At build time `scripts/card-pages.ts` (a Vite plugin) writes a static HTML page per card with its own title, description, link-preview image and structured data, plus `sitemap.xml` and a `404.html`. The app reads the address and opens that card's panel; opening a card in the app changes the address, and Back closes it. The address comes from `cardSlug` in `src/lib/slugs.ts`: changing it breaks links people have shared.
+
 ## Run
 ```
 npm install
