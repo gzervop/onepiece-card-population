@@ -322,7 +322,7 @@ events.push(
   },
 )
 
-import { olderEvents } from './events-older'
+import { olderEvents } from './events-older.ts'
 events.push(...olderEvents)
 
 // Store Championships (North America and Europe). The site doesn't publish how many stores ran one,

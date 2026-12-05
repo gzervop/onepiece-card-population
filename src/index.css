@@ -369,3 +369,8 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 
 /* OPGrails wordmark */
 .brand{letter-spacing:.02em}.brand-op{color:var(--gold)}
+
+/* Static content in the built HTML (card pages, card list), shown only until the app loads */
+.seo-card{max-width:720px;margin:24px auto;padding:0 16px}.seo-card h1{font-size:clamp(28px,5vw,44px)}
+.seo-card img{display:block;width:min(300px,70vw);height:auto;border-radius:12px;margin:12px 0}
+.seo-list{columns:2 260px;font-size:14px}

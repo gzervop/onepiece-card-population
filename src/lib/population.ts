@@ -1,5 +1,5 @@
-import { events } from '../data/events'
-import { printings } from '../data/printings'
+import { events } from '../data/events.ts'
+import { printings } from '../data/printings.ts'
 import type { EventLocation, EventSeries, Printing, PrizeTier, Region } from '../data/types'
 
 export interface ObtainLine {
