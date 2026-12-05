@@ -386,6 +386,57 @@ function CharacterIndex({ cards, onClose, onPick }: { cards: CardView[]; onClose
   )
 }
 
+/** Everything that explains the numbers, kept off the main page. */
+function InfoPanel({ onClose, onPick }: { onClose: () => void; onPick: (c: CardView) => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = '' }
+  }, [onClose])
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="sheet info" role="dialog" aria-modal="true" aria-labelledby="it" onClick={e => e.stopPropagation()}>
+        <header className="chars-head">
+          <h2 id="it">How to read this site</h2>
+          <button className="close" onClick={onClose} aria-label="Close">×</button>
+        </header>
+        <div className="info-body">
+          <div className="info-facts"><FactsPanel onPick={c => { onClose(); onPick(c) }} /></div>
+          <section>
+            <h3>The numbers</h3>
+            <ul className="legend">
+              <li><span className="lg-n">120</span><span className="lg-t"><b>Counted</b>from the official event pages</span></li>
+              <li><span className="lg-n">120<i>+</i></span><span className="lg-t"><b>At least</b>some ways to get the card can’t be counted</span></li>
+              <li><span className="lg-n"><i>≈</i>120</span><span className="lg-t"><b>Estimate</b>from attendance, venue-days or pack odds</span></li>
+            </ul>
+          </section>
+          <section>
+            <h3>How cards are counted</h3>
+            <p>Copies = players who reach the prize tier × copies each × number of events. Counts assume every event fills each prize tier, and tiers stack (the Top 8 also get the Top 16 prizes).</p>
+            <p>“Include upcoming events” in Filters adds events that haven’t happened yet. Turn it off to see only what has been handed out so far.</p>
+          </section>
+          <section>
+            <h3>Estimates</h3>
+            <ul className="info-list">
+              <li><b>Store Championships</b>: the official site doesn’t say how many stores ran one, so they’re shown as a separate estimate.</li>
+              <li><b>Prize walls</b>: lower-tier items (alt-arts, single promos, Regional Finalist Card Sets) at up to 4 per venue-day, high-tier items (serial cards, jumbo cards, uncut sheets) at 1.</li>
+              <li><b>Side tournaments</b> that only list a Champion prize: about 2 per venue (range 1 to 4).</li>
+              <li><b>Random Championship packs</b>: every card in a pack is assumed to have the same chance.</li>
+              <li><b>Store events</b> (pre-releases, anniversary and winner events): the number of stores isn’t published, so these stay unknown.</li>
+            </ul>
+          </section>
+          <section>
+            <h3>Sources</h3>
+            <p>Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages (English version, December 2026). Serial print runs come from the numbering on the official card images, and artist names from the credit printed on each card. Each card’s panel links to the pages it was counted from.</p>
+            <p>Card names and images belong to their rights holders; images load from the official site. Edited previews are labelled on the card.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function App() {
   const [f, setF] = useState<Filters>(loadFilters)
   const [open, setOpen] = useState<CardView | null>(null)
@@ -394,6 +445,7 @@ export default function App() {
   const pool = f.upcoming ? ALL_CARDS : HELD_CARDS
   const shown = useMemo(() => applyFilters(f.upcoming ? ALL_CARDS : HELD_CARDS, f), [f])
   const [showChars, setShowChars] = useState(false)
+  const [showInfo, setShowInfo] = useState(false)
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF(prev => ({ ...prev, [k]: v }))
   const kindEvents = events.filter(e => !f.kind || e.kind === f.kind)
   const years = [...new Set(kindEvents.flatMap(e => eventMonths(e).map(m => m.slice(0, 4))))].sort()
@@ -419,7 +471,7 @@ export default function App() {
           <div>
             <p className="kicker">Prize card log of the Grand Line</p>
             <h1>One Piece Card Population</h1>
-            <p className="lede">How many copies of each prize card were given out, counted from the official event pages: players who reach the tier × copies each × number of events.</p>
+            <p className="lede">How many copies of each prize card were given out, counted from the official event pages.</p>
           </div>
         </div>
         <svg className="waves" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
@@ -516,9 +568,10 @@ export default function App() {
             </button>
             {f.character && <button className="chip char-chip" aria-pressed="true" onClick={() => set('character', '')} title="Clear character">{f.character} ✕</button>}
             <p className="count">
-              {shown.length} of {pool.length} cards
+              {shown.length} of {pool.length} cards{!f.upcoming && <span className="count-note"> · upcoming events left out</span>}
               {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort, perRow: f.perRow })}>Clear filters</button>}
             </p>
+            <button className="info-btn" onClick={() => setShowInfo(true)} aria-label="How to read this site" title="How to read this site">i</button>
             <label className="sort">Per row
               <select value={f.perRow} onChange={e => set('perRow', Number(e.target.value))}>
                 {[3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}
@@ -535,11 +588,6 @@ export default function App() {
               </select>
             </label>
           </div>
-        <ul className="legend" aria-label="How to read the numbers">
-          <li title="Some ways to get the card can’t be counted, so the real number is at least this"><span className="lg-n">120<i>+</i></span><span className="lg-t"><b>At least</b>some ways can’t be counted</span></li>
-          <li title="Worked out from attendance or pack odds, not official counts"><span className="lg-n"><i>≈</i>120</span><span className="lg-t"><b>Estimate</b>from attendance or pack odds</span></li>
-          {!f.upcoming && <li className="lg-off"><span className="lg-t"><b>Upcoming events</b>left out</span></li>}
-        </ul>
         {shown.length === 0 ? (
           <p className="empty">No cards match these filters.</p>
         ) : (
@@ -563,11 +611,12 @@ export default function App() {
           </ul>
         )}
         <footer className="foot">
-          Data read from the official <a href="https://en.onepiece-cardgame.com/events/" target="_blank" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" target="_blank" rel="noreferrer">past events</a> pages on 3 December 2026. Counts assume every event fills each prize tier. Side event prizes are shown only as labelled estimates, because the number handed out isn’t published. On prize walls, lower-tier items (alt-arts, single promos, Regional Finalist Card Sets) are counted at up to 4 per venue-day and high-tier items (serial cards, uncut sheets) at 1. Side tournaments that only list a Champion prize are counted at about 2 per venue (range 1 to 4). Cards from random Championship packs are estimates too, assuming every card in a pack has the same chance. Card names and images belong to their rights holders; images load from the official site.
+          Card names and images belong to their rights holders; images load from the official site. <button className="link" onClick={() => setShowInfo(true)}>How the counts work</button>
         </footer>
         </div>
         <FactsPanel onPick={setOpen} />
       </main>
+      {showInfo && <InfoPanel onClose={() => setShowInfo(false)} onPick={setOpen} />}
       {showChars && <CharacterIndex cards={pool} onClose={() => setShowChars(false)} onPick={name => { setF(prev => ({ ...prev, character: name, sort: 'rarest' })); setShowChars(false) }} />}
       {open && <Detail key={open.id} card={open} onClose={() => setOpen(null)} onPick={setOpen} />}
     </>
