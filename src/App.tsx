@@ -92,7 +92,7 @@ function applyFilters(cards: CardView[], f: Filters) {
   const q = f.q.trim().toLowerCase()
   const max = f.maxPop === '' ? null : Number(f.maxPop)
   const out = cards.filter(c => {
-    if (f.character && c.name !== f.character) return false
+    if (f.character && characterOf(c) !== f.character) return false
     if (q && !`${c.name} ${c.cardNumber} ${c.description ?? ''} ${c.artist ?? ''}`.toLowerCase().includes(q)) return false
     if (f.variants.length && !f.variants.includes(c.variant)) return false
     if ((f.kind || f.year) && !c.obtain.some(o => lineMatches(o, f))) return false
@@ -379,6 +379,14 @@ function FactsPanel({ onPick }: { onPick: (c: CardView) => void }) {
   )
 }
 
+/** Alternate names (Wano disguises, titles) grouped under the character's main name. */
+const ALIASES: Record<string, string> = {
+  'O-Nami': 'Nami', 'San-Gorou': 'Sanji', 'Zoro-Juurou': 'Roronoa Zoro', 'General Franky': 'Franky',
+}
+const characterOf = (c: CardView): string | null =>
+  c.variant === 'Uncut sheet' || c.category === 'Event' || c.category === 'Stage' || c.cardNumber === 'FFC' || c.name.startsWith('DON!!')
+    ? null : ALIASES[c.name] ?? c.name
+
 /** Every character with prize cards, each with its card count and rarest counted card. */
 function CharacterIndex({ cards, onClose, onPick }: { cards: CardView[]; onClose: () => void; onPick: (name: string) => void }) {
   const [q, setQ] = useState('')
@@ -390,15 +398,15 @@ function CharacterIndex({ cards, onClose, onPick }: { cards: CardView[]; onClose
   }, [onClose])
   const rows = useMemo(() => {
     const by = new Map<string, CardView[]>()
-    for (const c of cards) if (c.variant !== 'Uncut sheet') by.set(c.name, [...(by.get(c.name) ?? []), c])
+    for (const c of cards) { const ch = characterOf(c); if (ch) by.set(ch, [...(by.get(ch) ?? []), c]) }
     return [...by.entries()].map(([name, list]) => {
       const counted = list.filter(c => c.population !== null)
       const rarest = counted.length ? counted.reduce((a, b) => (b.population! < a.population! ? b : a)) : null
-      return { name, n: list.length, rarest }
+      return { name, n: list.length, rarest, aka: [...new Set(list.map(c => c.name))].filter(x => x !== name) }
     }).sort((a, b) => a.name.localeCompare(b.name))
   }, [cards])
   const ql = q.trim().toLowerCase()
-  const shown = rows.filter(r => !ql || r.name.toLowerCase().includes(ql))
+  const shown = rows.filter(r => !ql || [r.name, ...r.aka].some(n => n.toLowerCase().includes(ql)))
   return (
     <div className="overlay" onClick={onClose}>
       <div className="sheet chars" role="dialog" aria-modal="true" aria-labelledby="ct" onClick={e => e.stopPropagation()}>
@@ -412,7 +420,7 @@ function CharacterIndex({ cards, onClose, onPick }: { cards: CardView[]; onClose
           {shown.map(r => (
             <li key={r.name}>
               <button onClick={() => onPick(r.name)}>
-                <span className="c-name">{r.name}</span>
+                <span className="c-name">{r.name}{r.aka.length > 0 && <small className="c-aka"> also {r.aka.join(', ')}</small>}</span>
                 <span className="c-meta">{r.n} {r.n === 1 ? 'card' : 'cards'}{r.rarest && <> · rarest {r.rarest.population!.toLocaleString()}{r.rarest.partial ? '+' : ''}</>}</span>
               </button>
             </li>
