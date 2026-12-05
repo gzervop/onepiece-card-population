@@ -191,6 +191,7 @@ function ObtainRow({ o }: { o: ObtainLine }) {
   )
 }
 
+let touchY = 0
 function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void; onPick: (c: CardView) => void }) {
   const { variants, sameSet } = relatedOf(card)
   useEffect(() => {
@@ -207,7 +208,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
   return (
     <div className="overlay" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="dt" onClick={e => e.stopPropagation()}>
-        <header className="d-head">
+        <header className="d-head" onTouchStart={e => { touchY = e.touches[0].clientY }} onTouchEnd={e => { if (e.changedTouches[0].clientY - touchY > 80) onClose() }}>
           <div className="d-title">
             <p className="d-meta">
               <span className="d-num">{card.cardNumber}</span>
@@ -410,6 +411,7 @@ export default function App() {
           <div className="side-head">
             <h2>Filters</h2>
             {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort, perRow: f.perRow })}>Clear all</button>}
+            <button className="close f-close" onClick={() => setShowFilters(false)} aria-label="Close filters">×</button>
           </div>
           <input className="search" type="search" placeholder="Search name or card number" value={f.q} onChange={e => set('q', e.target.value)} aria-label="Search" />
           <label className="switch">

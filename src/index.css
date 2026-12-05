@@ -317,3 +317,21 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 .results .grid .card{container-type:inline-size}
 .results .grid .name{font-size:clamp(12px,8.5cqi,17px);overflow-wrap:break-word;word-break:normal;hyphens:none;line-height:1.2}
 .results .grid .info{padding:10px 10px 12px}
+
+/* Phones: keep close buttons on screen (dynamic viewport, safe areas) */
+.f-close{display:none}
+@media(max-width:900px){
+  .filters{height:100vh;height:100dvh;padding-top:0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .filters .side-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;margin:0 calc(-1 * max(4vw,16px));padding:calc(12px + env(safe-area-inset-top)) max(4vw,16px) 10px;background:var(--card);border-bottom:1px solid var(--line)}
+  .filters .side-head h2{margin:0;margin-right:auto}
+  .f-close{display:inline-flex;align-items:center;justify-content:center}
+  .done{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 -8px 16px -8px rgb(0 0 0/.25)}
+}
+@media(max-width:700px){
+  .overlay{padding-top:calc(8px + env(safe-area-inset-top))}
+  .sheet{max-height:calc(100vh - 16px);max-height:calc(100dvh - 8px - env(safe-area-inset-top))}
+  .d-head{flex:none;touch-action:pan-x}
+  .d-head .close{width:44px;height:44px;font-size:26px}
+  .d-head::before{content:'';position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}
+  .d-head{position:relative}
+}
