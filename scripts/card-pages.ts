@@ -22,7 +22,7 @@ function setOnce(html: string, re: RegExp, value: string, what: string) {
   if (!re.test(html)) throw new Error(`card pages: ${what} not found in index.html`)
   return html.replace(re, value)
 }
-const ROOT_RE = /<div id="root">[\s\S]*?<\/div>\s*(?=<noscript>)/
+const ROOT_RE = /<div id="root"[^>]*>[\s\S]*?<\/div>\s*(?=<noscript>)/
 
 function cardBody(c: CardView, related: CardView[], up: string, labels: Map<string, string>, hubs: Hub[]) {
   const pop = populationPhrase(c)
@@ -33,7 +33,7 @@ function cardBody(c: CardView, related: CardView[], up: string, labels: Map<stri
     return `<li><a href="${esc(o.event.url)}" rel="noreferrer">${esc(o.event.name)}</a>: ${esc(o.tier.label)}, ${n}</li>`
   })
   for (const o of c.otherSources ?? []) lines.push(`<li>${o.url ? `<a href="${esc(o.url)}" rel="noreferrer">${esc(o.label)}</a>` : esc(o.label)}: not countable</li>`)
-  return `<div id="root">
+  return `<div id="root" data-prerender>
       <article class="seo-card">
         <p><a href="${up}">OPGrails</a> › One Piece prize cards</p>
         <h1>${esc(labels.get(c.id)!)}</h1>
@@ -138,7 +138,7 @@ export function cardPages(): Plugin {
       }
       // Home page: keep the intro and add a plain list of links to every card page, for search engines
       // (the app replaces it as soon as it loads).
-      const intro = base.match(ROOT_RE)?.[0].replace(/<\/div>\s*$/, '') ?? '<div id="root">'
+      const intro = base.match(ROOT_RE)?.[0].replace(/<\/div>\s*$/, '') ?? '<div id="root" data-prerender>'
       const list = [...cards].sort((a, b) => a.cardNumber.localeCompare(b.cardNumber) || a.name.localeCompare(b.name))
         .map(c => `<li><a href="./${cardPath(c)}">${esc(labels.get(c.id)!)}</a></li>`).join('')
       writeFileSync(join(out, 'index.html'), setOnce(base, ROOT_RE, `${intro}  <p><a href="./${BROWSE_PATH}">Browse by set, character or artist</a> · <a href="./${GUIDE_PATH}">How rare are One Piece prize cards?</a> · <a href="./${ABOUT_PATH}">About OPGrails</a></p>\n      <h2>All prize cards</h2>\n      <ul class="seo-list">${list}</ul>\n    </div>\n    `, 'root element'))
