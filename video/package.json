@@ -1,0 +1,15 @@
+{
+  "name": "opgrails-video",
+  "private": true,
+  "type": "module",
+  "description": "Makes the daily OPGrails card fact video for TikTok and Instagram.",
+  "scripts": {
+    "make": "node --experimental-strip-types make-video.mjs"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.2.0",
+    "@fontsource/inter": "^5.2.0",
+    "@fontsource/pirata-one": "^5.2.0",
+    "playwright": "1.63.0"
+  }
+}
