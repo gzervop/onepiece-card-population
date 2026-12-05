@@ -515,8 +515,8 @@ export default function App() {
           </svg>
           <div>
             <p className="kicker">Prize card log of the Grand Line</p>
-            <h1>One Piece Card Population</h1>
-            <p className="lede">How many copies of each prize card were given out, counted from the official event pages.</p>
+            <h1 className="brand"><span className="brand-op">OP</span>Grails</h1>
+            <p className="lede">How many copies of each One Piece prize card were given out, counted from the official event pages.</p>
           </div>
         </div>
         <svg className="waves" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">

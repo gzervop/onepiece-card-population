@@ -16,7 +16,7 @@ for (const [id, expr] of urls) {
     const r = await fetch(url, { headers: UA }); status = r.status; type = r.headers.get('content-type') ?? ''
     policy = ['cross-origin-resource-policy', 'access-control-allow-origin', 'content-length'].map(h => `${h}=${r.headers.get(h) ?? ''}`).join(' ')
     // Same request as a browser on the live site would send it, with a Referer.
-    const r2 = await fetch(url, { headers: { ...UA, referer: 'https://gzervop.github.io/onepiece-card-population/' } }); ref = String(r2.status)
+    const r2 = await fetch(url, { headers: { ...UA, referer: 'https://opgrails.com/' } }); ref = String(r2.status)
   } catch (e) { status = 'ERR ' + e.message }
   lines.push(`${id}\t${status}\t${type}\t${url}\twithReferer=${ref}\t${policy}`)
 }
