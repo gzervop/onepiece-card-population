@@ -290,7 +290,29 @@ const RARE_FACTS: Fact[] = KINDS.flatMap(k => {
   const tail = low.length > 1 ? `, tied with ${low.length - 1} other ${low.length === 2 ? 'card' : 'cards'}` : ''
   return [{ text: `Rarest counted card from ${KIND_PLURAL[k] ?? k}: ${what}, with ${min.toLocaleString()} ${min === 1 ? 'copy' : 'copies'}${tail}.`, cardId: c.id }]
 })
-const FACTS = [...STATIC_FACTS, ...RARE_FACTS]
+// Artist facts, worked out from the illustrator credits.
+const ARTIST_FACTS: Fact[] = (() => {
+  const by = new Map<string, CardView[]>()
+  for (const c of ALL_CARDS) if (c.artist) by.set(c.artist, [...(by.get(c.artist) ?? []), c])
+  if (!by.size) return []
+  const rarestOf = (list: CardView[]) => [...list].sort((a, b) => (a.population ?? Infinity) - (b.population ?? Infinity))[0]
+  const ranked = [...by.entries()].sort((a, b) => b[1].length - a[1].length)
+  const [topName, topCards] = ranked[0]
+  const out: Fact[] = [{ text: `${by.size} different artists are credited on the prize cards here. ${topName} drew the most: ${topCards.length} of them.`, cardId: rarestOf(topCards).id }]
+  // Totals use only fully counted cards, so estimates and unknowns don't skew them.
+  const totals = [...by.entries()].map(([name, list]) => {
+    const counted = list.filter(c => c.population !== null && !c.partial)
+    return { name, n: counted.length, total: counted.reduce((s, c) => s + c.population!, 0), list }
+  }).filter(t => t.n >= 2)
+  if (totals.length) {
+    const rare = totals.reduce((a, b) => (b.total < a.total ? b : a))
+    out.push({ text: `Hardest artist to collect: the ${rare.n} counted prize cards by ${rare.name} add up to just ${rare.total.toLocaleString()} ${rare.total === 1 ? 'copy' : 'copies'} in total.`, cardId: rarestOf(rare.list).id })
+    const common = totals.reduce((a, b) => (b.total > a.total ? b : a))
+    out.push({ text: `Most handed-out artist: ${common.name}'s ${common.n} counted prize cards add up to ${common.total.toLocaleString()} copies, more than any other artist.`, cardId: rarestOf(common.list).id })
+  }
+  return out
+})()
+const FACTS = [...STATIC_FACTS, ...RARE_FACTS, ...ARTIST_FACTS]
 const BY_ID = new Map(ALL_CARDS.map(c => [c.id, c]))
 
 function FactsPanel({ onPick }: { onPick: (c: CardView) => void }) {
