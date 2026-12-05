@@ -92,7 +92,7 @@ function applyFilters(cards: CardView[], f: Filters) {
   const max = f.maxPop === '' ? null : Number(f.maxPop)
   const out = cards.filter(c => {
     if (f.character && c.name !== f.character) return false
-    if (q && !`${c.name} ${c.cardNumber} ${c.description ?? ''}`.toLowerCase().includes(q)) return false
+    if (q && !`${c.name} ${c.cardNumber} ${c.description ?? ''} ${c.artist ?? ''}`.toLowerCase().includes(q)) return false
     if (f.variants.length && !f.variants.includes(c.variant)) return false
     if ((f.kind || f.year) && !c.obtain.some(o => lineMatches(o, f))) return false
     if (f.eventId && !c.obtain.some(o => o.event.id === f.eventId)) return false
@@ -413,7 +413,7 @@ export default function App() {
             {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort, perRow: f.perRow })}>Clear all</button>}
             <button className="close f-close" onClick={() => setShowFilters(false)} aria-label="Close filters">×</button>
           </div>
-          <input className="search" type="search" placeholder="Search name or card number" value={f.q} onChange={e => set('q', e.target.value)} aria-label="Search" />
+          <input className="search" type="search" placeholder="Search name, card number or artist" value={f.q} onChange={e => set('q', e.target.value)} aria-label="Search" />
           <label className="switch">
             <input type="checkbox" checked={f.upcoming} onChange={e => set('upcoming', e.target.checked)} />
             <span>Include upcoming events</span>

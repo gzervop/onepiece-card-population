@@ -53,7 +53,7 @@ export interface Printing {
   populationNote?: string
   /** Alt-art tier group when it can't be read from the prize tiers, e.g. '8'. */
   altTier?: '8' | '16' | '32' | '64'
-  /** Illustrator, as credited on the card (source: Limitless TCG card pages). */
+  /** Illustrator, as printed on the official card image. */
   artist?: string
   /** Ways to get the card that can't be counted, e.g. a random pull from an event pack. */
   otherSources?: { label: string; url?: string; note?: string }[]

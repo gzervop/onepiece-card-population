@@ -1,5 +1,6 @@
 import type { Printing } from './types'
 import { packPrintings } from './packs.ts'
+import { artists } from './artists.ts'
 
 // Image URLs are the official ones from en.onepiece-cardgame.com event pages.
 const NEWS = 'https://en.onepiece-cardgame.com/onepiececg/bccard/en/news/'
@@ -444,3 +445,6 @@ for (const p of printings) if (popNotes[p.id]) p.populationNote = popNotes[p.id]
 // Alt-art tier group set by hand.
 const altTiers: Record<string, Printing['altTier']> = { 'OP14-033_egb-store': '8' }
 for (const p of printings) if (altTiers[p.id]) p.altTier = altTiers[p.id]
+
+// Illustrator credits (see artists.ts).
+for (const p of printings) if (artists[p.id]) p.artist = artists[p.id]
