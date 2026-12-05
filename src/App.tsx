@@ -497,7 +497,7 @@ export default function App() {
             </p>
             <label className="sort">Per row
               <select value={f.perRow} onChange={e => set('perRow', Number(e.target.value))}>
-                {[3, 4, 5, 6, 7, 8].map(n => <option key={n} value={n}>{n}</option>)}
+                {[3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}
               </select>
             </label>
             <label className="sort">Sort
@@ -522,7 +522,7 @@ export default function App() {
                   <div className="img"><CardImage card={c} />{c.imageNote && <span className="img-badge">Edited preview</span>}</div>
                   <div className="info">
                     <span className="meta">{c.cardNumber} · {c.variant}</span>
-                    <span className="name">{c.name}</span>
+                    <span className="name" title={c.name}>{c.name.split(/(?<=[.\-"])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)}</span>
                     <span className="pop">{c.population === null && c.estimate ? <><b>≈{c.estimate.mid.toLocaleString()}</b> copies, estimate</> : <><b>{fmt(c.population)}{c.partial && c.population !== null ? '+' : ''}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && 'copies'}</>}{c.populationNote && <span className="pnote"> {c.populationNote}</span>}</span>
                     {c.printRun && <span className="pnote">of {c.printRun.toLocaleString()} printed</span>}
                     {c.estimate && c.population !== null && <span className="est">≈{c.estimate.mid.toLocaleString()} with estimates</span>}

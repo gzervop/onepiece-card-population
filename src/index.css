@@ -313,4 +313,7 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 @media(max-width:900px){.results .grid{grid-template-columns:repeat(min(var(--cols,5),3),minmax(0,1fr))}}
 @media(max-width:600px){.results .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sort select{width:auto}
-.results .grid .name{overflow-wrap:anywhere}
+.sort select:has(option[value="6"]){min-width:0}
+.results .grid .card{container-type:inline-size}
+.results .grid .name{font-size:clamp(12px,8.5cqi,17px);overflow-wrap:break-word;word-break:normal;hyphens:none;line-height:1.2}
+.results .grid .info{padding:10px 10px 12px}
