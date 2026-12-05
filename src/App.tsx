@@ -191,6 +191,30 @@ function ObtainRow({ o }: { o: ObtainLine }) {
   )
 }
 
+/** A marketplace search phrase specific enough to find this version of the card. */
+function searchQuery(c: CardView): string {
+  const d = `${c.description ?? ''} ${c.obtain.map(o => o.event.name).join(' ')}`.toLowerCase()
+  const tag = c.variant === 'Serial number' ? 'serial'
+    : c.variant === 'Trophy' ? 'trophy'
+    : c.variant === 'Uncut sheet' ? 'uncut sheet'
+    : c.variant === 'Jumbo card' ? 'jumbo'
+    : c.variant === 'Finalist' ? 'finalist'
+    : c.variant === 'Champion' || c.variant === 'Winner promo' ? 'winner'
+    : /treasure cup/.test(d) ? 'treasure cup'
+    : /regional/.test(d) ? 'regional'
+    : /championship|finals/.test(d) ? 'championship'
+    : 'promo'
+  // Card numbers like "OP07-109" are the most specific; made-up ids (trophies, sheets) fall back to the name.
+  const num = /^(OP|ST|EB|PRB|P)\d*-\d+$/.test(c.cardNumber) ? c.cardNumber : ''
+  return [num, c.name, c.name.toLowerCase().includes(tag) ? '' : tag].filter(Boolean).join(' ')
+}
+const SHOPS: { name: string; url: (q: string) => string }[] = [
+  { name: 'eBay', url: q => `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent('one piece ' + q)}` },
+  { name: 'TCGplayer', url: q => `https://www.tcgplayer.com/search/one-piece-card-game/product?q=${encodeURIComponent(q)}` },
+  { name: 'Cardmarket', url: q => `https://www.cardmarket.com/en/OnePiece/Products/Search?searchString=${encodeURIComponent(q)}` },
+  { name: 'CardTrader', url: q => `https://www.cardtrader.com/en/search?q=${encodeURIComponent(q)}` },
+]
+
 let touchY = 0
 function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void; onPick: (c: CardView) => void }) {
   const { variants, sameSet } = relatedOf(card)
@@ -252,6 +276,13 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
             </div>
             {card.populationOverride && <p className="manual">{card.populationOverride.note}. Calculated from the event pages: {fmt(card.calculated)}{card.partial || card.obtain.some(o => o.copies === null) ? ' (at least)' : ''}.</p>}
             {card.estimate && <p className="est">Estimates cover events whose number isn’t published, like Store Championships, side events and random packs. They are rough, not official counts.</p>}
+            <section className="d-sec shops">
+              <h3>Find it on</h3>
+              <div className="shop-row">
+                {SHOPS.map(sh => <a key={sh.name} className="shop" href={sh.url(searchQuery(card))} target="_blank" rel="noreferrer noopener">{sh.name} ↗</a>)}
+              </div>
+              <p className="shop-q">Searches for “{searchQuery(card)}”. Listings vary; check the stamp and language before buying.</p>
+            </section>
             <section className="d-sec">
               <h3>How to get it</h3>
               <ul className="obtain">
