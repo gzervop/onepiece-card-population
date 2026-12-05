@@ -1,0 +1,984 @@
+## https://en.onepiece-cardgame.com/events/treasure-cup-august-2026.html
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/onepiececg/bccard/en/news/2026/07/08/Mi45bPA9Z5Ei94Gr/img_mv_en.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/285gw4MO9yppHNLs/batch_OP15-092.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/7f5eVjASQFjzq9RN/batch_OP15-113.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/IRmCOxPV6sGCSoA0/batch_OP16-032.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/COKTsCasMkKyZPjc/image_e-OP15_uncutsheet.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/AlmRey2FZs2o4BV5/1.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/mOukQpgCvy0LTc8b/2.webp"	alt=カード画像
+src="/onepiececg/bccard/en/news/2026/07/23/RH6Y2h2gpgzXWn0s/3.webp"	alt=3
+src="/onepiececg/bccard/en/news/2026/07/23/KpWGZbAfbaJTL3Cf/4.webp"	alt=4
+src="/onepiececg/bccard/en/news/2026/07/23/EZYopR99YYzbn2PT/5.webp"	alt=5
+src="/onepiececg/bccard/en/news/2026/08/06/T4Qzfwli0Y87sSZ4/OPCG_promo_sleeve_dummy02_sample.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/09/09/xOx8RXVB8rmPz7QY/07.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/qxAbFMtTzOEr703p/OP12_020.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/POPASj6IhlsWLmw5/elbaph_luffy_don.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/gXUYGv8yGUeP5bXT/2nd place.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/Vrurg8QfrWMPyxXt/Champion.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/04/14/1BtmlCP4sjEzlxQe/thumbnail.webp"	alt=
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/treasure-cup-dec-2026.html
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/onepiececg/bccard/en/news/2026/11/05/l7SrbqpqHtEYgZVi/mv_en.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/11/09/fpqG0kH5vw8R1kQW/batch_OP16-015_haku.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/11/09/TioybwJK1uUOV7Ei/batch_OP17-027_haku.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/11/09/mgeTRZStQLK1FcNA/batch_ST32-003_haku.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/11/09/OQmpI3LI3IPfozWe/pillow_dummy.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/11/09/w9qImRlPs0KQUMwx/P-040.webp"	alt=カード画像
+src="/onepiececg/bccard/en/news/2026/11/09/Ot71VjYe4hix7x39/P-108.webp"	alt=P-108
+src="/onepiececg/bccard/en/news/2026/11/09/mWbP5i3ZUGF3iTi4/P-116.webp"	alt=P-116
+src="/onepiececg/bccard/en/news/2026/11/09/JFXq0xLh613umW5s/P-118.webp"	alt=P-118
+src="/onepiececg/bccard/en/news/2026/11/09/Z6q3PmfU926x9aoM/Limited%20Sleeve%20Miss%20All%20Sunday.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/11/09/ijEz8acUYWPw1wXf/Elbaph%20Luffy%20Don.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/11/09/GnYvXrbXWa2t2j9b/image_OPCGE-UncutSheet_OP-16.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/11/09/GVxRZ57e2akwLB30/2nd place.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/11/09/oItxj7Mat4BJUGbE/Champion.webp"	alt=
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/regional-season2-26-27.html
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/onepiececg/bccard/en/news/2026/08/25/UuLZljW9rVPgbHFH/img_mv_en.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/18/hzlEAFR9SySOzyGW/OPCG_CSmatsleeve_dummy_01.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/07/18/eO5vb6MhwXIIZaL0/EB04-061.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/07/18/Vf9BZpoUb5ReYnHu/batch_OPCG_card_P_DON_dummy_EN.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/07/18/vrca1LEx3HqRr95r/pillow_dummy.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/18/O8mslOq17mLVFbnF/batch_P-040.webp"	alt=カード画像
+src="/onepiececg/bccard/en/news/2026/07/18/SNrk3ILRFmmIT1hn/batch_P-108.webp"	alt=batch_P-108
+src="/onepiececg/bccard/en/news/2026/07/18/zEMwBbGxopoZ9qvF/batch_P-116.webp"	alt=batch_P-116
+src="/onepiececg/bccard/en/news/2026/07/18/3WeCra1zhZcZY16a/batch_P-118.webp"	alt=batch_P-118
+src="/onepiececg/bccard/en/news/2026/08/03/nEIcV4ewhzEoZ7pg/batch_OP07-015.webp"	alt=カード画像
+src="/onepiececg/bccard/en/news/2026/08/03/oZ7lOZ86em41aEGA/batch_OP08-047.webp"	alt=batch_P-108
+src="/onepiececg/bccard/en/news/2026/08/03/mjlQkh5MVAUzygpg/batch_OP14-026.webp"	alt=batch_P-116
+src="/onepiececg/bccard/en/news/2026/08/03/RyQJg4YLyhOGX3Ll/batch_OP14-107.webp"	alt=batch_P-118
+src="/onepiececg/bccard/en/news/2026/08/03/vYlPekNJFp1PzThR/batch_OP07-015_F.webp"	alt=カード画像
+src="/onepiececg/bccard/en/news/2026/08/03/NOPHM17VJpq69MSQ/batch_OP08-047_F.webp"	alt=batch_P-108
+src="/onepiececg/bccard/en/news/2026/08/03/XImiHmEUwrIrx10J/batch_OP14-026_F.webp"	alt=batch_P-116
+src="/onepiececg/bccard/en/news/2026/08/03/lovSeJoaZo8w6M9g/batch_OP14-107_F.webp"	alt=batch_P-118
+src="/onepiececg/bccard/en/news/2026/08/03/hYP7OQVI10w2lNol/batch_OP07-015_C.webp"	alt=カード画像
+src="/onepiececg/bccard/en/news/2026/08/03/Bl516wy7lhEz6fVr/batch_OP08-047_C.webp"	alt=batch_P-108
+src="/onepiececg/bccard/en/news/2026/08/03/VxgHTIJmIqmlN6kg/batch_OP14-026_C.webp"	alt=batch_P-116
+src="/onepiececg/bccard/en/news/2026/08/03/pFK4xN8UIJcsZCaa/batch_OP14-107_C.webp"	alt=batch_P-118
+src="/onepiececg/bccard/en/news/2026/07/23/uraZlqfVhvhGwRpx/batch_OP15-108.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/07/17/tsITr06WB2Y6UyAh/OP15-109 SAMPLE.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/07/17/EHY2Ucqu06qxumfH/OP15-119 SAMPLE.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/07/18/QkfjWtW5ln0jGkYO/regional_2ndplace_playmat_26-27.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/07/18/rYKTnEJvXYvuslpJ/regional_champion_playmat_26-27.webp"	alt=カード画像    
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/store-tournament-op18.html
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/onepiececg/bccard/en/news/2026/10/20/aFI7iuAjqYk2XBMt/mv.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/10/23/tezENPkP0Z7yeBCt/batch_pillow_dummy.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/10/23/nBqhSe1SrvgNMeNV/batch_P-161.webp"	alt=Card image of P-161 Monkey.D.Luffy
+src="/onepiececg/bccard/en/news/2026/10/23/wulM9coxaVa8UNwm/batch_OPCG_card_L.webp"	alt=Card image of 4th Anniversary Leader Card​
+src="/onepiececg/bccard/en/news/2026/10/23/s7ZM5TpAyb3iZwnC/batch_touitsu_DON_EN_04_dummy.webp"	alt=DON
+src="/onepiececg/bccard/en/news/2026/10/23/p0Baly9KTap6Y10E/batch_touitsu_DON_EN_03_dummy.webp"	alt=DON
+src="/onepiececg/bccard/en/news/2026/10/23/wUl9RkNJbK2CJ9hm/batch_P-161_win.webp"	alt=Card image of P-161 Monkey.D.Luffy
+src="/onepiececg/bccard/en/products/2026/05/01/11MRQ7iZ1zJuwXwG/bnr_tcg.webp"	alt=
+src="/onepiececg/bccard/system/apple_en.png?_="	alt=App Store からダウンロード
+src="/onepiececg/bccard/system/google_en.png?_="	alt=Google Play で手に入れよう
+src="/onepiececg/bccard/en/news/2026/10/19/Jjj0Xnc5zMN9KB9x/beginners.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/10/19/G6KTcB4rt4swfGTU/rules.webp"	alt=
+src="/onepiececg/bccard/en/products/2026/09/18/rGCJ1ZUyi5qrA7zL/img_item01.webp"	alt=
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/2025/treasure_cup_november/
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/images/events/2025/treasure_cup_november/img_mv.png?v2"	alt=Treasure Cup November 2025~
+src="/images/prize/don_05.png"	alt=card
+src="/images/prize/event_pack_vol7/pkg.png"	alt=package
+src="/images/prize/event_pack_vol7/01.png"	alt=card
+src="/images/prize/event_pack_vol7/02.png"	alt=card
+src="/images/prize/event_pack_vol7/03.png"	alt=card
+src="/images/prize/event_pack_vol7/04.png"	alt=card
+src="/images/prize/promo_sleeve_rebecca_02.png"	alt=Promotion Sleeve -Rebecca-
+src="/images/prize/playmat_2025_regional_2nd.png"	alt=Playmat
+src="/images/prize/playmat_2025_regional_champion.png"	alt=Playmat
+src="/images/prize/OP12-015.png"	alt=Treasure Cup November 2025 Alt-Art Card OP12-015 Monkey.D.Luffy
+src="/images/prize/OP12-031.png"	alt=Treasure Cup November 2025 Alt-Art Card OP12-031 Tashigi
+src="/images/prize/OP10-005.png"	alt=Treasure Cup November 2025 Alt-Art Card OP10-005 Sanji
+src="/images/prize/OP12_020.png"	alt=OP12-020 Roronoa Zoro Serial Number Card
+src="/images/prize/uncut_sheet_op12.png"	alt=Playmat
+src="/images/prize/judge_pack_vol6/pkg.png"	alt=package
+src="/images/prize/judge_pack_vol6/01.png"	alt=card
+src="/images/prize/judge_pack_vol6/02.png"	alt=card
+src="/images/prize/judge_pack_vol6/03.png"	alt=card
+src="/images/prize/judge_pack_vol6/04.png"	alt=card
+src="/images/prize/judge_pack_vol6/05.png"	alt=card
+src="/images/prize/judge_pack_vol6/06.png"	alt=card
+src="/images/prize/judge_pack_vol6/07.png"	alt=card
+src="/images/prize/judge_pack_vol6/08.png"	alt=card
+src="/images/prize/judge_pack_vol6/09.png"	alt=card
+src="/images/prize/judge_pack_vol6/10.png"	alt=card
+src="/images/prize/judge_pack_vol6/11.png"	alt=card
+src="/images/prize/judge_pack_vol6/12.png"	alt=card
+src="/images/beginners/img_thumbnail.png"	alt=FOR BEGINNERS
+src="/images/beginners/img_thumbnail.png"	alt=RULE
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/2026/treasure_cup_march/
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/images/events/2026/treasure_cup_march/img_mv.png"	alt=Treasure Cup March 2026~
+src="/images/prize/event_pack_vol8/pkg.png?v1"	alt=Event Pack Vol.8
+src="/images/prize/event_pack_vol8/01.png"	alt=card
+src="/images/prize/event_pack_vol8/02.png"	alt=card
+src="/images/prize/event_pack_vol8/03.png"	alt=card
+src="/images/prize/event_pack_vol8/04.png"	alt=card
+src="/images/prize/promotion_sleeve_marco.png"	alt=Product image of Promotion Sleeve Marco
+src="/images/prize/OP13-016.png"	alt=Card image of OP13-016 Monkey.D.Garp
+src="/images/prize/OP13-119.png"	alt=Card image of OP13-119 Portgas.D.Ace
+src="/images/prize/OP13-118.png"	alt=Card image of OP13-118 Monkey.D.Luffy
+src="/images/prize/uncut_sheet_op13.png"	alt=Product image of Uncut Sheet [OP-13]
+src="/images/prize/don_05.png"	alt=card
+src="/images/prize/OP12_020.png"	alt=OP12-020 Roronoa Zoro Serial Number Card
+src="/images/prize/playmat_2025_regional_2nd.png"	alt=Playmat
+src="/images/prize/playmat_2025_regional_champion.png"	alt=Playmat
+src="/images/prize/judge_pack_vol7/pkg.png"	alt=package
+src="/images/prize/judge_pack_vol7/01.png"	alt=card
+src="/images/prize/judge_pack_vol7/02.png"	alt=card
+src="/images/prize/judge_pack_vol7/03.png"	alt=card
+src="/images/prize/judge_pack_vol7/04.png"	alt=card
+src="/images/prize/judge_pack_vol7/05.png"	alt=card
+src="/images/prize/judge_pack_vol7/06.png"	alt=card
+src="/images/prize/judge_pack_vol7/07.png"	alt=card
+src="/images/prize/judge_pack_vol7/08.png"	alt=card
+src="/images/prize/judge_pack_vol7/09.png"	alt=card
+src="/images/prize/judge_pack_vol7/10.png"	alt=card
+src="/images/prize/judge_pack_vol7/11.png"	alt=card
+src="/images/prize/judge_pack_vol7/12.png"	alt=card
+src="/images/beginners/img_thumbnail.png"	alt=FOR BEGINNERS
+src="/images/beginners/img_thumbnail.png"	alt=RULES
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/treasure-cup-may-2026.html
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/onepiececg/bccard/en/news/2026/03/18/EUqM9uv282vnbJZU/img_mv.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/03/18/BfyUo7kb8KlS3Pa0/OP14-031.webp"	alt=Card image of OP14-031 Nami
+src="/onepiececg/bccard/en/news/2026/03/18/CYCf70wVRBO4lh87/OP13-108.webp"	alt=Card image of OP13-108 Jewelry Bonney
+src="/onepiececg/bccard/en/news/2026/03/18/om17hyCYMUQEAkMF/OP15-060.webp"	alt=Card image of OP15-060 Enel
+src="/onepiececg/bccard/en/news/2026/03/18/J4C1UZUthHUGNgWJ/uncut_sheet_op14.webp"	alt=Product image of Uncut Sheet [OP14-EB04]
+src="/onepiececg/bccard/en/news/2026/03/18/PZSwltGcFQSAe4XO/pkg-1.webp"	alt=Product image of Event Pack Vol.8
+src="/onepiececg/bccard/en/news/2026/03/18/MmxjiKgZngUfosRM/01-1.webp"	alt=Card image of P-097
+src="/onepiececg/bccard/en/news/2026/03/18/99EwJXrYffxOmA4e/02-1.webp"	alt=Card image of P-098
+src="/onepiececg/bccard/en/news/2026/03/18/7w9OscJBNw8WCF43/03-1.webp"	alt=Card image of P-099
+src="/onepiececg/bccard/en/news/2026/03/18/QjGPSAzR3AjX7AjA/04-1.webp"	alt=Card image of P-100
+src="/onepiececg/bccard/en/news/2026/03/18/G68EhJRYYQnt2MhU/promotion_sleeve_marco.webp"	alt=Product image of Promotion Sleeve Marco
+src="/onepiececg/bccard/en/news/2026/03/18/EqoaomTLEgttKORT/OP12_020.webp"	alt=OP12-020 Roronoa Zoro Serial Number Card
+src="/onepiececg/bccard/en/news/2026/04/03/VsrcSFOOCUx7oTHY/elbaph_luffy_don.jpg?_="	alt=Card image of Elbaph Luffy DON!! Card
+src="/onepiececg/bccard/en/news/2026/04/03/43vf3ubuBAvNo6RM/PlayMat2.webp"	alt=Product image of 2026 Treasure Cup 2nd Place Playmat
+src="/onepiececg/bccard/en/news/2026/04/03/osSPpNKUOO49o3gC/PlayMat1.webp"	alt=Product image of 2026 Treasure Cup Champion Playmat
+src="/onepiececg/bccard/en/news/2026/03/18/uPjl78P2e1Jky8II/pkg.webp"	alt=Product image of Judge Pack Vol.7
+src="/onepiececg/bccard/en/news/2026/03/18/W1jh3fJ8HpgYUfbn/01.webp"	alt=Card image of EB02-041
+src="/onepiececg/bccard/en/news/2026/03/18/FNFQszOkrNhV0483/02.webp"	alt=Card image of OP05-097
+src="/onepiececg/bccard/en/news/2026/03/18/RiI6CzAYiRAaei70/03.webp"	alt=Card image of OP10-107
+src="/onepiececg/bccard/en/news/2026/03/18/HZwbjl20aF48hxBe/04.webp"	alt=Card image of OP11-013
+src="/onepiececg/bccard/en/news/2026/03/18/ot2Q5vzeY7jWh9zh/05.webp"	alt=Card image of OP11-017
+src="/onepiececg/bccard/en/news/2026/03/18/MSCvxccEBoWS934R/06.webp"	alt=Card image of OP11-028
+src="/onepiececg/bccard/en/news/2026/03/18/gyp9kfkYtVRijpJq/07.webp"	alt=Card image of OP11-030
+src="/onepiececg/bccard/en/news/2026/03/18/yVybgqs5FJk12rfC/08.webp"	alt=Card image of OP11-053
+src="/onepiececg/bccard/en/news/2026/03/18/R6YIvH2EzsqUlbNx/09.webp"	alt=Card image of OP11-068
+src="/onepiececg/bccard/en/news/2026/03/18/rvt3ShcGS58QgTMp/10.webp"	alt=Card image of OP11-089
+src="/onepiececg/bccard/en/news/2026/03/18/NksCVG646ltZiZwh/11.webp"	alt=Card image of OP11-112
+src="/onepiececg/bccard/en/news/2026/03/18/8TpyJpaWFopkUmXU/12.webp"	alt=Card image of ST07-005
+src="/onepiececg/bccard/en/news/2026/03/19/Jk0ANXaQNTyVA92V/beginners.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/03/19/TXn9K0pIjg7YR2Ec/thumbnail_rules-manual.webp"	alt=
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/2025/championship/offline_regional_season2.php
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/images/events/2025/championship/offline_regional_season2/img_mv.png?v6"	alt=Championship 25-26 Offline Regionals Season 2
+src="/images/prize/offline_regional_participation_pack_25-26_season2/pkg.png"	alt=package
+src="/images/prize/offline_regional_participation_pack_25-26_season2/01.png"	alt=card
+src="/images/prize/offline_regional_participation_pack_25-26_season2/02.png"	alt=card
+src="/images/prize/offline_regional_participation_pack_25-26_season2/03.png"	alt=card
+src="/images/prize/offline_regional_participation_pack_25-26_season2/04.png"	alt=card
+src="/images/prize/event_pack_vol7/pkg.png"	alt=package
+src="/images/prize/event_pack_vol7/01.png"	alt=card
+src="/images/prize/event_pack_vol7/02.png"	alt=card
+src="/images/prize/event_pack_vol7/03.png"	alt=card
+src="/images/prize/event_pack_vol7/04.png"	alt=card
+src="/images/prize/don_05.png?v2"	alt=card
+src="/images/prize/promo_sleeve_boa_hancock.png"	alt=card
+src="/images/prize/OP09-013.png"	alt=card
+src="/images/prize/OP09-009.png"	alt=card
+src="/images/prize/OP09-004.png"	alt=card
+src="/images/prize/offline_regional_finalist_pack_25-26_season2/01.png"	alt=card
+src="/images/prize/offline_regional_finalist_pack_25-26_season2/02.png"	alt=card
+src="/images/prize/offline_regional_finalist_pack_25-26_season2/03.png"	alt=card
+src="/images/prize/offline_regional_finalist_pack_25-26_season2/04.png"	alt=card
+src="/images/prize/OP07-119.png?v2"	alt=card
+src="/images/prize/regional_2ndplace_playmat_25-26.png?1"	alt=25-26 Regional 2nd Place Playmat
+src="/images/prize/regional_champion_playmat_25-26.png?1"	alt=25-26 Regional Champion Playmat
+src="/images/prize/offline_regional_champion_pack_25-26_season2/01.png"	alt=card
+src="/images/prize/offline_regional_champion_pack_25-26_season2/02.png"	alt=card
+src="/images/prize/offline_regional_champion_pack_25-26_season2/03.png"	alt=card
+src="/images/prize/offline_regional_champion_pack_25-26_season2/04.png"	alt=card
+src="/images/prize/judge_pack_vol6/pkg.png"	alt=package
+src="/images/prize/judge_pack_vol6/01.png"	alt=card
+src="/images/prize/judge_pack_vol6/02.png"	alt=card
+src="/images/prize/judge_pack_vol6/03.png"	alt=card
+src="/images/prize/judge_pack_vol6/04.png"	alt=card
+src="/images/prize/judge_pack_vol6/05.png"	alt=card
+src="/images/prize/judge_pack_vol6/06.png"	alt=card
+src="/images/prize/judge_pack_vol6/07.png"	alt=card
+src="/images/prize/judge_pack_vol6/08.png"	alt=card
+src="/images/prize/judge_pack_vol6/09.png"	alt=card
+src="/images/prize/judge_pack_vol6/10.png"	alt=card
+src="/images/prize/judge_pack_vol6/11.png"	alt=card
+src="/images/prize/judge_pack_vol6/12.png"	alt=card
+src="/images/beginners/img_thumbnail.png"	alt=FOR BEGINNERS
+src="/images/beginners/img_thumbnail.png"	alt=RULE
+src="/images/events/2025/championship/offline_regional_season2_side/img_thumbnail.png?v2"	alt=Championship 25-26 Offline Regionals Season 2 Side Event
+src="/images/events/2025/championship/index/img_thumbnail.png"	alt=Championship 25-26
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/regional-season1-26-27.html
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/onepiececg/bccard/en/news/2026/03/23/FtWY3ceQ6aPwvCS6/img_mv.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/03/23/pNtBzOhp6Sjlp71N/OP14-112.webp"	alt=Card image of OP14-112 Boa Hancock
+src="/onepiececg/bccard/en/news/2026/03/23/ERKz0lkP7wxVm6kH/OP14-120.webp"	alt=Card image of OP14-120 Crocodile
+src="/onepiececg/bccard/en/news/2026/03/23/3twWuqhgnuLSMuLh/OP14-119.webp"	alt=Card image of OP14-119 Dracule Mihawk
+src="/onepiececg/bccard/en/news/2026/03/23/cixcY1CPFCm62CAF/01.webp"	alt=Card image of OP07-113 Roronoa Zoro
+src="/onepiececg/bccard/en/news/2026/03/23/PqlEUv5PETQmeBlb/02.webp"	alt=Card image of OP07-113 Roronoa Zoro
+src="/onepiececg/bccard/en/news/2026/03/23/lRRAX7bupsnMVrfR/03.webp"	alt=Card image of OP12-089 Hack
+src="/onepiececg/bccard/en/news/2026/03/23/UCVu3yP17q8x1077/04.webp"	alt=Card image of ST12-003 Dracule Mihawk
+src="/onepiececg/bccard/en/news/2026/03/23/yI4jN9tEuoWl29zl/01_1.webp"	alt=Card image of OP07-113 Roronoa Zoro
+src="/onepiececg/bccard/en/news/2026/03/23/ZTfNXue0B1t8T8n3/02_1.webp"	alt=Card image of OP07-113 Roronoa Zoro
+src="/onepiececg/bccard/en/news/2026/03/23/nC84yVqbpuFTqsvc/03_1.webp"	alt=Card image of OP12-089 Hack
+src="/onepiececg/bccard/en/news/2026/03/23/swM6g9kPMoWEnnwo/04_1.webp"	alt=Card image of ST12-003 Dracule Mihawk
+src="/onepiececg/bccard/en/news/2026/03/23/PiialOPYKgGKSov2/01_2.webp"	alt=Card image of OP07-113 Roronoa Zoro
+src="/onepiececg/bccard/en/news/2026/03/23/lRhz2xjS0jZ4Qsuy/02_2.webp"	alt=Card image of OP07-113 Roronoa Zoro
+src="/onepiececg/bccard/en/news/2026/03/23/xPFhIQ5SxPfhaJUb/03_2.webp"	alt=Card image of OP12-089 Hack
+src="/onepiececg/bccard/en/news/2026/03/23/Sxqpj0CQ93hVe2Qo/04_2.webp"	alt=Card image of ST12-003 Dracule Mihawk
+src="/onepiececg/bccard/en/news/2026/03/23/l3Az078Om41MM9nE/regional_2ndplace_playmat_26-27.webp"	alt=Product image of Promotion Playmat -Regional 26-27 2nd Place-
+src="/onepiececg/bccard/en/news/2026/03/23/UX8a3NAxIRvOJRCO/regional_champion_playmat_26-27.webp"	alt=Product image of Promotion Playmat -Regional 26-27 Champion-
+src="/onepiececg/bccard/en/news/2026/03/23/xewGLzMmuoqMC856/don_netflix_chopper.webp"	alt=Card image of Netflix Tony Tony.Chopper Don!! Card
+src="/onepiececg/bccard/en/news/2026/03/18/PZSwltGcFQSAe4XO/pkg-1.webp"	alt=Product image of Event Pack Vol.8
+src="/onepiececg/bccard/en/news/2026/03/18/MmxjiKgZngUfosRM/01-1.webp"	alt=Card image of P-097
+src="/onepiececg/bccard/en/news/2026/03/18/99EwJXrYffxOmA4e/02-1.webp"	alt=Card image of P-098
+src="/onepiececg/bccard/en/news/2026/03/18/7w9OscJBNw8WCF43/03-1.webp"	alt=Card image of P-099
+src="/onepiececg/bccard/en/news/2026/03/18/QjGPSAzR3AjX7AjA/04-1.webp"	alt=Card image of P-100
+src="/onepiececg/bccard/en/news/2026/03/23/seCfCIEvuMbLg1Vz/don_05.webp"	alt=Card image of OPCG Black Gold DON!! Card
+src="/onepiececg/bccard/en/news/2026/03/23/4rw66BfbUKlsZ4ss/promotion_sleeve_premium_matte_usopp.webp"	alt=Promotion Sleeve Premium Matte -Usopp-
+src="/onepiececg/bccard/en/news/2026/03/23/CrVkZkW3TeQflgKM/EB04-061.webp"	alt=Card image of EB04-061 Monkey.D.Luffy 
+src="/onepiececg/bccard/en/news/2026/03/18/uPjl78P2e1Jky8II/pkg.webp"	alt=Product image of Judge Pack Vol.7
+src="/onepiececg/bccard/en/news/2026/03/18/W1jh3fJ8HpgYUfbn/01.webp"	alt=Card image of EB02-041
+src="/onepiececg/bccard/en/news/2026/03/18/FNFQszOkrNhV0483/02.webp"	alt=Card image of OP05-097
+src="/onepiececg/bccard/en/news/2026/03/18/RiI6CzAYiRAaei70/03.webp"	alt=Card image of OP10-107
+src="/onepiececg/bccard/en/news/2026/03/18/HZwbjl20aF48hxBe/04.webp"	alt=Card image of OP11-013
+src="/onepiececg/bccard/en/news/2026/03/18/ot2Q5vzeY7jWh9zh/05.webp"	alt=Card image of OP11-017
+src="/onepiececg/bccard/en/news/2026/03/18/MSCvxccEBoWS934R/06.webp"	alt=Card image of OP11-028
+src="/onepiececg/bccard/en/news/2026/03/18/gyp9kfkYtVRijpJq/07.webp"	alt=Card image of OP11-030
+src="/onepiececg/bccard/en/news/2026/03/18/yVybgqs5FJk12rfC/08.webp"	alt=Card image of OP11-053
+src="/onepiececg/bccard/en/news/2026/03/18/R6YIvH2EzsqUlbNx/09.webp"	alt=Card image of OP11-068
+src="/onepiececg/bccard/en/news/2026/03/18/rvt3ShcGS58QgTMp/10.webp"	alt=Card image of OP11-089
+src="/onepiececg/bccard/en/news/2026/03/18/NksCVG646ltZiZwh/11.webp"	alt=Card image of OP11-112
+src="/onepiececg/bccard/en/news/2026/03/18/8TpyJpaWFopkUmXU/12.webp"	alt=Card image of ST07-005
+src="/onepiececg/bccard/en/news/2026/03/19/Jk0ANXaQNTyVA92V/beginners.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/03/19/TXn9K0pIjg7YR2Ec/thumbnail_rules-manual.webp"	alt=
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/2025/championship/finals_season1.php
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/images/events/2025/championship/finals_season1/img_mv.webp"	alt=[Ended]Championship 25-26 Finals Season 1
+src="/images/prize/ST21-015_3rd.png"	alt=CS 25ｰ26 3rd Place Trophy Card ST21-015 Roronoa Zoro
+src="/images/prize/ST21-015_2nd.png"	alt=CS 25ｰ26 2nd Place Trophy Card ST21-015 Roronoa Zoro
+src="/images/prize/ST21-015_1st.png"	alt=CS 25ｰ26 1st Place Trophy Card ST21-015 Roronoa Zoro
+src="/images/prize/cs25-26_event_pack/pkg.png?v2"	alt=CS 25-26 Event Pack
+src="/images/prize/cs25-26_event_pack/01.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/02.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/03.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/04.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/05.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/06.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/07.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/08.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/pkg.png?v2"	alt=CS 25-26 Celebration Pack
+src="/images/prize/cs25-26_celebration_pack/01.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/02.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/03.png?v3"	alt=card
+src="/images/prize/cs25-26_celebration_pack/04.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/05.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/06.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/07.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/08.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/09.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/10.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/11.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/12.png?v2"	alt=card
+src="/images/prize/sleeve_uta_02.png"	alt=Limited Promotion Sleeve (Uta)
+src="/images/prize/cs25-26_top_players_pack/pkg.png?v2"	alt=CS 25-26 Top Player Pack
+src="/images/prize/cs25-26_top_players_pack/01.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/02.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/03.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/04.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/05.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/06.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack_finalist_ver/pkg.png"	alt=CS 25-26 Event Pack Finalist Ver.
+src="/images/prize/cs25-26_event_pack_finalist_ver/01.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack_finalist_ver/02.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack_finalist_ver/03.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack_finalist_ver/04.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack_finalist_ver/05.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack_finalist_ver/06.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_card_set/01.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_card_set/02.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_card_set/03.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_card_set/04.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_card_set/05.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_card_set/06.png?v2"	alt=card
+src="/images/prize/OP09-061_cs25-26_jumbo_card.png?1"	alt=CS 25-26 Jumbo Card OP09-061 Monkey.D.Luffy
+src="/images/prize/cs25-26_finalist_playmat.png?1"	alt=CS 25ｰ26 Finalist Playmat
+src="/images/prize/event_pack_vol5/pkg.png?v1"	alt=Event Pack Vol. 5
+src="/images/prize/event_pack_vol5/01.png"	alt=card
+src="/images/prize/event_pack_vol5/02.png"	alt=card
+src="/images/prize/event_pack_vol5/03.png"	alt=card
+src="/images/prize/event_pack_vol5/04.png"	alt=card
+src="/images/prize/event_pack_vol6/pkg.png?v1"	alt=Event Pack Vol. 5
+src="/images/prize/event_pack_vol6/01.png"	alt=card
+src="/images/prize/event_pack_vol6/02.png"	alt=card
+src="/images/prize/event_pack_vol6/03.png"	alt=card
+src="/images/prize/event_pack_vol6/04.png"	alt=card
+src="/images/prize/sleeve_four_emperors/opcg_sleeve_cs2_f1.png"	alt=sleeve
+src="/images/events/2023/championship/prize/sleeve_standard_gold.png?v2"	alt=Sleeve -Standard Gold-
+src="/images/events/2023/treasure_cup_nov/cs2023sleeve-06.png"	alt=card
+src="/images/prize/opcg_sleeve_buggy/opcg_sleeve_buggy.png?v1"	alt=sleeve
+src="/images/prize/sleeve_uta_02.png"	alt=Limited Promotion Sleeve (Uta)
+src="../../../images/events/2022/officialevents/deck_limited_battles/img_prize_04_01.png?v2"	alt=Storage Box
+src="/images/events/2023/championship/prize/gold-don_01.png"	alt=card
+src="/images/prize/doncard_gear5.png?1"	alt=Gear5 DON!! Card
+src="/images/events/2023/championship/prize/don_card_pack_vol1/pkg.png?1"	alt=DON!! Card Pack Vol.1
+src="/images/events/2023/championship/prize/don_card_pack_vol1/01.png?v02"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol1/02.png?v02"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol1/03.png?v02"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol1/04.png?v02"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol1/05.png?v02"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol2/pkg.png"	alt=DON!! Card Pack Vol.2
+src="/images/events/2023/championship/prize/don_card_pack_vol2/01.png"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol2/02.png"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol2/03.png"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol2/04.png"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol2/05.png"	alt=card
+src="/images/prize/don_05.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/pkg.png?v2"	alt=CS 25-26 Event Pack
+src="/images/prize/cs25-26_event_pack/01.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/02.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/03.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/04.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/05.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/06.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/07.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/08.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/pkg.png?v2"	alt=CS 25-26 Celebration Pack
+src="/images/prize/cs25-26_celebration_pack/01.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/02.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/03.png?v3"	alt=card
+src="/images/prize/cs25-26_celebration_pack/04.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/05.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/06.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/07.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/08.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/09.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/10.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/11.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/12.png?v2"	alt=card
+src="/images/prize/offline_regional_finalist_cardset_25-26_season1/01.png?v2"	alt=card
+src="/images/prize/offline_regional_finalist_cardset_25-26_season1/02.png?v2"	alt=card
+src="/images/prize/offline_regional_finalist_cardset_25-26_season1/03.png?v2"	alt=card
+src="/images/prize/offline_regional_finalist_cardset_25-26_season1/04.png?v2"	alt=card
+src="/images/prize/st10-013.png?1"	alt=ST10-013 Eustass “Captain” Kid
+src="/images/prize/op03-112.png?1"	alt=OP03-112 Charlotte Pudding
+src="/images/events/2024/treasure_cup_feb/OP02-098.png"	alt=card
+src="/images/prize/st12-008.png?v2"	alt=picture
+src="/images/prize/eb01-006.png?v2"	alt=picture
+src="/images/prize/OP09-050_Regional.png?v2"	alt=card
+src="/images/prize/EB01-048.png"	alt=EB01-048 Laboon
+src="/images/prize/cs25-26_top_players_pack/pkg.png?v2"	alt=CS 25-26 Top Player Pack
+src="/images/prize/cs25-26_top_players_pack/01.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/02.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/03.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/04.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/05.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/06.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_playmat.png?1"	alt=CS 25ｰ26 Finalist Playmat
+src="/images/events/2023/officialevents/treasure_cup_february/card_04.png"	alt=card
+src="/images/prize/op01-120.png?1"	alt=ST01-120 Shanks Serial Number Card
+src="/images/prize/OP07-119.png?v2"	alt=card
+src="/images/prize/uncut_sheet_op08.png"	alt=Uncut Sheet
+src="/images/prize/uncut_sheet_op09.png"	alt=Uncut Sheet
+src="/images/prize/uncut_sheet_op10.png"	alt=Uncut Sheet
+src="/images/prize/uncut_sheet_op11.png"	alt=Uncut Sheet
+src="/images/prize/OP09-061_cs25-26_jumbo_card.png?1"	alt=CS 25-26 Jumbo Card OP09-061 Monkey.D.Luffy
+src="/images/events/2025/championship/finals_season1/bnr_tcg+.png"	alt=Bandai TCG+
+src="/images/beginners/img_thumbnail.png"	alt=FOR BEGINNERS
+src="/images/beginners/img_thumbnail.png"	alt=RULE
+src="/images/events/2025/championship/index/img_thumbnail.png"	alt=Championship 25-26
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/2025/championship/finals_season2.php
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/images/events/2025/championship/finals_season2/img_mv.webp"	alt=Championship 25-26 Finals Season 2
+src="/images/events/2025/championship/finals_season2/bnr_tcg+.png"	alt=Bandai TCG+
+src="/images/prize/ST21-015_3rd.png"	alt=CS 25ｰ26 3rd Place Trophy Card ST21-015 Roronoa Zoro
+src="/images/prize/ST21-015_2nd.png"	alt=CS 25ｰ26 2nd Place Trophy Card ST21-015 Roronoa Zoro
+src="/images/prize/ST21-015_1st.png"	alt=CS 25ｰ26 1st Place Trophy Card ST21-015 Roronoa Zoro
+src="/images/prize/cs25-26_event_pack/pkg.png?v2"	alt=CS 25-26 Event Pack
+src="/images/prize/cs25-26_event_pack/01.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/02.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/03.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/04.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/05.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/06.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/07.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/08.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/pkg.png?v2"	alt=CS 25-26 Celebration Pack
+src="/images/prize/cs25-26_celebration_pack/01.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/02.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/03.png?v3"	alt=card
+src="/images/prize/cs25-26_celebration_pack/04.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/05.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/06.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/07.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/08.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/09.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/10.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/11.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/12.png?v2"	alt=card
+src="/images/prize/sleeve_uta_02.png"	alt=Limited Promotion Sleeve (Uta)
+src="/images/prize/cs25-26_event_pack_finalist_ver/pkg.png"	alt=CS 25-26 Event Pack Finalist Ver.
+src="/images/prize/cs25-26_event_pack_finalist_ver/01.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack_finalist_ver/02.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack_finalist_ver/03.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack_finalist_ver/04.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack_finalist_ver/05.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack_finalist_ver/06.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_playmat.png?1"	alt=CS 25ｰ26 Finalist Playmat
+src="/images/prize/cs25-26_top_players_pack_2/pkg.png"	alt=CS 25-26 Event Pack Finalist Ver.
+src="/images/prize/cs25-26_top_players_pack_2/01.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack_2/02.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack_2/03.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack_2/04.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack_2/05.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_card_set_2/01.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_card_set_2/02.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_card_set_2/03.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_card_set_2/04.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_card_set_2/05.png?v2"	alt=card
+src="/images/prize/cs25-26_jumbo_card_2/01.png"	alt=card
+src="/images/prize/cs25-26_winner_card_set_2/01.png?v2"	alt=card
+src="/images/prize/cs25-26_winner_card_set_2/02.png?v2"	alt=card
+src="/images/prize/cs25-26_winner_card_set_2/03.png?v2"	alt=card
+src="/images/prize/cs25-26_winner_card_set_2/04.png?v2"	alt=card
+src="/images/prize/cs25-26_winner_card_set_2/05.png?v2"	alt=card
+src="/images/prize/event_pack_vol5/pkg.png?v1"	alt=Event Pack Vol. 5
+src="/images/prize/event_pack_vol5/01.png"	alt=card
+src="/images/prize/event_pack_vol5/02.png"	alt=card
+src="/images/prize/event_pack_vol5/03.png"	alt=card
+src="/images/prize/event_pack_vol5/04.png"	alt=card
+src="/images/prize/event_pack_vol6/pkg.png?v1"	alt=Event Pack Vol. 5
+src="/images/prize/event_pack_vol6/01.png"	alt=card
+src="/images/prize/event_pack_vol6/02.png"	alt=card
+src="/images/prize/event_pack_vol6/03.png"	alt=card
+src="/images/prize/event_pack_vol6/04.png"	alt=card
+src="/images/prize/sleeve_four_emperors/opcg_sleeve_cs2_f1.png"	alt=sleeve
+src="/images/events/2023/championship/prize/sleeve_standard_gold.png?v2"	alt=Sleeve -Standard Gold-
+src="/images/events/2023/treasure_cup_nov/cs2023sleeve-06.png"	alt=card
+src="/images/prize/opcg_sleeve_buggy/opcg_sleeve_buggy.png?v1"	alt=sleeve
+src="/images/prize/sleeve_uta_02.png"	alt=Limited Promotion Sleeve (Uta)
+src="../../../images/events/2022/officialevents/deck_limited_battles/img_prize_04_01.png?v2"	alt=Storage Box
+src="/images/events/2023/championship/prize/gold-don_01.png"	alt=card
+src="/images/prize/doncard_gear5.png?1"	alt=Gear5 DON!! Card
+src="/images/events/2023/championship/prize/don_card_pack_vol1/pkg.png?1"	alt=DON!! Card Pack Vol.1
+src="/images/events/2023/championship/prize/don_card_pack_vol1/01.png?v02"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol1/02.png?v02"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol1/03.png?v02"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol1/04.png?v02"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol1/05.png?v02"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol2/pkg.png"	alt=DON!! Card Pack Vol.2
+src="/images/events/2023/championship/prize/don_card_pack_vol2/01.png"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol2/02.png"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol2/03.png"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol2/04.png"	alt=card
+src="/images/events/2023/championship/prize/don_card_pack_vol2/05.png"	alt=card
+src="/images/prize/don_05.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/pkg.png?v2"	alt=CS 25-26 Event Pack
+src="/images/prize/cs25-26_event_pack/01.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/02.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/03.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/04.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/05.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/06.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/07.png?v2"	alt=card
+src="/images/prize/cs25-26_event_pack/08.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/pkg.png?v2"	alt=CS 25-26 Celebration Pack
+src="/images/prize/cs25-26_celebration_pack/01.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/02.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/03.png?v3"	alt=card
+src="/images/prize/cs25-26_celebration_pack/04.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/05.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/06.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/07.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/08.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/09.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/10.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/11.png?v2"	alt=card
+src="/images/prize/cs25-26_celebration_pack/12.png?v2"	alt=card
+src="/images/prize/offline_regional_finalist_cardset_25-26_season1/01.png?v2"	alt=card
+src="/images/prize/offline_regional_finalist_cardset_25-26_season1/02.png?v2"	alt=card
+src="/images/prize/offline_regional_finalist_cardset_25-26_season1/03.png?v2"	alt=card
+src="/images/prize/offline_regional_finalist_cardset_25-26_season1/04.png?v2"	alt=card
+src="/images/prize/st10-013.png?1"	alt=ST10-013 Eustass “Captain” Kid
+src="/images/prize/op03-112.png?1"	alt=OP03-112 Charlotte Pudding
+src="/images/events/2024/treasure_cup_feb/OP02-098.png"	alt=card
+src="/images/prize/st12-008.png?v2"	alt=picture
+src="/images/prize/eb01-006.png?v2"	alt=picture
+src="/images/prize/OP09-050_Regional.png?v2"	alt=card
+src="/images/prize/EB01-048.png"	alt=EB01-048 Laboon
+src="/images/prize/cs25-26_top_players_pack/pkg.png?v2"	alt=CS 25-26 Top Player Pack
+src="/images/prize/cs25-26_top_players_pack/01.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/02.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/03.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/04.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/05.png?v2"	alt=card
+src="/images/prize/cs25-26_top_players_pack/06.png?v2"	alt=card
+src="/images/prize/cs25-26_finalist_playmat.png?1"	alt=CS 25ｰ26 Finalist Playmat
+src="/images/events/2023/officialevents/treasure_cup_february/card_04.png"	alt=card
+src="/images/prize/op01-120.png?1"	alt=ST01-120 Shanks Serial Number Card
+src="/images/prize/OP07-119.png?v2"	alt=card
+src="/images/prize/OP12_020.png"	alt=OP12-020 Roronoa Zoro Serial Number Card
+src="/images/prize/uncut_sheet_op08.png"	alt=Uncut Sheet
+src="/images/prize/uncut_sheet_op09.png"	alt=Uncut Sheet
+src="/images/prize/uncut_sheet_op10.png"	alt=Uncut Sheet
+src="/images/prize/uncut_sheet_op11.png"	alt=Uncut Sheet
+src="/images/prize/OP09-061_cs25-26_jumbo_card.png?1"	alt=CS 25-26 Jumbo Card OP09-061 Monkey.D.Luffy
+src="/images/beginners/img_thumbnail.png"	alt=FOR BEGINNERS
+src="/images/beginners/img_thumbnail.png"	alt=RULE
+src="/images/events/2025/championship/index/img_thumbnail.png"	alt=Championship 25-26
+src="/images/events/2025/championship/finals_season1/img_thumbnail.png"	alt=Championship 25-26 Finals Season 1
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/gencon2026.html
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/onepiececg/bccard/en/news/2026/04/14/2sE1HQJjkHurSiba/mv.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/03/19/Jk0ANXaQNTyVA92V/beginners.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/03/19/TXn9K0pIjg7YR2Ec/thumbnail_rules-manual.webp"	alt=
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/extra-grand-battle-l-2026.html
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/onepiececg/bccard/en/news/2026/06/18/gP62tbXcnlHhf3f3/img_mv_ExtraGrandBattle.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/09/01/eh48Mhvyge37CuGO/batch_OP13-002.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/09/01/QYmsH9xTEatXEqgz/batch_OP11-040.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/09/01/GWuaJ9XBWTMn4JNF/batch_OP14-033.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/10/20/bsIvtt4v0Sv6COlW/batch_PlayMatCS26-27_Extra_dummy.webp"	alt=
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/2026/extra-grand-battle-may/
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/images/events/2026/extra-grand-battle-may/img_mv.webp?v2"	alt=Extra Grand Battle for Stores 2026 May
+src="../../../images/events/2025/store_treasure_cup_november/bnr_tcg+.png"	alt=Bandai TCG+
+src="/images/prize/event_pack_vol8/pkg.png?v1"	alt=Event Pack Vol. 8
+src="/images/prize/event_pack_vol8/01.png"	alt=card
+src="/images/prize/event_pack_vol8/02.png"	alt=card
+src="/images/prize/event_pack_vol8/03.png"	alt=card
+src="/images/prize/event_pack_vol8/04.png"	alt=card
+src="/images/prize/OP14-033.png"	alt=Card image of OP14-033 Perona
+src="/images/prize/EB02-006.png"	alt=Card image of EB02-006 Yamato
+src="../../../images/beginners/img_thumbnail.png"	alt=FOR BEGINNERS
+src="/images/beginners/img_thumbnail.png"	alt=RULE
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://en.onepiece-cardgame.com/events/extra-battle-sep-2026.html
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/onepiececg/bccard/en/news/2026/07/22/JstpZtzbzYSwzXLI/mv_en.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/06/09/khCWbezz3eyi5whJ/bnr_tcg.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/lx0VmRFgklmKHAaN/pillow_dummy.webp"	alt=
+src="/onepiececg/bccard/en/news/2026/07/23/pOmHr4IwR5PCqTKQ/P-040.webp"	alt=カード画像
+src="/onepiececg/bccard/en/news/2026/07/23/Otv4abieQ9bVQMTI/P-108.webp"	alt=P-108
+src="/onepiececg/bccard/en/news/2026/07/23/JsO9fLR7S7zPkR3Z/P-116.webp"	alt=P-116
+src="/onepiececg/bccard/en/news/2026/07/23/KM7bUvv3W1VfhS4t/P-118.webp"	alt=P-118
+src="/onepiececg/bccard/en/news/2026/07/23/XyOIRcUxszsVkNUs/07.webp"	alt=カード画像    
+src="/onepiececg/bccard/en/news/2026/07/22/WvhsJX2yza1tcTTK/batch_OP14-033.webp"	alt=カード画像    
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/ico_instagram.png"	alt=Official Instagram Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
+## https://asia-en.onepiece-cardgame.com/events/2023/officialevents/championship/world-final.php
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_op.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="../../../../images/events/2023/officialevents/championship/world-final/img_mv.png"	alt=[Ended]Championship 2023 World Final
+src="/images/prize/OP05-119_gold.png?v2"	alt=image
+src="/images/prize/OP05-119_silver.png?v2"	alt=image
+src="/images/prize/OP05-119_bronze.png?v2"	alt=image
+src="/images/prize/sleeve_cs2023_world-final.png?v2"	alt=image
+src="/images/prize/playsheet08/01.png"	alt=Original rubber playmat for ONE PIECE CARD GAME Championship 2023 World Final
+src="/images/prize/don_04.png?v2"	alt=image
+src="/images/common/page/img_thumbnail_logo.png"	alt=ONE PIECE CARD GAME
+src="/images/common/page/img_thumbnail_logo.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_official-shop.webp"	alt=ONE PIECE CARD GAME Official Shop
+src="/renewal/images/top/img_thumbnail.png" data-src="/renewal/images/common/thumbnail/thumbnail_tutorial-app.webp"	alt=Tutorial App
+src="/renewal/images/common/sp/footer_illust_chara.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_txt.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_logo.webp"	alt=
+src="/renewal/images/common/sp/footer_illust_card.webp"	alt=
+src="/renewal/images/common/pc/footer_illust_card01.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card02.png"	alt=
+src="/renewal/images/common/pc/footer_illust_card03.png"	alt=
+src="/renewal/images/common/ico-stop_white.png"	alt=Stop animation
+src="/renewal/images/common/ico-play_white.png"	alt=Play animation
+src="/renewal/images/common/ico_youtube.png"	alt=Official YouTube Channel
+src="/renewal/images/common/ico_facebook.png"	alt=Official Facebook Page
+src="/renewal/images/common/ico_x.png"	alt=official X Account
+src="/renewal/images/common/logo_op_white.png"	alt=ONE PIECE CARD GAME
+src="/renewal/images/common/logo_bcg.png"	alt=BANDAI CARD GAMES
+src="/renewal/images/common/logo_tcg_plus.png"	alt=BANDAI TCG+
+src="/renewal/images/common/logo_bandai.png"	alt=BANDAI
+src="/renewal/images/common/logo_bandai_namco.png"	alt=BANDAI NAMCO
