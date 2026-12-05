@@ -57,10 +57,11 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 .card img{display:block;border-radius:26px;box-shadow:0 0 0 4px rgba(232,180,60,.85),0 30px 90px rgba(0,0,0,.65),0 0 140px rgba(232,180,60,.35)}
 .shine{position:absolute;inset:0;border-radius:26px;overflow:hidden;pointer-events:none}
 .shine i{position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:rotate(18deg)}
-.label{position:absolute;left:60px;right:60px;top:1230px;text-align:center}
-.name{font:400 76px/1.05 Anton,sans-serif;letter-spacing:1px}
+.info{position:absolute;left:60px;right:60px;top:1225px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.label{text-align:center}
+.name{font:400 ${t.name.length > 34 ? 52 : t.name.length > 20 ? 62 : 76}px/1.08 Anton,sans-serif;letter-spacing:1px}
 .sub{font:600 38px/1.3 Inter,sans-serif;color:#a9b4c2;margin-top:10px}
-.pop{position:absolute;left:0;right:0;top:1380px;display:flex;justify-content:center;align-items:baseline;gap:22px}
+.pop{display:flex;justify-content:center;align-items:baseline;gap:22px}
 .pop .num{font:400 150px/1 Anton,sans-serif;color:#e8b43c}
 .pop .unit{font:800 40px/1.15 Inter,sans-serif;text-transform:uppercase;text-align:left}
 .fact{position:absolute;left:70px;right:70px;top:960px;padding:46px 50px;border-radius:32px;background:rgba(11,23,36,.82);border:3px solid rgba(232,180,60,.6)}
@@ -77,8 +78,8 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 <div class="brand" id="brand">${WHEEL}<div class="word"><b>OP</b>Grails</div></div>
 <div class="hook" id="hook"><div class="t">${esc(t.hook.top)}</div><div class="big">${esc(t.hook.big)}</div><div class="b">${esc(t.hook.bottom)}</div></div>
 <div class="cardwrap"><div class="card" id="card"><img id="img" src="${img}"><div class="shine"><i id="shine"></i></div></div></div>
-<div class="label" id="label"><div class="name">${esc(t.name)}</div><div class="sub">${esc(t.cardNumber)} · ${esc(t.variant)}</div></div>
-<div class="pop" id="pop"><div class="num" id="num">0</div><div class="unit">${t.atLeast ? 'copies<br>at least' : t.population === 1 ? 'copy<br>given out' : 'copies<br>given out'}</div></div>
+<div class="info"><div class="label" id="label"><div class="name">${esc(t.name)}</div><div class="sub">${esc(t.cardNumber)} · ${esc(t.variant)}</div></div>
+<div class="pop" id="pop"><div class="num" id="num">0</div><div class="unit">${t.printRun ? 'given out<br>so far' : t.atLeast ? 'copies or<br>more' : t.population === 1 ? 'copy<br>given out' : 'copies<br>given out'}</div></div></div>
 <div class="fact" id="fact"><h3>Did you know?</h3><p>${esc(t.fact)}</p><small>Source: ${esc(t.factSource)}</small></div>
 <div class="cta" id="cta"><div class="q">How rare are your cards?</div><div class="site">OPGRAILS.COM</div><div class="bio">Link in bio</div><div class="url">${esc(t.short)}</div></div>
 <script>
@@ -149,7 +150,8 @@ async function film(tab, seconds, dir, coverAt) {
 
 async function render(browser, date, card, dir) {
   const t = videoText(card)
-  const img = await cardImage(t.imageUrl)
+  // --placeholder: when the official image can't be downloaded (testing offline), use one from the site.
+  const img = await cardImage(t.imageUrl).catch(e => { if (args.placeholder) return cardImage('owner/csw1-01.webp'); throw e })
   const tab = await browser.newPage({ viewport: { width: W, height: H } })
   await tab.setContent(page(t, img), { waitUntil: 'load' })
   await film(tab, SECONDS, dir, 5.5)
