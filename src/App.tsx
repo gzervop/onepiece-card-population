@@ -403,7 +403,7 @@ function CharacterIndex({ cards, onClose, onPick }: { cards: CardView[]; onClose
       const counted = list.filter(c => c.population !== null)
       const rarest = counted.length ? counted.reduce((a, b) => (b.population! < a.population! ? b : a)) : null
       return { name, n: list.length, rarest, aka: [...new Set(list.map(c => c.name))].filter(x => x !== name) }
-    }).sort((a, b) => a.name.localeCompare(b.name))
+    }).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name))
   }, [cards])
   const ql = q.trim().toLowerCase()
   const shown = rows.filter(r => !ql || [r.name, ...r.aka].some(n => n.toLowerCase().includes(ql)))
@@ -415,7 +415,7 @@ function CharacterIndex({ cards, onClose, onPick }: { cards: CardView[]; onClose
           <button className="close" onClick={onClose} aria-label="Close">×</button>
         </header>
         <input className="search" type="search" autoFocus placeholder="Search a character" value={q} onChange={e => setQ(e.target.value)} aria-label="Search characters" />
-        <p className="chars-note">{shown.length} characters. Pick one to see all their prize cards, rarest first.</p>
+        <p className="chars-note">{shown.length} characters, most prize cards first. Pick one to see all their cards, rarest first.</p>
         <ul className="chars-list">
           {shown.map(r => (
             <li key={r.name}>
