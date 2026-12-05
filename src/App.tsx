@@ -355,6 +355,29 @@ const UNCUT_FACTS: Fact[] = (() => {
   const tied = low.length > 1 ? ` The ${low.slice(1).map(x => x.cardNumber).join(' and ')} ${low.length === 2 ? 'sheet is' : 'sheets are'} tied with it.` : ''
   return [{ text: `${sheets.length} different uncut sheets have been given out as prizes. At Treasure Cups only the two finalists at each event get one, so the ${c.cardNumber} sheet from the ${o.event.name} adds up to just ${min} copies over ${o.eventCount} events.${tied}`, cardId: c.id }]
 })()
+/** Alternate names (Wano disguises, titles) grouped under the character's main name. */
+const ALIASES: Record<string, string> = {
+  'O-Nami': 'Nami', 'San-Gorou': 'Sanji', 'Zoro-Juurou': 'Roronoa Zoro', 'General Franky': 'Franky',
+}
+const characterOf = (c: CardView): string | null =>
+  c.variant === 'Uncut sheet' || c.category === 'Event' || c.category === 'Stage' || c.cardNumber === 'FFC' || c.name.startsWith('DON!!')
+    ? null : ALIASES[c.name] ?? c.name
+// Top X facts: how many Top 8/16/64 alt-art cards there are, and which character is on the most of them.
+const TOP_FACTS: Fact[] = (['Top 8 alt art', 'Top 16 alt art', 'Top 64 alt art'] as Variant[]).flatMap(v => {
+  const list = ALL_CARDS.filter(c => c.variant === v)
+  const by = new Map<string, CardView[]>()
+  for (const c of list) { const ch = characterOf(c); if (ch) by.set(ch, [...(by.get(ch) ?? []), c]) }
+  if (!by.size) return []
+  const most = Math.max(...[...by.values()].map(l => l.length))
+  const lead = [...by.entries()].filter(([, l]) => l.length === most)
+  if (most < 2 || lead.length > 2) return []
+  const label = v.replace(' alt art', '')
+  const who = lead.length === 1
+    ? `${most} of them feature ${lead[0][0]}, more than any other character`
+    : `${most} feature ${lead[0][0]} and ${most} feature ${lead[1][0]}, the most of any character`
+  const pick = [...lead[0][1]].sort((a, b) => (a.population ?? Infinity) - (b.population ?? Infinity))[0]
+  return [{ text: `There are ${list.length} ${label} alt-art cards. ${who}.`, cardId: pick.id }]
+})
 // Artist facts, worked out from the illustrator credits.
 const ARTIST_FACTS: Fact[] = (() => {
   const by = new Map<string, CardView[]>()
@@ -377,7 +400,7 @@ const ARTIST_FACTS: Fact[] = (() => {
   }
   return out
 })()
-const FACTS = [...STATIC_FACTS, ...RARE_FACTS, ...UNCUT_FACTS, ...ARTIST_FACTS]
+const FACTS = [...STATIC_FACTS, ...RARE_FACTS, ...UNCUT_FACTS, ...TOP_FACTS, ...ARTIST_FACTS]
 const BY_ID = new Map(ALL_CARDS.map(c => [c.id, c]))
 
 function FactsPanel({ onPick }: { onPick: (c: CardView) => void }) {
@@ -407,13 +430,6 @@ function FactsPanel({ onPick }: { onPick: (c: CardView) => void }) {
   )
 }
 
-/** Alternate names (Wano disguises, titles) grouped under the character's main name. */
-const ALIASES: Record<string, string> = {
-  'O-Nami': 'Nami', 'San-Gorou': 'Sanji', 'Zoro-Juurou': 'Roronoa Zoro', 'General Franky': 'Franky',
-}
-const characterOf = (c: CardView): string | null =>
-  c.variant === 'Uncut sheet' || c.category === 'Event' || c.category === 'Stage' || c.cardNumber === 'FFC' || c.name.startsWith('DON!!')
-    ? null : ALIASES[c.name] ?? c.name
 
 /** Every character with prize cards, each with its card count and rarest counted card. */
 function CharacterIndex({ cards, onClose, onPick }: { cards: CardView[]; onClose: () => void; onPick: (name: string) => void }) {
