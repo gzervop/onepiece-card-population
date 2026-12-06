@@ -143,8 +143,8 @@ async function film(tab, seconds, dir, coverAt, voice) {
       '-map', '0:v', '-map', '[aout]']
     : ['-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100']
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-    ...audio, '-shortest', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
-    '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', join(dir, 'video.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] })
+    ...audio, '-shortest', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-vf', 'scale=in_range=full:out_range=tv,format=yuv420p', '-color_range', 'tv', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-movflags', '+faststart', join(dir, 'video.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] })
   const done = new Promise((ok, fail) => ff.on('close', c => (c ? fail(new Error('ffmpeg ' + c)) : ok())))
   for (let f = 0; f < Math.round(FPS * seconds); f++) {
     await tab.evaluate(s => window.seek(s), f / FPS)
