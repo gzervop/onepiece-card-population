@@ -1,5 +1,6 @@
 // Shared by the app and the build (kept free of React so the build scripts can import it).
 export const COLLECTION_PATH = 'collection/'
+export const WISHLIST_PATH = 'wishlist/'
 
 /** A short, stable code for a card id (5 base-36 characters), used in share links. The build checks they are unique. */
 export function cardCode(id: string): string {
