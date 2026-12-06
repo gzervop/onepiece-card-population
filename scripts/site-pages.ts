@@ -249,6 +249,7 @@ function aboutPage(cards: CardView[]): SitePage {
 
       <h2>Sources</h2>
       <p>Event data is read from the official <a href="https://en.onepiece-cardgame.com/events/" rel="noreferrer">events</a> and <a href="https://en.onepiece-cardgame.com/events/list_end.php" rel="noreferrer">past events</a> pages (English version${readText ? `, last read ${readText}` : ''}). Serial print runs come from the numbering on the official card images, and artist names from the credit printed on each card. Upcoming events that are already announced are included.</p>
+      <p id="license">The population figures and event data on OPGrails are free to reuse under the <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noreferrer">Creative Commons Attribution 4.0 (CC BY 4.0)</a> license: credit OPGrails with a link to opgrails.com. This doesn't cover card names and images, which belong to their rights holders.</p>
       <p>OPGrails is an independent fan project. It is not run by or connected to Bandai or the official One Piece Card Game site. Card names and images belong to their rights holders; images load from the official site, and edited previews are labelled on the card.</p>
 
       <h2>Where to start</h2>
