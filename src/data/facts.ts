@@ -19,7 +19,7 @@ export const facts: Fact[] = [
     cardId: 'EB02-006_serial', source: { label: 'Official Finals 26-27 Season 1 side event page', url: EN + 'Finals-2026s1-side.html' } },
   { text: 'The earliest English winner card is the Silver Foil P-001 Luffy from the Super Pre-Release Event in late September 2022. Every player got the regular P-001; only the store winner got the foil.',
     cardId: 'P-001_spr22', source: { label: 'Official event page', url: EN + '2022/officialevents/super_pre-release.php' } },
-  { text: 'Error card: some copies of the 2023 Store Championship winner P-001 Luffy are missing the full stop at the end of the card text. PSA grades them as a separate "Incorrect Text" version, and only 7 had been graded by December 2026.',
+  { text: 'Error card: some copies of the 2023 Store Championship winner P-001 Luffy have an extra line of text after the Rush reminder: "K.O. up to 1 of your opponent\'s Characters with a cost of 5 or less." The normal card stops after Rush. PSA grades them as a separate "Incorrect Text" version, and only 7 had been graded by December 2026.',
     cardId: 'P-001_sc23', source: { label: 'PSA-graded "Incorrect Text" copy (eBay)', url: 'https://www.ebay.co.uk/itm/406302483723' } },
   { text: 'At the 3on3 Cup 2023, teams of three played at 12 venues, and every player on the top two teams also got a serial-numbered card, so each venue gave out six.',
     cardId: 'ST01-006_3on3-win', source: { label: 'Official event page', url: EN + '2023/3on3/' } },

@@ -87,22 +87,26 @@ export const stories = {
       '#onepiececardgame #onepiecetcg #optcg #onepiece #tcg #cardcollector #pullrate #monkeydluffy',
     ].join('\n'),
   },
-  // Source: PSA's separate "Incorrect Text" variety (7 graded as of December 2026, seen by the site owner on
-  // PSA's population report) and the missing full stop as described by the site owner. See facts.ts.
+  // Source: PSA grades a separate "Incorrect Text" variety (7 graded as of December 2026, from PSA's
+  // population report via the site owner); the owner's photo (assets/) shows the extra line. The normal
+  // card ends after the Rush reminder text.
   'P-001_sc23': {
+    image: 'assets/p-001-sc23-incorrect-text.png',
+    // Shown in place of the card next to the fact: the error copy (top) and the normal card (bottom).
+    compare: { image: 'assets/p-001-sc23-compare.png', top: 'Error', bottom: 'Normal' },
     hook: { top: 'Only 7 graded', big: 'ERROR', bottom: 'Can you spot it?' },
     stat: { num: '7', unit: 'graded with<br>the error', count: false },
-    fact: 'Some copies are missing the full stop at the end of the card text. PSA grades them as a separate "Incorrect Text" version.',
-    factSource: 'PSA population report, December 2026',
+    fact: 'The error copy has an extra line: "K.O. up to 1 of your opponent\'s Characters with a cost of 5 or less."',
+    factSource: 'PSA "Incorrect Text" variety · photos of both versions',
     voice: {
-      hook: 'Only seven of these have ever been graded... and it is all because of one tiny dot!',
+      hook: 'Only seven of these have ever been graded... and the error is hiding in the text!',
       card: 'Meet the Store Championship winner P 1 Luffy, from 2023!',
-      fact: 'Some copies are missing the full stop at the end of the card text. P S A grades them as a separate, incorrect text version!',
+      fact: 'Look closely! The error copy adds: K O up to one of your opponent\'s Characters with a cost of five or less. The normal card stops after Rush!',
     },
     caption: [
-      'One missing dot = one of the rarest P-001 Luffys 👀',
+      'Can you spot the error? 👀 Only 7 have been graded',
       '',
-      'Some copies of the 2023 Store Championship winner P-001 Luffy are missing the full stop at the end of the card text. PSA grades them as a separate "Incorrect Text" version, and only 7 had been graded by December 2026.',
+      'Some copies of the 2023 Store Championship winner P-001 Luffy have an extra line of text the card should not have: "K.O. up to 1 of your opponent\'s Characters with a cost of 5 or less." PSA grades them as a separate "Incorrect Text" version.',
       '',
       'Check yours! Population of every One Piece prize card: link in bio 👉 opgrails.com',
       '',

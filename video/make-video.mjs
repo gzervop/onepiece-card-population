@@ -25,6 +25,8 @@ const first = args.date ?? new Date().toISOString().slice(0, 10)
 const count = Number(args.days ?? 1)
 const outRoot = resolve(args.out ?? join(here, 'out'))
 
+const fileImage = file => `data:image/${file.split('.').pop()};base64,${readFileSync(file).toString('base64')}`
+
 /** The card picture as a data URL: a file in public/ (owner/...) or the official image. */
 async function cardImage(url) {
   if (!/^https?:/.test(url)) {
@@ -66,6 +68,11 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 .pop .num{font:400 ${t.stat && t.stat.num.length > 5 ? 110 : 150}px/1 Anton,sans-serif;color:#e8b43c}
 .pop .unit{font:800 40px/1.15 Inter,sans-serif;text-transform:uppercase;text-align:left}
 .fact{position:absolute;left:70px;right:70px;top:960px;padding:46px 50px;border-radius:32px;background:rgba(11,23,36,.82);border:3px solid rgba(232,180,60,.6)}
+.cmp{position:absolute;left:50%;top:230px;width:800px;margin-left:-400px}
+.cmp img{display:block;width:100%;border-radius:22px;box-shadow:0 0 0 4px rgba(232,180,60,.85),0 30px 90px rgba(0,0,0,.65)}
+.cmp b{position:absolute;left:-14px;font:800 34px/1 Inter,sans-serif;text-transform:uppercase;padding:12px 20px;border-radius:30px;background:#e8b43c;color:#0b1724}
+.cmp .l1{top:40px;background:#ff5a4e;color:#fff}.cmp .l2{top:52%}
+.zoom{width:100%;border-radius:14px;border:3px solid #e8b43c;margin:6px 0 22px;background-repeat:no-repeat}
 .fact h3{font:400 54px/1 Pirata,serif;color:#e8b43c;margin-bottom:18px}
 .fact p{font:600 ${factSize}px/1.32 Inter,sans-serif}
 .fact small{display:block;margin-top:20px;font:600 28px/1.3 Inter,sans-serif;color:#a9b4c2}
@@ -81,7 +88,8 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 <div class="cardwrap"><div class="card" id="card"><img id="img" src="${img}"><div class="shine"><i id="shine"></i></div></div></div>
 <div class="info"><div class="label" id="label"><div class="name">${esc(t.name)}</div><div class="sub">${esc(t.cardNumber)} · ${esc(t.variant)}</div></div>
 <div class="pop" id="pop"><div class="num" id="num">${t.stat ? esc(t.stat.num) : 0}</div><div class="unit">${t.stat ? t.stat.unit : t.printRun ? 'given out<br>so far' : t.atLeast ? 'copies or<br>more' : t.population === 1 ? 'copy<br>given out' : 'copies<br>given out'}</div></div></div>
-<div class="fact" id="fact"><h3>Did you know?</h3><p>${esc(t.fact)}</p><small>Source: ${esc(t.factSource)}</small></div>
+${t.compare ? `<div class="cmp" id="cmp"><img src="${fileImage(join(here, t.compare.image))}"><b class="l1">${esc(t.compare.top)}</b><b class="l2">${esc(t.compare.bottom)}</b></div>` : ''}
+<div class="fact" id="fact"${t.compare ? ' style="top:1110px"' : ''}><h3>${t.zoom ? 'Look closer' : 'Did you know?'}</h3>${t.zoom ? `<div class="zoom" style="background-image:url(${img});background-size:${100 / t.zoom.w}% auto;background-position:${t.zoom.w < 1 ? (t.zoom.x / (1 - t.zoom.w)) * 100 : 0}% ${(t.zoom.y / (1 - t.zoom.h)) * 100}%;aspect-ratio:${t.zoom.w} / ${t.zoom.h * (t.ratio ?? 1.4227)}"></div>` : ''}<p>${esc(t.fact)}</p><small>Source: ${esc(t.factSource)}</small></div>
 <div class="cta" id="cta"><div class="q">How rare are your cards?</div><div class="site">OPGRAILS.COM</div><div class="bio">Link in bio</div></div>
 <script>
 window.setup = () => {
@@ -113,6 +121,12 @@ track('card', [[0, pos(1920, .7, 8)], [c, pos(1920, .7, 8)], [c + 0.6, pos(mid -
 track('shine', [[0, { left: '-60%' }], [c + 1, { left: '-60%' }, 'ease-in-out'], [c + 1.9, { left: '130%' }], [e + 0.1, { left: '-60%' }, 'ease-in-out'], [e + 1, { left: '130%' }], [D, { left: '130%' }]])
 track('label', [[0, low(40)], [c + 0.6, low(40)], [c + 1.1, show], [f - 0.1, show], [f + 0.2, off], [D, off]])
 track('pop', [[0, low(40)], [c + 1, low(40)], [c + 1.5, show], [f - 0.1, show], [f + 0.2, off], [D, off]])
+if (${!!t.compare}) {
+  track('cmp', [[0, low(60)], [f + 0.2, low(60)], [f + 0.7, show], [e - 0.2, show], [e + 0.1, off], [D, off]])
+  anims.find(a => a.effect.target.id === 'card').cancel()
+  anims.splice(anims.findIndex(a => a.effect.target.id === 'card'), 1)
+  track('card', [[0, pos(1920, .7, 8)], [c, pos(1920, .7, 8)], [c + 0.6, pos(mid - 30, 1.03, -2)], [c + 0.9, pos(mid, 1, 0), 'ease-in-out'], [f, { ...pos(mid - 12, 1.035, 0), opacity: 1 }], [f + 0.3, { ...pos(mid - 12, 1.035, 0), opacity: 0 }], [e, { ...pos(up, small, 0), opacity: 0 }], [e + 0.5, { ...pos(up, small, 0), opacity: 1 }], [D, { ...pos(up, small, 0), opacity: 1 }]])
+}
 track('fact', [[0, low(60)], [f + 0.3, low(60)], [f + 0.8, show], [e - 0.2, show], [e + 0.1, off], [D, off]])
 // The end screen: where to see it.
 track('cta', [[0, low(50)], [e + 0.1, low(50)], [e + 0.6, show], [D, show]])
@@ -188,7 +202,7 @@ const clipsFor = (v, at) => (v.file ? Object.entries(at).map(([id, t]) => ({ fil
 async function render(browser, date, card, dir) {
   const t = videoText(card)
   // --placeholder: when the official image can't be downloaded (testing offline), use one from the site.
-  const img = await cardImage(t.imageUrl).catch(e => { if (args.placeholder) return cardImage('owner/csw1-01.webp'); throw e })
+  const img = t.image ? fileImage(join(here, t.image)) : await cardImage(t.imageUrl).catch(e => { if (args.placeholder) return cardImage('owner/csw1-01.webp'); throw e })
   const tab = await browser.newPage({ viewport: { width: W, height: H } })
   mkdirSync(dir, { recursive: true })
   const lines = voiceLines(t)
