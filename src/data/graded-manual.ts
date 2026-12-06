@@ -92,4 +92,13 @@ export const gradedManual: Record<string, ManualGraded[]> = {
   'OP13-119_tc-mar26': [{ grader: 'PSA', total: 169, g10: 155, g9: 14, checked: '2026-12-06' }],
   'OP14-120_rs1': [{ grader: 'PSA', total: 320, g10: 290, g9: 29, checked: '2026-12-06' }],
   'TROPHY_ff-na': [{ grader: 'PSA', total: 1, g10: 1, g9: 0, checked: '2026-12-06' }],
+  // Regionals 26-27 Vol.1 Champion and Finalist sets (PSA 'Regionals Pack 2026 Season 1'; its plain versions aren't on the site)
+  'ST12-003_C': [{ grader: 'PSA', total: 20, g10: 18, g9: 2, checked: '2026-12-06' }],
+  'ST12-003_F': [{ grader: 'PSA', total: 299, g10: 229, g9: 68, checked: '2026-12-06' }],
+  'OP12-071_C': [{ grader: 'PSA', total: 19, g10: 18, g9: 1, checked: '2026-12-06' }],
+  'OP12-071_F': [{ grader: 'PSA', total: 250, g10: 198, g9: 51, checked: '2026-12-06' }],
+  'OP12-089_C': [{ grader: 'PSA', total: 21, g10: 20, g9: 0, checked: '2026-12-06' }],
+  'OP12-089_F': [{ grader: 'PSA', total: 182, g10: 160, g9: 21, checked: '2026-12-06' }],
+  'OP07-113_C1': [{ grader: 'PSA', total: 24, g10: 19, g9: 5, checked: '2026-12-06' }],
+  'OP07-113_F1': [{ grader: 'PSA', total: 574, g10: 471, g9: 82, checked: '2026-12-06' }],
 }
