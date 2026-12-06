@@ -803,7 +803,7 @@ export default function App() {
         <FactsPanel onPick={openCard} />
       </main>
       {showInfo && <InfoPanel onClose={() => setShowInfo(false)} onPick={openCard} />}
-      {showChars && <CharacterIndex cards={pool} onClose={() => setShowChars(false)} onPick={name => { setF(prev => ({ ...prev, character: name, sort: 'rarest' })); setShowChars(false) }} />}
+      {showChars && <CharacterIndex cards={pool} onClose={() => setShowChars(false)} onPick={name => { setF(prev => ({ ...prev, character: name, sort: 'rarest' })); setShowChars(false); setShowFilters(false) }} />}
       {open && <Detail key={open.id} card={open} onClose={closeCard} onPick={openCard} />}
     </>
   )
