@@ -91,11 +91,11 @@ window.seek(0)
 
 /** Scene starts from the length of each voice line (seconds), with room to read and breathe. */
 export function introTimes(d) {
-  const L = Math.max(3.2, 0.3 + d.q + 0.5)
-  const F = L + Math.max(3, 0.4 + d.logo + 0.5)
-  const P = F + Math.max(3.6, 0.5 + d.stats + 0.5)
-  const C = P + Math.max(4, 0.4 + d.points + 0.5)
-  const D = C + Math.max(3.4, 0.4 + d.cta + 0.9)
+  const L = Math.max(2.8, 0.3 + d.q + 0.3)
+  const F = L + Math.max(2.6, 0.4 + d.logo + 0.3)
+  const P = F + Math.max(3.2, 0.5 + d.stats + 0.3)
+  const C = P + Math.max(3.6, 0.4 + d.points + 0.3)
+  const D = C + Math.max(3.2, 0.4 + d.cta + 0.7)
   const at = { q: 0.3, logo: L + 0.4, stats: F + 0.5, points: P + 0.4, cta: C + 0.4 }
   return { S: { L, F, P, C, D }, at, D }
 }

@@ -139,7 +139,7 @@ async function film(tab, seconds, dir, coverAt, voice) {
   const audio = clips.length
     ? [...clips.flatMap(c => ['-i', c.file]), '-filter_complex',
       clips.map((c, i) => `[${i + 1}:a]adelay=delays=${Math.round(c.at * 1000)}:all=1[a${i}]`).join(';') + ';' +
-      clips.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${clips.length}:normalize=0,aresample=44100,apad[aout]`,
+      clips.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${clips.length}:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,apad[aout]`,
       '-map', '0:v', '-map', '[aout]']
     : ['-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100']
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
@@ -176,10 +176,10 @@ function speakLines(lines, dir) {
 
 /** Scene starts for a daily video from its voice line lengths. */
 function dailyTimes(d) {
-  const c = Math.max(2.6, 0.3 + d.hook + 0.4)
-  const f = c + Math.max(3.8, 0.5 + d.card + 0.7)
-  const e = f + Math.max(3.4, 0.5 + d.fact + 0.6)
-  const D = e + Math.max(2.8, 0.3 + d.cta + 0.8)
+  const c = Math.max(2.2, 0.3 + d.hook + 0.25)
+  const f = c + Math.max(3.4, 0.5 + d.card + 0.4)
+  const e = f + Math.max(3, 0.5 + d.fact + 0.4)
+  const D = e + Math.max(2.6, 0.3 + d.cta + 0.7)
   return { S: { c, f, e, D }, at: { hook: 0.3, card: c + 0.5, fact: f + 0.5, cta: e + 0.3 }, D }
 }
 
