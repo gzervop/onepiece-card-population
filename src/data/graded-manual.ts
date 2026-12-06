@@ -78,4 +78,10 @@ export const gradedManual: Record<string, ManualGraded[]> = {
   'OP15-039_ff': [{ grader: 'PSA', total: 21, g10: 19, g9: 2, checked: '2026-12-06' }],
   'OP11-040_egb26': [{ grader: 'PSA', total: 67, g10: 62, g9: 4, checked: '2026-12-06' }],
   'OP10-042_ff': [{ grader: 'PSA', total: 101, g10: 97, g9: 4, checked: '2026-12-06' }],
+  // Coliseum, Treasure Cup, Luffy serial, CS 26-27 trophy cards
+  'OP14-060_ff': [{ grader: 'PSA', total: 27, g10: 26, g9: 1, checked: '2026-12-06' }],
+  'OP15-060_tc-may26': [{ grader: 'PSA', total: 111, g10: 91, g9: 18, checked: '2026-12-06' }],
+  'EB04-061_serial': [{ grader: 'PSA', total: 101, g10: 95, g9: 5, checked: '2026-12-06' }],
+  'OP14-069_3rd': [{ grader: 'PSA', total: 1, g10: 1, g9: 0, checked: '2026-12-06' }],
+  'OP14-069_1st': [{ grader: 'PSA', total: 1, g10: 1, g9: 0, checked: '2026-12-06' }],
 }
