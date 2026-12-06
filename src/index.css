@@ -428,3 +428,25 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
   .grid.phone-cols-4 .versions .v-n{font-size:13px}
   .grid.phone-cols-3 .img-badge,.grid.phone-cols-4 .img-badge{left:4px;bottom:4px;padding:1px 6px;font-size:9.5px;white-space:nowrap}
 }
+
+/* Grid loads in batches */
+.more{display:flex;justify-content:center;padding:8px 0 24px}
+.more .link{min-height:44px;font-size:15px}
+
+/* Search in the results bar on phones and tablets (the sidebar search is inside the Filters panel there) */
+.bar-search{display:none}
+@media(max-width:900px){
+  .bar .bar-search{display:block;order:-1;flex:1 1 100%;width:100%;margin:0;background:var(--card)}
+}
+
+/* Phones: compact header so cards show on the first screen */
+@media(max-width:600px){
+  .top{padding:14px 0 30px}
+  .head{align-items:center;gap:10px}
+  .wheel{width:34px;margin-top:0}
+  .kicker{display:none}
+  h1{font-size:34px;margin:0 0 2px}
+  .lede{font-size:13px;line-height:1.35;max-width:32ch}
+  .waves{height:22px}
+  .layout{padding-top:10px}
+}
