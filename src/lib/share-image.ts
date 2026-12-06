@@ -1,0 +1,96 @@
+// Draws a 1200×630 share picture of a list's three rarest cards, for the phone share sheet
+// and for download. The grid thumbnails are served from this site, so the canvas can be exported.
+
+export interface ShareCard { name: string; cardNumber: string; variant: string; copies: string; img: string | null }
+
+const W = 1200, H = 630
+
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise(res => {
+    const i = new Image()
+    i.crossOrigin = 'anonymous'
+    i.onload = () => res(i)
+    i.onerror = () => res(null)
+    i.src = src
+  })
+}
+
+function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r)
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath()
+}
+
+function fit(g: CanvasRenderingContext2D, text: string, max: number): string {
+  if (g.measureText(text).width <= max) return text
+  let t = text
+  while (t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1)
+  return t + '…'
+}
+
+/** Returns a PNG of the picture, or null where the browser can't draw or export it. */
+export async function shareImage(title: string, subtitle: string, cards: ShareCard[]): Promise<Blob | null> {
+  const canvas = document.createElement('canvas')
+  canvas.width = W; canvas.height = H
+  const g = canvas.getContext('2d')
+  if (!g) return null
+  try { await document.fonts?.ready } catch { /* fonts unavailable */ }
+  const bg = g.createLinearGradient(0, 0, 0, H)
+  bg.addColorStop(0, '#0d2a4a'); bg.addColorStop(1, '#173f66')
+  g.fillStyle = bg; g.fillRect(0, 0, W, H)
+  // Gold frame and wave
+  g.strokeStyle = 'rgba(242,182,90,.55)'; g.lineWidth = 4; roundRect(g, 14, 14, W - 28, H - 28, 22); g.stroke()
+  g.fillStyle = 'rgba(47,127,181,.35)'
+  g.beginPath(); g.moveTo(0, H - 70)
+  for (let x = 0; x <= W; x += 40) g.lineTo(x, H - 70 + Math.sin(x / 90) * 12)
+  g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill()
+
+  // Text, left
+  const left = 56
+  g.fillStyle = '#ffd98a'; g.font = '600 22px Inter, system-ui, sans-serif'
+  g.fillText('OPGRAILS · ONE PIECE PRIZE CARDS', left, 78)
+  g.fillStyle = '#fff8e8'; g.font = "400 64px 'Pirata One', Georgia, serif"
+  const lines: string[] = []
+  for (const word of title.split(' ')) {
+    const last = lines[lines.length - 1]
+    if (last !== undefined && g.measureText(last + ' ' + word).width < 420) lines[lines.length - 1] = last + ' ' + word
+    else lines.push(word)
+  }
+  lines.slice(0, 3).forEach((ln, i) => g.fillText(fit(g, ln, 440), left, 160 + i * 66))
+  g.fillStyle = '#fdf3dc'; g.font = '500 26px Inter, system-ui, sans-serif'
+  subtitle.split('\n').slice(0, 3).forEach((ln, i) => g.fillText(fit(g, ln, 440), left, 160 + Math.min(lines.length, 3) * 66 + 20 + i * 36))
+  g.fillStyle = '#ffd98a'; g.font = '600 24px Inter, system-ui, sans-serif'
+  g.fillText('opgrails.com', left, H - 40)
+
+  // Three cards, right, fanned
+  const imgs = await Promise.all(cards.slice(0, 3).map(c => c.img ? loadImage(c.img) : Promise.resolve(null)))
+  const ch = 400, cw = Math.round(ch * 5 / 7)
+  const slots = [{ x: 560, y: 120, r: -0.07 }, { x: 900, y: 120, r: 0.07 }, { x: 730, y: 92, r: 0 }]
+  const order = cards.length >= 3 ? [1, 2, 0] : cards.map((_, i) => i)
+  for (const i of order) {
+    const c = cards[i]; if (!c) continue
+    const s = cards.length === 1 ? { x: 730, y: 92, r: 0 } : cards.length === 2 ? [{ x: 610, y: 110, r: -0.05 }, { x: 850, y: 110, r: 0.05 }][i] : slots[[2, 0, 1][i]]
+    g.save()
+    g.translate(s.x + cw / 2, s.y + ch / 2); g.rotate(s.r); g.translate(-cw / 2, -ch / 2)
+    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 28; g.shadowOffsetY = 10
+    roundRect(g, 0, 0, cw, ch, 16); g.fillStyle = '#f5eedc'; g.fill()
+    g.shadowColor = 'transparent'
+    const img = imgs[i]
+    g.save(); roundRect(g, 0, 0, cw, ch, 16); g.clip()
+    if (img) g.drawImage(img, 0, 0, cw, ch)
+    else {
+      g.fillStyle = '#2a1d10'; g.textAlign = 'center'
+      g.font = "400 44px Anton, Impact, sans-serif"; g.fillText(fit(g, c.cardNumber, cw - 24), cw / 2, ch / 2 - 10)
+      g.font = '500 22px Inter, system-ui, sans-serif'; g.fillText(fit(g, c.variant, cw - 24), cw / 2, ch / 2 + 28)
+    }
+    g.restore()
+    // Copies badge
+    g.textAlign = 'center'; g.font = '700 22px Inter, system-ui, sans-serif'
+    const label = c.copies
+    const bw = g.measureText(label).width + 28
+    roundRect(g, cw / 2 - bw / 2, ch - 22, bw, 40, 20); g.fillStyle = '#b3261e'; g.fill()
+    g.fillStyle = '#fff'; g.fillText(label, cw / 2, ch + 6)
+    g.restore()
+  }
+  g.textAlign = 'left'
+  try { return await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/png')) } catch { return null }
+}

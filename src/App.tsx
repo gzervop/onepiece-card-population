@@ -9,7 +9,8 @@ import { buildCards, eventMonths, type CardView, type ObtainLine } from './lib/p
 import { gradedFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
-import { COLLECTION_PATH, CollectionContext, cardCode, readShared, shareHash, useCollection, useCollectionState } from './lib/collection'
+import { shareImage } from './lib/share-image'
+import { COLLECTION_PATH, WISHLIST_PATH, ListsContext, cardCode, readShared, shareHash, useLists, useListsState, type ListKind } from './lib/collection'
 
 const MIRROR = mirrored as Record<string, string>
 /** Small WebP copies for the grid (made at deploy time); cards without one use the full image. */
@@ -34,7 +35,13 @@ const BY_PATH = new Map(ALL_CARDS.map(c => [cardPath(c), c]))
 const BY_ID = new Map(ALL_CARDS.map(c => [c.id, c]))
 const BY_CODE = new Map(ALL_CARDS.map(c => [cardCode(c.id), c.id]))
 const COLLECTION_HREF = ROOT + COLLECTION_PATH
-const onCollectionPage = () => location.pathname === COLLECTION_HREF || location.pathname === COLLECTION_HREF.slice(0, -1)
+const WISHLIST_HREF = ROOT + WISHLIST_PATH
+const LIST_HREF: Record<ListKind, string> = { collection: COLLECTION_HREF, wishlist: WISHLIST_HREF }
+/** Which list page this address is, if any. */
+const listPageFromUrl = (): ListKind | null => {
+  const p = location.pathname.replace(/\/?$/, '/')
+  return p === COLLECTION_HREF ? 'collection' : p === WISHLIST_HREF ? 'wishlist' : null
+}
 const cardFromUrl = () => { const p = location.pathname; return p.startsWith(ROOT) ? BY_PATH.get(p.slice(ROOT.length).replace(/\/?$/, '/')) ?? null : null }
 /** Today's date (local), for leaving out upcoming events. */
 const TODAY = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })()
@@ -582,28 +589,45 @@ const pickHandler = (c: CardView, onOpen: (c: CardView) => void) => (e: React.Mo
   e.preventDefault(); onOpen(c)
 }
 
-/** The card panel's collection button, with a link to the collection page. */
+/** The card panel's collection and wishlist buttons, with links to both pages. */
 function DetailOwn({ id }: { id: string }) {
-  const col = useCollection()
-  const on = col.has(id)
+  const l = useLists()
+  const own = l.collection.has(id), want = l.wishlist.has(id)
   return (
     <div className="d-own">
-      <button className={`own-wide${on ? ' on' : ''}`} aria-pressed={on} onClick={() => col.toggle(id)}>{on ? '✓ In my collection' : '+ Add to my collection'}</button>
-      {col.ids.size > 0 && <a href={COLLECTION_HREF}>My collection ({col.ids.size})</a>}
+      <button className={`own-wide${own ? ' on' : ''}`} aria-pressed={own} onClick={() => l.collection.toggle(id)}>{own ? '✓ In my collection' : '+ Add to my collection'}</button>
+      {!own && <button className={`wish-wide${want ? ' on' : ''}`} aria-pressed={want} onClick={() => l.wishlist.toggle(id)}>{want ? '♥ On my wishlist' : '♡ Add to wishlist'}</button>}
+      <span className="d-own-links">
+        {l.collection.ids.size > 0 && <a href={COLLECTION_HREF}>My collection ({l.collection.ids.size})</a>}
+        {l.wishlist.ids.size > 0 && <a href={WISHLIST_HREF}>Wishlist ({l.wishlist.ids.size})</a>}
+      </span>
     </div>
   )
 }
 
+const cardLabel = (id: string) => { const c = BY_ID.get(id); return c ? `${c.name} ${c.cardNumber} ${c.variant}` : 'this card' }
+
 /** Adds a card to (or removes it from) the visitor's collection. */
 function OwnButton({ id, compact = false }: { id: string; compact?: boolean }) {
-  const col = useCollection()
-  const on = col.has(id)
-  const name = BY_ID.get(id)
-  const what = name ? `${name.name} ${name.cardNumber} ${name.variant}` : 'this card'
+  const l = useLists()
+  const on = l.collection.has(id)
   return (
-    <button className={`own${on ? ' on' : ''}${compact ? ' own-sm' : ''}`} aria-pressed={on} onClick={e => { e.preventDefault(); e.stopPropagation(); col.toggle(id) }}
-      title={on ? 'In your collection. Tap to remove' : 'Add to your collection'} aria-label={on ? `Remove ${what} from your collection` : `Add ${what} to your collection`}>
+    <button className={`own${on ? ' on' : ''}${compact ? ' own-sm' : ''}`} aria-pressed={on} onClick={e => { e.preventDefault(); e.stopPropagation(); l.collection.toggle(id) }}
+      title={on ? 'In your collection. Tap to remove' : 'Add to your collection'} aria-label={on ? `Remove ${cardLabel(id)} from your collection` : `Add ${cardLabel(id)} to your collection`}>
       <span aria-hidden="true">{on ? '✓' : '+'}</span>
+    </button>
+  )
+}
+
+/** Adds a card to (or removes it from) the visitor's wishlist. Hidden once the card is in the collection. */
+function WishButton({ id, compact = false }: { id: string; compact?: boolean }) {
+  const l = useLists()
+  if (l.collection.has(id)) return null
+  const on = l.wishlist.has(id)
+  return (
+    <button className={`wish${on ? ' on' : ''}${compact ? ' wish-sm' : ''}`} aria-pressed={on} onClick={e => { e.preventDefault(); e.stopPropagation(); l.wishlist.toggle(id) }}
+      title={on ? 'On your wishlist. Tap to remove' : 'Add to your wishlist'} aria-label={on ? `Remove ${cardLabel(id)} from your wishlist` : `Add ${cardLabel(id)} to your wishlist`}>
+      <span aria-hidden="true">{on ? '♥' : '♡'}</span>
     </button>
   )
 }
@@ -624,7 +648,7 @@ function CardTile({ c, f, onOpen }: { c: CardView; f: Filters; onOpen: (c: CardV
         {(() => { const src = [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])]; return <span className="from" title={src.join('\n')}>{src.join('; ')}</span> })()}
       </div>
     </a>
-    <OwnButton id={c.id} />
+    <span className="tile-btns"><OwnButton id={c.id} /><WishButton id={c.id} /></span>
     </>
   )
 }
@@ -657,6 +681,7 @@ function ArtGroupTile({ cards, f, onOpen }: { cards: CardView[]; f: Filters; onO
               <span className="v-desc">{[...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])].join('; ') || c.description}</span>
               <b className="v-n">{c.population === null && c.estimate ? `≈${c.estimate.mid.toLocaleString()}` : `${fmt(c.population)}${c.partial && c.population !== null ? '+' : ''}`}</b>
             </a>
+            <WishButton id={c.id} compact />
             <OwnButton id={c.id} compact />
           </li>
         ))}
@@ -692,9 +717,129 @@ function useBackCloses(name: string, isOpen: boolean, close: () => void) {
 /** Rarest first: counted copies, else the estimate; unknown last. */
 const rarity = (c: CardView) => c.population ?? c.estimate?.mid ?? Infinity
 
-/** "My Personal Collection": the visitor's own cards, or a collection someone shared by link. */
-function CollectionPage({ f, onOpen }: { f: Filters; onOpen: (c: CardView) => void }) {
-  const col = useCollection()
+/** Collection progress: how many of each kind of prize card are in a list, out of all there are. */
+const PROGRESS_ALWAYS: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art']
+const VARIANT_TOTALS = new Map<Variant, number>()
+for (const c of ALL_CARDS) VARIANT_TOTALS.set(c.variant, (VARIANT_TOTALS.get(c.variant) ?? 0) + 1)
+function Progress({ cards }: { cards: CardView[] }) {
+  const have = new Map<Variant, number>()
+  for (const c of cards) have.set(c.variant, (have.get(c.variant) ?? 0) + 1)
+  const rows = VARIANTS.filter(v => PROGRESS_ALWAYS.includes(v) || have.has(v))
+    .sort((a, b) => Number(PROGRESS_ALWAYS.includes(b)) - Number(PROGRESS_ALWAYS.includes(a)))
+  return (
+    <ul className="progress" aria-label="Collection progress">
+      {rows.map(v => {
+        const n = have.get(v) ?? 0, total = VARIANT_TOTALS.get(v) ?? 0
+        return (
+          <li key={v} className={n === total && total > 0 ? 'done' : ''}>
+            <span className="pg-label">{SHORT_VARIANT[v] ?? v}</span>
+            <span className="pg-n"><b>{n}</b>/{total}</span>
+            <span className="pg-bar" aria-hidden="true"><span style={{ width: `${total ? (n / total) * 100 : 0}%` }} /></span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Cards ranked rarest first across the site, for "rarer than X%" facts. */
+const RANKED = ALL_CARDS.filter(c => rarity(c) !== Infinity).sort((a, b) => rarity(a) - rarity(b))
+
+/** Facts about cards in a collection: hand-written facts first, then ones worked out from the counts. */
+function collectionFacts(cards: CardView[]): { text: string; card?: CardView }[] {
+  const ids = new Set(cards.map(c => c.id))
+  const out: { text: string; card?: CardView }[] = FACTS.filter(f => f.cardId && ids.has(f.cardId)).map(f => ({ text: f.text, card: BY_ID.get(f.cardId!) }))
+  const rarest = cards.find(c => rarity(c) !== Infinity)
+  if (rarest) {
+    const rarer = RANKED.filter(c => rarity(c) < rarity(rarest)).length
+    const pct = Math.floor((1 - (rarer + 1) / RANKED.length) * 100)
+    if (pct > 0) out.push({ text: `Your ${rarest.name} ${rarest.cardNumber} ${rarest.variant} is rarer than ${pct}% of the ${RANKED.length.toLocaleString()} prize cards counted on OPGrails.`, card: rarest })
+  }
+  const groups = groupByArt(ALL_CARDS).filter(g => g.length > 1)
+  for (const g of groups) {
+    const n = g.filter(c => ids.has(c.id)).length
+    if (n > 0) out.push({ text: `You have ${n} of the ${g.length} versions with the ${g[0].name} ${g[0].cardNumber} artwork${n === g.length ? ': the full set!' : '.'}`, card: g[0] })
+  }
+  const events = new Set(cards.flatMap(c => c.obtain.map(o => o.event.id)))
+  if (events.size > 1) out.push({ text: `Your cards were given out at ${events.size} different events.` })
+  return out
+}
+
+/** Cards to look for next: other versions of artworks you have, then your favourite character, then the most common Top 8. */
+function suggestions(cards: CardView[]): { card: CardView; why: string }[] {
+  const ids = new Set(cards.map(c => c.id))
+  const seen = new Set<string>()
+  const out: { card: CardView; why: string }[] = []
+  const add = (c: CardView, why: string) => { if (!ids.has(c.id) && !seen.has(c.id)) { seen.add(c.id); out.push({ card: c, why }) } }
+  const easiest = (a: CardView, b: CardView) => rarity(b) - rarity(a)
+  for (const g of groupByArt(ALL_CARDS)) {
+    if (g.length > 1 && g.some(c => ids.has(c.id))) for (const c of [...g].sort(easiest)) add(c, `Completes your ${c.name} ${c.cardNumber} artwork`)
+  }
+  const chars = new Map<string, number>()
+  for (const c of cards) chars.set(c.name, (chars.get(c.name) ?? 0) + 1)
+  const fav = [...chars].sort((a, b) => b[1] - a[1])[0]?.[0]
+  if (fav) for (const c of ALL_CARDS.filter(c => c.name === fav).sort(easiest)) add(c, `More ${fav}, your most collected character`)
+  for (const c of ALL_CARDS.filter(c => c.variant === 'Top 8 alt art').sort(easiest)) add(c, 'One of the easier Top 8 cards to find')
+  return out.filter(x => rarity(x.card) !== Infinity).slice(0, 12)
+}
+
+/** A fact about the collection and a card to look for next, each with a button for another. */
+function Insights({ cards, mine, onOpen }: { cards: CardView[]; mine: boolean; onOpen: (c: CardView) => void }) {
+  const facts = collectionFacts(cards)
+  const tips = mine ? suggestions(cards) : []
+  const [fi, setFi] = useState(0)
+  const [ti, setTi] = useState(0)
+  if (!facts.length && !tips.length) return null
+  const fact = facts[fi % Math.max(facts.length, 1)]
+  const tip = tips[ti % Math.max(tips.length, 1)]
+  return (
+    <div className="insights">
+      {fact && (
+        <section className="ins">
+          <h3>Did you know?</h3>
+          <p>{fact.text}</p>
+          <div className="ins-foot">
+            {fact.card && <a href={cardHref(fact.card)} onClick={pickHandler(fact.card, onOpen)}>See the card</a>}
+            {facts.length > 1 && <button className="link" onClick={() => setFi(i => i + 1)}>Another fact</button>}
+          </div>
+        </section>
+      )}
+      {tip && (
+        <section className="ins ins-tip">
+          <h3>Missing from your collection</h3>
+          <div className="tip">
+            <a className="tip-img" href={cardHref(tip.card)} onClick={pickHandler(tip.card, onOpen)}><CardImage card={tip.card} /></a>
+            <div className="tip-body">
+              <a className="tip-name" href={cardHref(tip.card)} onClick={pickHandler(tip.card, onOpen)}>{tip.card.name} {tip.card.cardNumber}</a>
+              <span className="tip-meta">{tip.card.variant} · {fmt(tip.card.population ?? tip.card.estimate?.mid ?? null)}{tip.card.population === null ? ' (estimate)' : ''} copies</span>
+              <span className="tip-why">{tip.why}</span>
+              <span className="tip-btns"><WishButton id={tip.card.id} /><OwnButton id={tip.card.id} />{tips.length > 1 && <button className="link" onClick={() => setTi(i => i + 1)}>Another</button>}</span>
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
+
+const LIST_TEXT: Record<ListKind, { mine: string; theirs: (n: string) => string; add: string; empty: string; shareTitle: (n: string) => string }> = {
+  collection: {
+    mine: 'My Personal Collection', theirs: n => `${n}'s collection`, add: 'to my collection',
+    empty: 'No cards yet. Tap + on any card, or “Add to my collection” in a card’s panel, to start your collection.',
+    shareTitle: n => n ? `${n}'s One Piece prize card collection` : 'My One Piece prize card collection',
+  },
+  wishlist: {
+    mine: 'My Wishlist', theirs: n => `${n}'s wishlist`, add: 'to my wishlist',
+    empty: 'Your wishlist is empty. Tap ♡ on any card you want, or “Add to wishlist” in a card’s panel.',
+    shareTitle: n => n ? `${n}'s One Piece prize card wishlist` : 'My One Piece prize card wishlist',
+  },
+}
+
+/** The visitor's collection or wishlist, or one someone shared by link. */
+function ListPage({ kind, f, onOpen }: { kind: ListKind; f: Filters; onOpen: (c: CardView) => void }) {
+  const l = useLists()
+  const list = l[kind]
+  const text = LIST_TEXT[kind]
   const [hash, setHash] = useState(() => location.hash)
   useEffect(() => {
     const on = () => setHash(location.hash)
@@ -702,59 +847,95 @@ function CollectionPage({ f, onOpen }: { f: Filters; onOpen: (c: CardView) => vo
     return () => window.removeEventListener('hashchange', on)
   }, [])
   const shared = readShared(hash, BY_CODE)
-  const ids = shared ? shared.ids : [...col.ids]
+  const ids = shared ? shared.ids : [...list.ids]
   const cards = ids.map(id => BY_ID.get(id)).filter((c): c is CardView => !!c).sort((a, b) => rarity(a) - rarity(b) || a.cardNumber.localeCompare(b.cardNumber))
   const rarest = cards.find(c => rarity(c) !== Infinity)
   const chars = new Map<string, number>()
   for (const c of cards) chars.set(c.name, (chars.get(c.name) ?? 0) + 1)
   const topChar = [...chars].sort((a, b) => b[1] - a[1])[0]
-  const link = location.origin + COLLECTION_HREF + shareHash(cards.map(c => c.id), col.name)
+  const link = location.origin + LIST_HREF[kind] + shareHash(cards.map(c => c.id), l.name)
   const [note, setNote] = useState('')
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setNote('Link copied') } catch { setNote('Copy the link below') }
     setTimeout(() => setNote(''), 2500)
   }
-  const share = async () => {
-    const title = col.name.trim() ? `${col.name.trim()}'s One Piece prize card collection` : 'My One Piece prize card collection'
-    if (navigator.share) { try { await navigator.share({ title, text: `${cards.length} prize cards on OPGrails`, url: link }) } catch { /* closed */ } }
-    else copy()
+  const who = l.name.trim()
+  const copiesOf = (c: CardView) => c.population !== null ? `${fmt(c.population)}${c.partial ? '+' : ''} ${c.population === 1 ? 'copy' : 'copies'}` : c.estimate ? `≈${c.estimate.mid.toLocaleString()} copies` : 'count unknown'
+  const message = kind === 'collection'
+    ? `Check out my One Piece prize card collection on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}${rarest ? `, including ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${copiesOf(rarest)} given out)` : ''}.`
+    : `Check out my One Piece prize card wishlist on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'} I'm hunting${rarest ? `, rarest ${rarest.name} ${rarest.cardNumber} (${copiesOf(rarest)})` : ''}.`
+  /** A picture of the three rarest cards, for the share sheet and for download. */
+  const picture = () => {
+    const have = (v: Variant) => cards.filter(c => c.variant === v).length
+    const sub = kind === 'collection'
+      ? [`${cards.length} prize ${cards.length === 1 ? 'card' : 'cards'}`, `Top 8: ${have('Top 8 alt art')}/${VARIANT_TOTALS.get('Top 8 alt art') ?? 0} · Top 16: ${have('Top 16 alt art')}/${VARIANT_TOTALS.get('Top 16 alt art') ?? 0}`, 'Three rarest shown']
+      : [`${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted`, 'Three rarest shown']
+    const title = kind === 'collection' ? (who ? `${who}'s collection` : 'My collection') : (who ? `${who}'s wishlist` : 'My wishlist')
+    return shareImage(title, sub.join('\n'), cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })))
   }
-  const missing = shared ? cards.filter(c => !col.has(c.id)).length : 0
-  const title = shared ? `${shared.name || 'A collector'}'s collection` : 'My Personal Collection'
+  const fileName = `opgrails-${kind}.png`
+  const share = async () => {
+    if (!navigator.share) { copy(); return }
+    const blob = await picture()
+    const file = blob && new File([blob], fileName, { type: 'image/png' })
+    const data: ShareData = { title: text.shareTitle(who), text: `${message}\n${link}`, ...(file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : { url: link }) }
+    try { await navigator.share(data) } catch { /* closed */ }
+  }
+  const download = async () => {
+    const blob = await picture()
+    if (!blob) { setNote('Your browser could not make the picture'); return }
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob); a.download = fileName; a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+  }
+  const copyMessage = async () => {
+    try { await navigator.clipboard.writeText(`${message}\n${link}`); setNote('Message copied') } catch { setNote('Copy the link below') }
+    setTimeout(() => setNote(''), 2500)
+  }
+  const missing = shared ? cards.filter(c => !list.has(c.id) && !(kind === 'wishlist' && l.collection.has(c.id))).length : 0
+  const other: ListKind = kind === 'collection' ? 'wishlist' : 'collection'
   return (
     <main className="wrap collection">
       <div className="col-head">
         <div>
-          <h2>{title}</h2>
+          <h2>{shared ? text.theirs(shared.name || 'A collector') : text.mine}</h2>
           <p className="col-stats">
             {cards.length} {cards.length === 1 ? 'card' : 'cards'}
             {rarest && <> · rarest: <b>{rarest.name} {rarest.cardNumber}</b>, {fmt(rarest.population ?? rarest.estimate?.mid ?? null)}{rarest.population === null ? ' (estimate)' : ''} {rarity(rarest) === 1 ? 'copy' : 'copies'}</>}
             {topChar && topChar[1] > 1 && <> · most: {topChar[0]} ({topChar[1]})</>}
           </p>
         </div>
-        <a className="link" href={ROOT}>← All cards</a>
+        <nav className="col-nav">
+          <a className="link" href={ROOT}>← All cards</a>
+          {!shared && <a className="link" href={LIST_HREF[other]}>{other === 'wishlist' ? `♡ Wishlist (${l.wishlist.ids.size})` : `★ My collection (${l.collection.ids.size})`}</a>}
+        </nav>
       </div>
+      {kind === 'collection' && cards.length > 0 && <Progress cards={cards} />}
+      {kind === 'collection' && cards.length > 0 && <Insights cards={cards} mine={!shared} onOpen={onOpen} />}
       {shared ? (
         <div className="col-actions">
-          {missing > 0 && <button className="own-wide" onClick={() => col.addAll(cards.map(c => c.id))}>+ Add {missing === cards.length ? 'all' : `the ${missing} I don't have`} to my collection</button>}
-          <a className="chip" href={COLLECTION_HREF} onClick={() => setHash('')}>View my collection ({col.ids.size})</a>
+          {missing > 0 && <button className="own-wide" onClick={() => list.addAll(cards.map(c => c.id))}>+ Add {missing === cards.length ? 'all' : `the ${missing} I don't have`} {text.add}</button>}
+          <a className="chip" href={LIST_HREF[kind]} onClick={() => setHash('')}>{kind === 'collection' ? `View my collection (${list.ids.size})` : `View my wishlist (${list.ids.size})`}</a>
         </div>
       ) : cards.length > 0 && (
         <div className="col-share">
           <label className="field">Your name on the shared page (optional)
-            <input type="text" maxLength={40} placeholder="e.g. Motzo" value={col.name} onChange={e => col.setName(e.target.value)} />
+            <input type="text" maxLength={40} placeholder="e.g. Motzo" value={l.name} onChange={e => l.setName(e.target.value)} />
           </label>
           <div className="col-actions">
-            <button className="own-wide" onClick={share}>Share my collection</button>
+            <button className="own-wide" onClick={share}>{kind === 'collection' ? 'Share my collection' : 'Share my wishlist'}</button>
             <button className="chip" onClick={copy}>Copy link</button>
+            <button className="chip" onClick={copyMessage}>Copy message</button>
+            <button className="chip" onClick={download}>Download picture</button>
             <span className="col-note" role="status">{note}</span>
           </div>
           <input className="col-link" readOnly value={link} aria-label="Share link" onFocus={e => e.currentTarget.select()} />
-          <p className="col-help">Your collection is saved in this browser. Anyone with the link sees the cards in it as they are now; add more cards and share again to update it.</p>
+          <p className="col-msg">“{message}”</p>
+          <p className="col-help">On phones, Share sends this message with a picture of your three rarest cards. Saved in this browser. Anyone with the link sees the cards as they are now; add more and share again to update it.</p>
         </div>
       )}
       {cards.length === 0 ? (
-        <p className="empty">{shared ? 'This link has no cards in it.' : <>No cards yet. Tap <b>+</b> on any card, or “Add to my collection” in a card’s panel, to start your collection. <a href={ROOT}>Browse all cards</a></>}</p>
+        <p className="empty">{shared ? 'This link has no cards in it.' : <>{text.empty} <a href={ROOT}>Browse all cards</a></>}</p>
       ) : (
         <ul className={`grid phone-cols-${f.perRowPhone}`} style={{ '--cols': f.perRow, '--pcols': f.perRowPhone } as React.CSSProperties}>
           {cards.map(c => <li key={c.id}><CardTile c={c} f={EMPTY} onOpen={onOpen} /></li>)}
@@ -764,19 +945,36 @@ function CollectionPage({ f, onOpen }: { f: Filters; onOpen: (c: CardView) => vo
   )
 }
 
+/** On the home page: points to the collection and wishlist, with a progress line once there are cards. */
+function ListsCallout() {
+  const l = useLists()
+  const n = l.collection.ids.size
+  const top8 = [...l.collection.ids].filter(id => BY_ID.get(id)?.variant === 'Top 8 alt art').length
+  return (
+    <div className="lists-callout">
+      <span className="lc-ico" aria-hidden="true">★</span>
+      <p>{n === 0
+        ? <><b>Track your collection.</b> Tap <b>+</b> on cards you own and <b>♡</b> on cards you want, then share your list.</>
+        : <><b>{n} {n === 1 ? 'card' : 'cards'}</b> in your collection · {top8}/{VARIANT_TOTALS.get('Top 8 alt art') ?? 0} Top 8</>}</p>
+      <a className="lc-link" href={COLLECTION_HREF}>My collection</a>
+      <a className="lc-link lc-wish" href={WISHLIST_HREF}>♡ Wishlist{l.wishlist.ids.size > 0 ? ` (${l.wishlist.ids.size})` : ''}</a>
+    </div>
+  )
+}
+
 export default function App() {
   const [f, setF] = useState<Filters>(loadFilters)
   const [open, setOpen] = useState<CardView | null>(cardFromUrl)
-  const collection = useCollectionState()
+  const lists = useListsState()
   // Which page this is, fixed at load: a card opened from the collection page keeps the collection behind it.
-  const [page] = useState<'home' | 'collection'>(() => onCollectionPage() ? 'collection' : 'home')
+  const [page] = useState<ListKind | 'home'>(() => listPageFromUrl() ?? 'home')
   // Each open card has its own address: opening one adds a history entry, so Back closes it.
   useEffect(() => {
     const onPop = () => setOpen(cardFromUrl())
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
-  useEffect(() => { document.title = open ? cardTitle(LABELS.get(open.id)!) : page === 'collection' ? `My Personal Collection | OPGrails` : SITE_TITLE }, [open, page])
+  useEffect(() => { document.title = open ? cardTitle(LABELS.get(open.id)!) : page === 'collection' ? 'My Personal Collection | OPGrails' : page === 'wishlist' ? 'My Wishlist | OPGrails' : SITE_TITLE }, [open, page])
   const openCard = useCallback((c: CardView) => {
     // A card picked from inside the panel replaces the open one, so Back still returns to the list.
     if (history.state?.card) history.replaceState({ card: true }, '', cardHref(c))
@@ -785,7 +983,7 @@ export default function App() {
   }, [])
   const closeCard = useCallback(() => {
     if (history.state?.card) history.back()
-    else { history.replaceState(null, '', page === 'collection' ? COLLECTION_HREF : ROOT); setOpen(null) }
+    else { history.replaceState(null, '', page === 'home' ? ROOT : LIST_HREF[page]); setOpen(null) }
   }, [page])
   const [showFilters, setShowFilters] = useState(false)
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)); localStorage.setItem(GROUP_KEY, f.groupArt ? 'on' : 'off') } catch { /* storage unavailable */ } }, [f])
@@ -833,7 +1031,7 @@ export default function App() {
   }, [limit, groups.length])
 
   return (
-    <CollectionContext.Provider value={collection}>
+    <ListsContext.Provider value={lists}>
       <header className="top">
         <div className="hero" aria-hidden="true" />
         <div className="wrap head">
@@ -849,9 +1047,14 @@ export default function App() {
             <h1 className="brand"><a href={ROOT}><span className="brand-op">OP</span>Grails</a></h1>
             <p className="lede">How many copies of each One Piece prize card were given out, counted from the official event pages.</p>
           </div>
-          <a className="head-col" href={COLLECTION_HREF} aria-current={page === 'collection' ? 'page' : undefined}>
-            <span aria-hidden="true">★</span> My collection{collection.ids.size > 0 && <b> {collection.ids.size}</b>}
-          </a>
+          <nav className="head-lists" aria-label="My lists">
+            <a className="head-col" href={COLLECTION_HREF} aria-current={page === 'collection' ? 'page' : undefined}>
+              <span aria-hidden="true">★</span> My collection{lists.collection.ids.size > 0 && <b> {lists.collection.ids.size}</b>}
+            </a>
+            <a className="head-col" href={WISHLIST_HREF} aria-current={page === 'wishlist' ? 'page' : undefined}>
+              <span aria-hidden="true">♡</span> Wishlist{lists.wishlist.ids.size > 0 && <b> {lists.wishlist.ids.size}</b>}
+            </a>
+          </nav>
         </div>
         <svg className="waves" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
           <path className="w1" d="M0 40c120 25 240 25 360 0s240-25 360 0 240 25 360 0 240-25 360 0v50H0z" />
@@ -859,7 +1062,7 @@ export default function App() {
         </svg>
       </header>
 
-      {page === 'collection' ? <CollectionPage f={f} onOpen={openCard} /> : (
+      {page !== 'home' ? <ListPage kind={page} f={f} onOpen={openCard} /> : (
       <main className="wrap layout">
         <aside id="filters" className={`filters${showFilters ? ' open' : ''}`} aria-label="Filters">
           <div className="side-head">
@@ -942,6 +1145,7 @@ export default function App() {
         </aside>
 
         <div className="results">
+          <ListsCallout />
           <div className="bar">
             <button className="toggle" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters(v => !v)} aria-label={active ? 'Filters (some active)' : 'Filters'}>
               <svg className="toggle-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4" /></svg>
@@ -952,7 +1156,6 @@ export default function App() {
               {shown.length} of {pool.length} cards{!f.upcoming && <span className="count-note"> · upcoming events left out</span>}
               {active && <button className="link" onClick={clearFilters}>Clear filters</button>}
             </p>
-            <a className="bar-col" href={COLLECTION_HREF}><span aria-hidden="true">★</span> My collection{collection.ids.size > 0 && <b> {collection.ids.size}</b>}</a>
             <button className="info-btn" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="header" aria-label="How to read this site" title="How to read this site">i</button>
             <label className="sort per-wide"><span className="lbl-t">Per row</span>
               <select value={f.perRow} onChange={e => set('perRow', Number(e.target.value))}>
@@ -1004,6 +1207,6 @@ export default function App() {
       {showInfo && <InfoPanel onClose={() => setShowInfo(false)} onPick={openCard} />}
       {showChars && <CharacterIndex cards={pool} onClose={() => setShowChars(false)} onPick={name => { setF(prev => ({ ...prev, character: name, sort: 'rarest' })); setShowChars(false); setShowFilters(false) }} />}
       {open && <Detail key={open.id} card={open} onClose={closeCard} onPick={openCard} />}
-    </CollectionContext.Provider>
+    </ListsContext.Provider>
   )
 }

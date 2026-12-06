@@ -1,15 +1,17 @@
-// "My Personal Collection": the cards a visitor has added, kept on their device (localStorage),
-// and a share link that carries the collection in the address, so no account or server is needed.
+// "My Personal Collection" and "Wishlist": the cards a visitor has, and the cards they want,
+// kept on their device (localStorage). Share links carry a list in the address, so no account or server is needed.
 import { createContext, useContext, useEffect, useState } from 'react'
 import { cardCode } from './share-code'
-export { COLLECTION_PATH, cardCode } from './share-code'
+export { COLLECTION_PATH, WISHLIST_PATH, cardCode } from './share-code'
 
-const KEY = 'opgrails-collection'
+export type ListKind = 'collection' | 'wishlist'
+const KEYS: Record<ListKind, string> = { collection: 'opgrails-collection', wishlist: 'opgrails-wishlist' }
 const NAME_KEY = 'opgrails-collection-name'
-export function loadCollection(): string[] {
-  try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : [] } catch { return [] }
+
+function load(key: string): string[] {
+  try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : [] } catch { return [] }
 }
-export function loadName(): string { try { return localStorage.getItem(NAME_KEY) ?? '' } catch { return '' } }
+function loadName(): string { try { return localStorage.getItem(NAME_KEY) ?? '' } catch { return '' } }
 
 /** The hash part of a share link: #n=<name>&c=<code>.<code>… */
 export function shareHash(ids: string[], name: string): string {
@@ -19,7 +21,7 @@ export function shareHash(ids: string[], name: string): string {
   return '#' + p.toString()
 }
 
-/** Reads a shared collection from the address hash; null when the address has none. Unknown codes are skipped. */
+/** Reads a shared list from the address hash; null when the address has none. Unknown codes are skipped. */
 export function readShared(hash: string, byCode: Map<string, string>): { name: string; ids: string[] } | null {
   const p = new URLSearchParams(hash.replace(/^#/, ''))
   const c = p.get('c')
@@ -28,40 +30,62 @@ export function readShared(hash: string, byCode: Map<string, string>): { name: s
   return { name: (p.get('n') ?? '').slice(0, 40), ids }
 }
 
-export interface Collection {
+export interface CardList {
   ids: Set<string>
   has: (id: string) => boolean
   toggle: (id: string) => void
   addAll: (ids: string[]) => void
+}
+export interface Lists {
+  collection: CardList
+  wishlist: CardList
+  /** The display name shown on shared pages. */
   name: string
   setName: (n: string) => void
 }
 
-export function useCollectionState(): Collection {
-  const [list, setList] = useState<string[]>(loadCollection)
-  const [name, setName] = useState(loadName)
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(list)) } catch { /* storage unavailable */ } }, [list])
-  useEffect(() => { try { localStorage.setItem(NAME_KEY, name) } catch { /* storage unavailable */ } }, [name])
+function useStoredList(key: string) {
+  const [list, setList] = useState<string[]>(() => load(key))
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(list)) } catch { /* storage unavailable */ } }, [key, list])
   // Keep tabs in step: adding a card in one tab shows in the others.
   useEffect(() => {
-    const on = (e: StorageEvent) => { if (e.key === KEY) setList(loadCollection()) }
+    const on = (e: StorageEvent) => { if (e.key === key) setList(load(key)) }
     window.addEventListener('storage', on)
     return () => window.removeEventListener('storage', on)
-  }, [])
-  const ids = new Set(list)
+  }, [key])
+  return [list, setList] as const
+}
+
+export function useListsState(): Lists {
+  const [col, setCol] = useStoredList(KEYS.collection)
+  const [wish, setWish] = useStoredList(KEYS.wishlist)
+  const [name, setName] = useState(loadName)
+  useEffect(() => { try { localStorage.setItem(NAME_KEY, name) } catch { /* storage unavailable */ } }, [name])
+  const colIds = new Set(col)
+  const wishIds = new Set(wish)
+  // A card added to the collection leaves the wishlist: you have it now.
+  const got = (ids: string[]) => setWish(prev => prev.filter(x => !ids.includes(x)))
   return {
-    ids,
-    has: id => ids.has(id),
-    toggle: id => setList(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]),
-    addAll: add => setList(prev => [...prev, ...add.filter(x => !prev.includes(x))]),
+    collection: {
+      ids: colIds,
+      has: id => colIds.has(id),
+      toggle: id => { if (!colIds.has(id)) got([id]); setCol(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]) },
+      addAll: add => { got(add); setCol(prev => [...prev, ...add.filter(x => !prev.includes(x))]) },
+    },
+    wishlist: {
+      ids: wishIds,
+      has: id => wishIds.has(id),
+      toggle: id => setWish(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]),
+      addAll: add => setWish(prev => [...prev, ...add.filter(x => !prev.includes(x) && !colIds.has(x))]),
+    },
     name,
     setName,
   }
 }
 
-export const CollectionContext = createContext<Collection | null>(null)
-export function useCollection(): Collection {
-  const c = useContext(CollectionContext)
-  if (!c) throw new Error('useCollection outside CollectionContext')
+export const ListsContext = createContext<Lists | null>(null)
+export function useLists(): Lists {
+  const c = useContext(ListsContext)
+  if (!c) throw new Error('useLists outside ListsContext')
   return c
 }
