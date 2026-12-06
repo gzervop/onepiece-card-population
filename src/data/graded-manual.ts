@@ -69,4 +69,13 @@ export const gradedManual: Record<string, ManualGraded[]> = {
   'PRB02-005_rb-win': [{ grader: 'PSA', total: 65, g10: 63, g9: 2, checked: '2026-12-06' }],
   'EB03-006_hb2': [{ grader: 'PSA', total: 3, g10: 2, g9: 1, checked: '2026-12-06' }],
   'EB02-006_serial': [{ grader: 'PSA', total: 569, g10: 368, g9: 191, checked: '2026-12-06' }],
+  // Flame-Flame Fruit Coliseum, Treasure Cup, Extra Grand Battle alt arts
+  'OP10-022_ff': [{ grader: 'PSA', total: 311, g10: 287, g9: 20, checked: '2026-12-06' }],
+  'OP14-031_tc-may26': [{ grader: 'PSA', total: 968, g10: 889, g9: 54, checked: '2026-12-06' }],
+  'OP16-032_tc-aug26': [{ grader: 'PSA', total: 135, g10: 111, g9: 23, checked: '2026-12-06' }],
+  'OP14-033_egb-store': [{ grader: 'PSA', total: 395, g10: 328, g9: 62, checked: '2026-12-06' }],
+  'OP14-033_egb26': [{ grader: 'PSA', total: 20, g10: 18, g9: 2, checked: '2026-12-06' }],
+  'OP15-039_ff': [{ grader: 'PSA', total: 21, g10: 19, g9: 2, checked: '2026-12-06' }],
+  'OP11-040_egb26': [{ grader: 'PSA', total: 67, g10: 62, g9: 4, checked: '2026-12-06' }],
+  'OP10-042_ff': [{ grader: 'PSA', total: 101, g10: 97, g9: 4, checked: '2026-12-06' }],
 }
