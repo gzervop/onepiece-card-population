@@ -120,4 +120,8 @@ export const gradedManual: Record<string, ManualGraded[]> = {
   'OP13-120_stc25': [{ grader: 'PSA', total: 878, g10: 760, g9: 81, checked: '2026-12-06' }],
   'OP08-084_tc25': [{ grader: 'PSA', total: 56, g10: 50, g9: 5, checked: '2026-12-06' }],
   'OP05-076_pl25': [{ grader: 'PSA', total: 99, g10: 92, g9: 3, checked: '2026-12-06' }],
+  'OP09-065_rs1-25': [{ grader: 'PSA', total: 180, g10: 159, g9: 20, checked: '2026-12-06' }],
+  'OP08-067_stc25': [{ grader: 'PSA', total: 299, g10: 228, g9: 63, checked: '2026-12-06' }],
+  'OP08-067_tc25': [{ grader: 'PSA', total: 65, g10: 57, g9: 8, checked: '2026-12-06' }],
+  'OP09-069_tc25': [{ grader: 'PSA', total: 41, g10: 29, g9: 11, checked: '2026-12-06' }],
 }
