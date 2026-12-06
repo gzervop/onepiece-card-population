@@ -26,7 +26,7 @@ async function get(path) {
   const r = await fetch(API + path, { headers: { authorization: `bearer ${token}`, accept: 'application/json' } })
   const why = async () => (await r.text()).replace(/\s+/g, ' ').slice(0, 200)
   if (r.status === 401 || r.status === 403) { console.warn(`PSA said: ${await why()}`) }
-  if (r.status === 401 || r.status === 403) throw Object.assign(new Error(`PSA refused the token (HTTP ${r.status}). It may have expired: make a new one and update the PSA_API_TOKEN secret.`), { stop: true })
+  if (r.status === 401 || r.status === 403) throw Object.assign(new Error(`PSA refused the call (HTTP ${r.status}): the token may have expired, or the account is not approved for API access yet.`), { stop: true })
   if (r.status === 429) throw Object.assign(new Error('PSA daily limit reached (HTTP 429). The rest wait for the next run.'), { stop: true })
   if (!r.ok) throw new Error(`HTTP ${r.status} for ${path}: ${await why()}`)
   return r.json()
