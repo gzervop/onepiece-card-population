@@ -483,3 +483,12 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 @media(max-width:600px){.grp-n{display:none}.bar select{padding:0 8px}}
 /* Wider screens: keep the card count readable; the controls wrap to a second line when space runs out */
 @media(min-width:601px){.bar .count{flex:1 1 220px;min-width:0}.bar .sort{flex:none}}
+
+/* Use the full screen width: no centred max-width, slimmer side padding */
+.wrap{max-width:none;padding-inline:clamp(16px,2.5vw,40px)}
+.layout{gap:24px}
+/* 7 or 8 per row only where there is room for them */
+@media(max-width:1599px){.results .grid{grid-template-columns:repeat(min(var(--cols,5),6),minmax(0,1fr))}}
+@media(max-width:1199px){.results .grid{grid-template-columns:repeat(min(var(--cols,5),4),minmax(0,1fr))}}
+@media(max-width:900px){.results .grid{grid-template-columns:repeat(min(var(--cols,5),3),minmax(0,1fr))}}
+@media(max-width:600px){.results .grid{grid-template-columns:repeat(var(--pcols,2),minmax(0,1fr))}}

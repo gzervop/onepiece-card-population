@@ -838,7 +838,7 @@ export default function App() {
             <button className="info-btn" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="header" aria-label="How to read this site" title="How to read this site">i</button>
             <label className="sort per-wide"><span className="lbl-t">Per row</span>
               <select value={f.perRow} onChange={e => set('perRow', Number(e.target.value))}>
-                {[3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}
+                {[3, 4, 5, 6, 7, 8].map(n => <option key={n} value={n}>{n}</option>)}
               </select>
             </label>
             <label className="sort per-phone"><span className="lbl-t">Per row</span>
