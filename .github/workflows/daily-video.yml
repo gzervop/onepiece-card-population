@@ -2,9 +2,6 @@ name: Daily card video
 # Makes the day's TikTok / Instagram video (video/make-video.mjs) and puts it in a GitHub release
 # named after the date, with the caption as the release text, ready to download and post.
 on:
-  push: # TEMPORARY: makes the review samples from the pull request branch; removed before merge
-    branches: [claude/project-thread-t1mvzf]
-    paths: [video/**, .github/workflows/daily-video.yml]
   schedule:
     - cron: '0 5 * * *' # every day at 05:00 UTC
   workflow_dispatch:
@@ -62,10 +59,10 @@ jobs:
           done
       - name: Make the videos
         env:
-          DATE: ${{ github.event_name == 'push' && '2026-12-06' || inputs.date }}
+          DATE: ${{ inputs.date }}
           DAYS: ${{ inputs.days || '1' }}
-          CARD: ${{ github.event_name == 'push' && 'P-001_sc23' || inputs.card }}
-          VOICES: ${{ github.event_name == 'push' && 'af_bella:0.6+af_heart:0.4@1.22,af_bella@1.22' || inputs.voices }}
+          CARD: ${{ inputs.card }}
+          VOICES: ${{ inputs.voices }}
           INTRO: ${{ inputs.intro && '--intro' || '' }}
         run: node --experimental-strip-types make-video.mjs ${DATE:+--date $DATE} --days "$DAYS" ${CARD:+--card $CARD} ${VOICES:+--voices $VOICES} $INTRO
       - name: Put each video in a release

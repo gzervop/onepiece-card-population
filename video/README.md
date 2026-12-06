@@ -6,7 +6,7 @@ given out, a fact about it, and the site address. The numbers come from the same
 - `make-video.mjs` draws each frame in Chromium (Playwright) and joins them with ffmpeg into a
   1080x1920 MP4 of about 20 to 30 seconds, with a voice-over. Each scene lasts as long as its voice line.
 - `tts.py` makes the voice-over with Kokoro, an open text-to-speech model that runs on the runner
-  (no account or key). Change the voice with the `VOICE` setting (default `am_michael`) and the
+  (no account or key). Change the voice with the `VOICE` setting (default `af_bella:0.6+af_heart:0.4`, a blend of two upbeat female voices) and the
   pace with `VOICE_SPEED`. `VOICE=off` makes a silent video.
 - `pick.mjs` picks the card for a date (a fixed order that rotates between trophies, champion cards,
   alt arts, serial cards...) and writes the on-screen text and the caption. Cards whose events are

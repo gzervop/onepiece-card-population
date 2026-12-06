@@ -16,8 +16,8 @@ from kokoro_onnx import Kokoro
 here = os.path.dirname(os.path.abspath(__file__))
 models = os.environ.get("KOKORO_DIR", os.path.join(here, "models"))
 # A voice name, or a blend such as "af_bella:0.6+af_heart:0.4" (weights of the voices' styles).
-voice = os.environ.get("VOICE", "am_michael")
-speed = float(os.environ.get("VOICE_SPEED", "1.18"))
+voice = os.environ.get("VOICE", "af_bella:0.6+af_heart:0.4")
+speed = float(os.environ.get("VOICE_SPEED", "1.22"))
 
 lines = json.load(open(sys.argv[1]))
 out = sys.argv[2]
