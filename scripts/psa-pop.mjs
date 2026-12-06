@@ -4,6 +4,7 @@
 //
 //   node --experimental-strip-types scripts/psa-pop.mjs            refresh populations
 //   node --experimental-strip-types scripts/psa-pop.mjs 123 456    look up cert numbers (to find spec IDs)
+//   node --experimental-strip-types scripts/psa-pop.mjs spec:789   check a spec ID (PSA's description and total)
 //
 // The free API allows about 100 calls a day, so each run calls at most PSA_LIMIT specs
 // (default 90), oldest first; the rest are picked up on the next run.
@@ -23,9 +24,11 @@ let calls = 0
 async function get(path) {
   calls++
   const r = await fetch(API + path, { headers: { authorization: `bearer ${token}`, accept: 'application/json' } })
-  if (r.status === 401 || r.status === 403) throw Object.assign(new Error(`PSA refused the token (HTTP ${r.status}). It may have expired: make a new one and update the PSA_API_TOKEN secret.`), { stop: true })
+  const why = async () => (await r.text()).replace(/\s+/g, ' ').slice(0, 200)
+  if (r.status === 401 || r.status === 403) { console.warn(`PSA said: ${await why()}`) }
+  if (r.status === 401 || r.status === 403) throw Object.assign(new Error(`PSA refused the call (HTTP ${r.status}): the token may have expired, or the account is not approved for API access yet.`), { stop: true })
   if (r.status === 429) throw Object.assign(new Error('PSA daily limit reached (HTTP 429). The rest wait for the next run.'), { stop: true })
-  if (!r.ok) throw new Error(`HTTP ${r.status} for ${path}`)
+  if (!r.ok) throw new Error(`HTTP ${r.status} for ${path}: ${await why()}`)
   return r.json()
 }
 
@@ -37,6 +40,11 @@ if (certs.length) {
   summary('| Cert | Spec ID | PSA description | Grade | Printings with this card number |\n|---|---|---|---|---|')
   for (const c of certs.slice(0, limit)) {
     try {
+      if (/^spec:\d+$/i.test(c)) {
+        const r = await get(`/pop/GetPSASpecPopulation/${c.slice(5)}`)
+        summary(`| – | ${r.SpecID ?? c.slice(5)} | ${r.Description ?? 'not found'} | ${r.PSAPop?.Total ?? 0} graded | |`)
+        continue
+      }
       const { PSACert: p } = await get(`/cert/GetByCertNumber/${encodeURIComponent(c)}`)
       if (!p) { summary(`| ${c} | – | not found | | |`); continue }
       const num = String(p.CardNumber ?? '').toUpperCase()
