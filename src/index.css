@@ -186,6 +186,8 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 .stat-main .stat-n{font-size:40px;color:var(--red)}
 .stat-est{border-style:dashed}.stat-est .stat-n{color:light-dark(#8a5a00,#f0c060)}
 .stat-l{font-size:13px;font-weight:700}
+.stat-psa .stat-n{color:light-dark(#1d4f91,#8ab4f0)}
+.card .psa{font-size:12px;color:light-dark(#1d4f91,#8ab4f0)}
 .stat-s{font-size:12px;color:var(--mute)}
 .manual,.d-main>.est{margin:0 0 6px;font-size:13px}
 .d-main>.est{font-style:normal}
@@ -411,12 +413,12 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 }
 /* Denser tiles when 3 or 4 cards share a phone row */
 @media(max-width:600px){
-  .grid.phone-cols-3 .meta,.grid.phone-cols-3 .pop,.grid.phone-cols-3 .sel,.grid.phone-cols-3 .pnote,.grid.phone-cols-3 .est{font-size:11px}
+  .grid.phone-cols-3 .meta,.grid.phone-cols-3 .pop,.grid.phone-cols-3 .sel,.grid.phone-cols-3 .pnote,.grid.phone-cols-3 .est,.grid.phone-cols-3 .psa{font-size:11px}
   .grid.phone-cols-3 .pop b{font-size:19px}
   .grid.phone-cols-3 .from{font-size:11px;-webkit-line-clamp:2;line-clamp:2;min-height:calc(1.4em * 2)}
   .grid.phone-cols-3 .versions .v-desc{font-size:10px}
   .grid.phone-cols-3 .versions .v-n{font-size:14px}
-  .grid.phone-cols-4 .meta,.grid.phone-cols-4 .pop,.grid.phone-cols-4 .sel,.grid.phone-cols-4 .pnote,.grid.phone-cols-4 .est{font-size:9.5px}
+  .grid.phone-cols-4 .meta,.grid.phone-cols-4 .pop,.grid.phone-cols-4 .sel,.grid.phone-cols-4 .pnote,.grid.phone-cols-4 .est,.grid.phone-cols-4 .psa{font-size:9.5px}
   .grid.phone-cols-4 .pop{margin-top:3px}
   .grid.phone-cols-4 .pop b{font-size:16px;margin-right:2px}
   .grid.phone-cols-4 .from,.grid.phone-cols-4 .versions .v-desc{display:none}

@@ -1,0 +1,46 @@
+name: PSA population
+on:
+  schedule:
+    - cron: '30 5 * * *' # daily
+  workflow_dispatch:
+    inputs:
+      certs:
+        description: PSA cert numbers to look up (space separated). Leave empty to refresh populations.
+        required: false
+        default: ''
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: psa-pop
+jobs:
+  psa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Look up cert numbers
+        if: inputs.certs != ''
+        env:
+          PSA_API_TOKEN: ${{ secrets.PSA_API_TOKEN }}
+          CERTS: ${{ inputs.certs }}
+        run: node --experimental-strip-types scripts/psa-pop.mjs $CERTS
+      - name: Refresh populations
+        if: inputs.certs == ''
+        env:
+          PSA_API_TOKEN: ${{ secrets.PSA_API_TOKEN }}
+        run: node --experimental-strip-types scripts/psa-pop.mjs
+      - name: Save and redeploy if anything changed
+        if: inputs.certs == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet src/data/psa-pop.json && { echo "No changes"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update PSA population" src/data/psa-pop.json
+          git push
+          # Pushes made by this workflow don't start other workflows, so start the deploy here.
+          gh workflow run deploy.yml --ref ${{ github.ref_name }}

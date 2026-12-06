@@ -33,3 +33,10 @@ npm run dev
 
 ## Custom domain (opgrails.com)
 `public/CNAME` holds the domain. The site deploys through GitHub Actions, so GitHub Pages takes the domain from the repo's Pages settings, not from that file; the file is kept as a record. The Vite base is `./` (relative), so the same build works at `opgrails.com/` and at `gzervop.github.io/onepiece-card-population/`.
+
+## PSA graded population
+Cards show how many copies PSA has graded (total, PSA 10 and PSA 9) when the card is mapped to PSA's population report.
+- `src/data/psa-specs.ts`: which PSA spec ID(s) each printing is. Filled by hand, because PSA's API can't search by card name.
+- `src/data/psa-pop.json`: the counts, written by `scripts/psa-pop.mjs`. Don't edit by hand.
+- `.github/workflows/psa-pop.yml`: runs daily with the `PSA_API_TOKEN` repo secret, commits the new counts and redeploys. The free API allows about 100 calls a day, so each run refreshes at most 90 specs, oldest first.
+- To find spec IDs, run the "PSA population" workflow by hand with PSA cert numbers (from slab photos). Its run summary lists each cert's spec ID and the printings with that card number.
