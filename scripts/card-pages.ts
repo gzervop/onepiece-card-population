@@ -8,6 +8,7 @@ import type { Plugin, ResolvedConfig } from 'vite'
 import { type Hub, buildHubs, hubsForCard } from '../src/lib/hubs.ts'
 import { buildCards, type CardView } from '../src/lib/population.ts'
 import { SITE_URL, cardDescription, cardLabels, cardPath, cardTitle, populationPhrase } from '../src/lib/seo.ts'
+import { COLLECTION_PATH, cardCode } from '../src/lib/share-code.ts'
 import { ABOUT_PATH, BROWSE_PATH, GUIDE_PATH, esc, hubTitle, imagePath, ldJson, sitePages } from './site-pages.ts'
 
 const absImage = (c: CardView) => { const p = imagePath(c); return p ? (p.startsWith('http') ? p : SITE_URL + p.replace(/^\.?\//, '')) : '' }
@@ -128,6 +129,27 @@ export function cardPages(): Plugin {
         writeFileSync(join(dir, 'index.html'), cardPage(base, c, related, labels, hubsForCard(c, hubs), og[c.id]))
         const read = c.obtain.map(o => o.event.collectedOn).filter(Boolean).sort().pop()
         urls.push({ loc: SITE_URL + cardPath(c), lastmod: read ?? today })
+      }
+      // Share links for collections use a short code per card: they must be unique.
+      const codes = new Map<string, string>()
+      for (const c of cards) {
+        const code = cardCode(c.id)
+        if (codes.has(code)) throw new Error(`collection share codes clash: ${c.id} and ${codes.get(code)} (change cardCode in src/lib/collection.ts)`)
+        codes.set(code, c.id)
+      }
+      // "My Personal Collection": the app draws it; this page gives it its own address and title.
+      {
+        let html = base.replace(/(href|src)="\.\//g, '$1="../')
+        const title = 'My Personal Collection | OPGrails'
+        const desc = 'The One Piece prize cards in this collection, with how many copies of each were given out.'
+        html = setOnce(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`, 'title')
+        html = setMeta(html, 'name', 'description', desc)
+        html = setMeta(html, 'property', 'og:title', 'A One Piece prize card collection on OPGrails')
+        html = setMeta(html, 'property', 'og:description', desc)
+        html = setMeta(html, 'property', 'og:url', SITE_URL + COLLECTION_PATH)
+        html = html.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${SITE_URL + COLLECTION_PATH}" />`)
+        mkdirSync(join(out, COLLECTION_PATH), { recursive: true })
+        writeFileSync(join(out, COLLECTION_PATH, 'index.html'), html)
       }
       // Landing pages: browse, sets, characters, artists, about and the rarity guide.
       const pages = sitePages(cards, hubs, labels)
