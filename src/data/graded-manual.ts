@@ -132,4 +132,10 @@ export const gradedManual: Record<string, ManualGraded[]> = {
   // 2024 events
   'EB01-006_tc24': [{ grader: 'PSA', total: 352, g10: 326, g9: 21, checked: '2026-12-06' }],
   'ST10-006_rg24': [{ grader: 'PSA', total: 114, g10: 106, g9: 8, checked: '2026-12-06' }],
+  'ST12-008_tc24': [{ grader: 'PSA', total: 349, g10: 318, g9: 21, checked: '2026-12-06' }],
+  'ST10-010_rg24': [{ grader: 'PSA', total: 326, g10: 283, g9: 40, checked: '2026-12-06' }],
+  'ST07-010_tc24': [{ grader: 'PSA', total: 53, g10: 50, g9: 3, checked: '2026-12-06' }],
+  'EB01-012_tc24': [{ grader: 'PSA', total: 63, g10: 49, g9: 10, checked: '2026-12-06' }],
+  'ST06-012_tc24': [{ grader: 'PSA', total: 246, g10: 225, g9: 12, checked: '2026-12-06' }],
+  'ST10-013_rg24': [{ grader: 'PSA', total: 589, g10: 515, g9: 69, checked: '2026-12-06' }],
 }
