@@ -9,6 +9,7 @@ import { buildCards, eventMonths, type CardView, type ObtainLine } from './lib/p
 import { gradedFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
+import { COLLECTION_PATH, CollectionContext, cardCode, readShared, shareHash, useCollection, useCollectionState } from './lib/collection'
 
 const MIRROR = mirrored as Record<string, string>
 /** Small WebP copies for the grid (made at deploy time); cards without one use the full image. */
@@ -30,6 +31,10 @@ const LABELS = cardLabels(ALL_CARDS)
 const HUBS = buildHubs(ALL_CARDS)
 const hubLabel = (h: Hub) => h.kind === 'artist' ? `More by ${h.key}` : h.kind === 'set' ? (h.key === 'P' ? 'All P promo cards' : `All ${h.key} prize cards`) : `All ${h.key} prize cards`
 const BY_PATH = new Map(ALL_CARDS.map(c => [cardPath(c), c]))
+const BY_ID = new Map(ALL_CARDS.map(c => [c.id, c]))
+const BY_CODE = new Map(ALL_CARDS.map(c => [cardCode(c.id), c.id]))
+const COLLECTION_HREF = ROOT + COLLECTION_PATH
+const onCollectionPage = () => location.pathname === COLLECTION_HREF || location.pathname === COLLECTION_HREF.slice(0, -1)
 const cardFromUrl = () => { const p = location.pathname; return p.startsWith(ROOT) ? BY_PATH.get(p.slice(ROOT.length).replace(/\/?$/, '/')) ?? null : null }
 /** Today's date (local), for leaving out upcoming events. */
 const TODAY = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })()
@@ -305,6 +310,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
         <div className="d-grid">
           <aside className="d-side">
             <div className="sheet-img"><CardImage card={card} withLink full />{card.imageNote && <span className="img-badge">Edited preview</span>}</div>
+            <DetailOwn id={card.id} />
             {card.imageNote && <p className="img-note">{card.imageNote}</p>}
             {card.imageUrl.startsWith('http') && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image ↗</a>}
             <div className="side-variants"><RelatedStrip title="Same artwork, other versions" cards={sameArt} onPick={onPick} /><RelatedStrip title={sameArt.length ? 'Other artworks of this card' : 'Other versions of this card'} cards={variants} onPick={onPick} /></div>
@@ -446,7 +452,6 @@ const ARTIST_FACTS: Fact[] = (() => {
   return out
 })()
 const FACTS = [...STATIC_FACTS, ...RARE_FACTS, ...UNCUT_FACTS, ...TOP_FACTS, ...ARTIST_FACTS]
-const BY_ID = new Map(ALL_CARDS.map(c => [c.id, c]))
 
 function FactsPanel({ onPick }: { onPick: (c: CardView) => void }) {
   const [i, setI] = useState(() => Math.floor(Math.random() * FACTS.length))
@@ -577,8 +582,35 @@ const pickHandler = (c: CardView, onOpen: (c: CardView) => void) => (e: React.Mo
   e.preventDefault(); onOpen(c)
 }
 
+/** The card panel's collection button, with a link to the collection page. */
+function DetailOwn({ id }: { id: string }) {
+  const col = useCollection()
+  const on = col.has(id)
+  return (
+    <div className="d-own">
+      <button className={`own-wide${on ? ' on' : ''}`} aria-pressed={on} onClick={() => col.toggle(id)}>{on ? '✓ In my collection' : '+ Add to my collection'}</button>
+      {col.ids.size > 0 && <a href={COLLECTION_HREF}>My collection ({col.ids.size})</a>}
+    </div>
+  )
+}
+
+/** Adds a card to (or removes it from) the visitor's collection. */
+function OwnButton({ id, compact = false }: { id: string; compact?: boolean }) {
+  const col = useCollection()
+  const on = col.has(id)
+  const name = BY_ID.get(id)
+  const what = name ? `${name.name} ${name.cardNumber} ${name.variant}` : 'this card'
+  return (
+    <button className={`own${on ? ' on' : ''}${compact ? ' own-sm' : ''}`} aria-pressed={on} onClick={e => { e.preventDefault(); e.stopPropagation(); col.toggle(id) }}
+      title={on ? 'In your collection. Tap to remove' : 'Add to your collection'} aria-label={on ? `Remove ${what} from your collection` : `Add ${what} to your collection`}>
+      <span aria-hidden="true">{on ? '✓' : '+'}</span>
+    </button>
+  )
+}
+
 function CardTile({ c, f, onOpen }: { c: CardView; f: Filters; onOpen: (c: CardView) => void }) {
   return (
+    <>
     <a className="card" href={cardHref(c)} onClick={pickHandler(c, onOpen)}>
       <div className="img"><CardImage card={c} />{c.imageNote && <span className="img-badge">Edited preview</span>}</div>
       <div className="info">
@@ -592,6 +624,8 @@ function CardTile({ c, f, onOpen }: { c: CardView; f: Filters; onOpen: (c: CardV
         {(() => { const src = [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])]; return <span className="from" title={src.join('\n')}>{src.join('; ')}</span> })()}
       </div>
     </a>
+    <OwnButton id={c.id} />
+    </>
   )
 }
 
@@ -623,6 +657,7 @@ function ArtGroupTile({ cards, f, onOpen }: { cards: CardView[]; f: Filters; onO
               <span className="v-desc">{[...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])].join('; ') || c.description}</span>
               <b className="v-n">{c.population === null && c.estimate ? `≈${c.estimate.mid.toLocaleString()}` : `${fmt(c.population)}${c.partial && c.population !== null ? '+' : ''}`}</b>
             </a>
+            <OwnButton id={c.id} compact />
           </li>
         ))}
       </ul>
@@ -654,16 +689,94 @@ function useBackCloses(name: string, isOpen: boolean, close: () => void) {
   }, [name])
 }
 
+/** Rarest first: counted copies, else the estimate; unknown last. */
+const rarity = (c: CardView) => c.population ?? c.estimate?.mid ?? Infinity
+
+/** "My Personal Collection": the visitor's own cards, or a collection someone shared by link. */
+function CollectionPage({ f, onOpen }: { f: Filters; onOpen: (c: CardView) => void }) {
+  const col = useCollection()
+  const [hash, setHash] = useState(() => location.hash)
+  useEffect(() => {
+    const on = () => setHash(location.hash)
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  const shared = readShared(hash, BY_CODE)
+  const ids = shared ? shared.ids : [...col.ids]
+  const cards = ids.map(id => BY_ID.get(id)).filter((c): c is CardView => !!c).sort((a, b) => rarity(a) - rarity(b) || a.cardNumber.localeCompare(b.cardNumber))
+  const rarest = cards.find(c => rarity(c) !== Infinity)
+  const chars = new Map<string, number>()
+  for (const c of cards) chars.set(c.name, (chars.get(c.name) ?? 0) + 1)
+  const topChar = [...chars].sort((a, b) => b[1] - a[1])[0]
+  const link = location.origin + COLLECTION_HREF + shareHash(cards.map(c => c.id), col.name)
+  const [note, setNote] = useState('')
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(link); setNote('Link copied') } catch { setNote('Copy the link below') }
+    setTimeout(() => setNote(''), 2500)
+  }
+  const share = async () => {
+    const title = col.name.trim() ? `${col.name.trim()}'s One Piece prize card collection` : 'My One Piece prize card collection'
+    if (navigator.share) { try { await navigator.share({ title, text: `${cards.length} prize cards on OPGrails`, url: link }) } catch { /* closed */ } }
+    else copy()
+  }
+  const missing = shared ? cards.filter(c => !col.has(c.id)).length : 0
+  const title = shared ? `${shared.name || 'A collector'}'s collection` : 'My Personal Collection'
+  return (
+    <main className="wrap collection">
+      <div className="col-head">
+        <div>
+          <h2>{title}</h2>
+          <p className="col-stats">
+            {cards.length} {cards.length === 1 ? 'card' : 'cards'}
+            {rarest && <> · rarest: <b>{rarest.name} {rarest.cardNumber}</b>, {fmt(rarest.population ?? rarest.estimate?.mid ?? null)}{rarest.population === null ? ' (estimate)' : ''} {rarity(rarest) === 1 ? 'copy' : 'copies'}</>}
+            {topChar && topChar[1] > 1 && <> · most: {topChar[0]} ({topChar[1]})</>}
+          </p>
+        </div>
+        <a className="link" href={ROOT}>← All cards</a>
+      </div>
+      {shared ? (
+        <div className="col-actions">
+          {missing > 0 && <button className="own-wide" onClick={() => col.addAll(cards.map(c => c.id))}>+ Add {missing === cards.length ? 'all' : `the ${missing} I don't have`} to my collection</button>}
+          <a className="chip" href={COLLECTION_HREF} onClick={() => setHash('')}>View my collection ({col.ids.size})</a>
+        </div>
+      ) : cards.length > 0 && (
+        <div className="col-share">
+          <label className="field">Your name on the shared page (optional)
+            <input type="text" maxLength={40} placeholder="e.g. Motzo" value={col.name} onChange={e => col.setName(e.target.value)} />
+          </label>
+          <div className="col-actions">
+            <button className="own-wide" onClick={share}>Share my collection</button>
+            <button className="chip" onClick={copy}>Copy link</button>
+            <span className="col-note" role="status">{note}</span>
+          </div>
+          <input className="col-link" readOnly value={link} aria-label="Share link" onFocus={e => e.currentTarget.select()} />
+          <p className="col-help">Your collection is saved in this browser. Anyone with the link sees the cards in it as they are now; add more cards and share again to update it.</p>
+        </div>
+      )}
+      {cards.length === 0 ? (
+        <p className="empty">{shared ? 'This link has no cards in it.' : <>No cards yet. Tap <b>+</b> on any card, or “Add to my collection” in a card’s panel, to start your collection. <a href={ROOT}>Browse all cards</a></>}</p>
+      ) : (
+        <ul className={`grid phone-cols-${f.perRowPhone}`} style={{ '--cols': f.perRow, '--pcols': f.perRowPhone } as React.CSSProperties}>
+          {cards.map(c => <li key={c.id}><CardTile c={c} f={EMPTY} onOpen={onOpen} /></li>)}
+        </ul>
+      )}
+    </main>
+  )
+}
+
 export default function App() {
   const [f, setF] = useState<Filters>(loadFilters)
   const [open, setOpen] = useState<CardView | null>(cardFromUrl)
+  const collection = useCollectionState()
+  // Which page this is, fixed at load: a card opened from the collection page keeps the collection behind it.
+  const [page] = useState<'home' | 'collection'>(() => onCollectionPage() ? 'collection' : 'home')
   // Each open card has its own address: opening one adds a history entry, so Back closes it.
   useEffect(() => {
     const onPop = () => setOpen(cardFromUrl())
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
-  useEffect(() => { document.title = open ? cardTitle(LABELS.get(open.id)!) : SITE_TITLE }, [open])
+  useEffect(() => { document.title = open ? cardTitle(LABELS.get(open.id)!) : page === 'collection' ? `My Personal Collection | OPGrails` : SITE_TITLE }, [open, page])
   const openCard = useCallback((c: CardView) => {
     // A card picked from inside the panel replaces the open one, so Back still returns to the list.
     if (history.state?.card) history.replaceState({ card: true }, '', cardHref(c))
@@ -672,8 +785,8 @@ export default function App() {
   }, [])
   const closeCard = useCallback(() => {
     if (history.state?.card) history.back()
-    else { history.replaceState(null, '', ROOT); setOpen(null) }
-  }, [])
+    else { history.replaceState(null, '', page === 'collection' ? COLLECTION_HREF : ROOT); setOpen(null) }
+  }, [page])
   const [showFilters, setShowFilters] = useState(false)
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)); localStorage.setItem(GROUP_KEY, f.groupArt ? 'on' : 'off') } catch { /* storage unavailable */ } }, [f])
   const pool = f.upcoming ? ALL_CARDS : HELD_CARDS
@@ -720,7 +833,7 @@ export default function App() {
   }, [limit, groups.length])
 
   return (
-    <>
+    <CollectionContext.Provider value={collection}>
       <header className="top">
         <div className="hero" aria-hidden="true" />
         <div className="wrap head">
@@ -733,9 +846,12 @@ export default function App() {
           </svg>
           <div>
             <p className="kicker">Prize card log of the Grand Line</p>
-            <h1 className="brand"><span className="brand-op">OP</span>Grails</h1>
+            <h1 className="brand"><a href={ROOT}><span className="brand-op">OP</span>Grails</a></h1>
             <p className="lede">How many copies of each One Piece prize card were given out, counted from the official event pages.</p>
           </div>
+          <a className="head-col" href={COLLECTION_HREF} aria-current={page === 'collection' ? 'page' : undefined}>
+            <span aria-hidden="true">★</span> My collection{collection.ids.size > 0 && <b> {collection.ids.size}</b>}
+          </a>
         </div>
         <svg className="waves" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
           <path className="w1" d="M0 40c120 25 240 25 360 0s240-25 360 0 240 25 360 0 240-25 360 0v50H0z" />
@@ -743,6 +859,7 @@ export default function App() {
         </svg>
       </header>
 
+      {page === 'collection' ? <CollectionPage f={f} onOpen={openCard} /> : (
       <main className="wrap layout">
         <aside id="filters" className={`filters${showFilters ? ' open' : ''}`} aria-label="Filters">
           <div className="side-head">
@@ -835,6 +952,7 @@ export default function App() {
               {shown.length} of {pool.length} cards{!f.upcoming && <span className="count-note"> · upcoming events left out</span>}
               {active && <button className="link" onClick={clearFilters}>Clear filters</button>}
             </p>
+            <a className="bar-col" href={COLLECTION_HREF}><span aria-hidden="true">★</span> My collection{collection.ids.size > 0 && <b> {collection.ids.size}</b>}</a>
             <button className="info-btn" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="header" aria-label="How to read this site" title="How to read this site">i</button>
             <label className="sort per-wide"><span className="lbl-t">Per row</span>
               <select value={f.perRow} onChange={e => set('perRow', Number(e.target.value))}>
@@ -882,9 +1000,10 @@ export default function App() {
         </div>
         <FactsPanel onPick={openCard} />
       </main>
+      )}
       {showInfo && <InfoPanel onClose={() => setShowInfo(false)} onPick={openCard} />}
       {showChars && <CharacterIndex cards={pool} onClose={() => setShowChars(false)} onPick={name => { setF(prev => ({ ...prev, character: name, sort: 'rarest' })); setShowChars(false); setShowFilters(false) }} />}
       {open && <Detail key={open.id} card={open} onClose={closeCard} onPick={openCard} />}
-    </>
+    </CollectionContext.Provider>
   )
 }
