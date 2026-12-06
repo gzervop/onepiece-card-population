@@ -59,4 +59,8 @@ export const gradedManual: Record<string, ManualGraded[]> = {
   'EB02-054_CS26TP': [{ grader: 'PSA', total: 24, g10: 22, g9: 2, checked: '2026-12-06' }],
   'OP13-067_CS26TP': [{ grader: 'PSA', total: 9, g10: 9, g9: 0, checked: '2026-12-06' }],
   'OP13-087_CS26TP': [{ grader: 'PSA', total: 5, g10: 4, g9: 1, checked: '2026-12-06' }],
+  // Extra Grand Battle 2026 and Flame-Flame Fruit Coliseum
+  'OP13-002_egb26': [{ grader: 'PSA', total: 172, g10: 160, g9: 9, checked: '2026-12-06' }],
+  'OP15-002_ff': [{ grader: 'PSA', total: 6, g10: 5, g9: 1, checked: '2026-12-06' }],
+  'OP13-004_ff': [{ grader: 'PSA', total: 34, g10: 34, g9: 0, checked: '2026-12-06' }],
 }
