@@ -1,0 +1,257 @@
+// Picks the card for a given day and writes its on-screen text and caption.
+// Reads the same data as the site (src/data), so a video never says more than the site does.
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+
+const root = resolve(import.meta.dirname, '..')
+const load = p => import(pathToFileURL(resolve(root, p)).href)
+const { buildCards } = await load('src/lib/population.ts')
+const { facts } = await load('src/data/facts.ts')
+const { SITE_URL, cardPath } = await load('src/lib/seo.ts')
+
+/** The first day of the rotation. Day N after it shows card N of the shuffled list. */
+export const START = '2026-12-06'
+
+const n = x => x.toLocaleString('en-US')
+const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5)
+
+// Small seeded shuffle, so the order is the same on every run but cards of one kind don't bunch up.
+function shuffle(list, seed) {
+  const a = [...list]
+  let s = seed >>> 0
+  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32)
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
+  return a
+}
+
+/** True when every event behind the card is over, so its count won't grow after the video is posted. */
+const finished = (c, date) => c.obtain.every(o => o.event.locations.every(l => l.date <= date) && (!o.event.storeEventPeriod || o.event.storeEventPeriod.to <= date))
+
+/**
+ * Cards a video can be made for: an image, a final exact count of at most 1,000 copies (or a checked fact).
+ * The order takes one card from each kind in turn (trophy, champion, alt art, serial...) so the days vary.
+ */
+export function pool(date) {
+  const cards = buildCards(date)
+  const withFact = new Set(facts.filter(f => f.cardId).map(f => f.cardId))
+  const ok = cards.filter(c => c.imageUrl && (stories[c.id] || c.population) && (stories[c.id] || withFact.has(c.id) || (!c.partial && c.population <= 1000 && finished(c, date))))
+  // Sorted by id first so adding a card to the data only moves a few cards, not the whole order.
+  ok.sort((a, b) => a.id.localeCompare(b.id))
+  const groups = new Map()
+  for (const c of ok) { const k = c.variant.replace(/^Top \d+ /, ''); groups.set(k, [...(groups.get(k) ?? []), c]) }
+  const queues = shuffle([...groups.keys()].sort(), 7).map((k, i) => shuffle(groups.get(k), 20261206 + i))
+  const list = []
+  while (queues.some(q => q.length)) for (const q of queues) if (q.length) list.push(q.shift())
+  return { cards, list }
+}
+
+/** The card for a day (ISO date). */
+export function pickCard(date) {
+  const { list } = pool(date)
+  const i = ((days(START, date) % list.length) + list.length) % list.length
+  return list[i]
+}
+
+/** Where the copies came from, biggest source first: "Top 8 · Treasure Cup August 2026". */
+function sources(c) {
+  return c.obtain.filter(o => o.copies).sort((a, b) => b.copies - a.copies)
+}
+
+const plural = (x, one, many) => (x === 1 ? one : many)
+
+/**
+ * Hand-written videos for cards with a story the numbers alone don't tell. Each field replaces the
+ * generated one: hook (on screen), stat (the number under the card; count: false shows it as text),
+ * fact, voice (one line per scene: hook, card, fact) and caption. Every claim must be checked
+ * against the site's data or a linked source.
+ */
+export const stories = {
+  // Source: src/data/facts.ts (official Super Pre-Release Event page) and the event date in events.ts.
+  'P-001_spr22': {
+    hook: { top: 'The very first', big: 'P-001', bottom: 'winner card in English' },
+    stat: { num: 'SEPT 2022', unit: 'Super<br>Pre-Release', count: false },
+    fact: 'Every player got the regular P-001 Luffy. Only the store winner got this silver foil version.',
+    factSource: 'Official event page',
+    voice: {
+      hook: 'Okay, this one is special! The very first winner card ever given at an English One Piece event!',
+      card: 'Meet the silver foil P 1 Luffy, from the Super Pre-Release Event, way back in September 2022!',
+      fact: 'Everyone got the regular version... but only the store winner got this shiny foil!',
+    },
+    caption: [
+      'The very first winner card ever given at an English One Piece TCG event 🏴‍☠️',
+      '',
+      'The Silver Foil P-001 Luffy, from the Super Pre-Release Event in September 2022. Every player got the regular P-001; only the store winner got the foil.',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #tcg #cardcollector #pullrate #monkeydluffy',
+    ].join('\n'),
+  },
+  // Source: PSA grades a separate "Incorrect Text" variety (7 graded as of December 2026, from PSA's
+  // population report via the site owner); the owner's photo (assets/) shows the extra line. The normal
+  // card ends after the Rush reminder text.
+  'P-001_sc23': {
+    image: 'assets/p-001-sc23-incorrect-text.png',
+    // Shown in place of the card next to the fact: the error copy (top) and the normal card (bottom).
+    compare: { image: 'assets/p-001-sc23-compare.png', top: 'Error', bottom: 'Normal' },
+    hook: { top: 'Only 7 graded', big: 'ERROR', bottom: 'Can you spot it?' },
+    stat: { num: '7', unit: 'graded with<br>the error', count: false },
+    fact: 'The error copy has an extra line: "K.O. up to 1 of your opponent\'s Characters with a cost of 5 or less."',
+    factSource: 'PSA "Incorrect Text" variety · photos of both versions',
+    voice: {
+      hook: 'Only seven of these have ever been graded... and the error is hiding in the text!',
+      card: 'Meet the Store Championship winner P 1 Luffy, from 2023!',
+      fact: 'Look closely! The error copy adds: K O up to one of your opponent\'s Characters with a cost of five or less. The normal card stops after Rush!',
+    },
+    caption: [
+      'Can you spot the error? 👀 Only 7 have been graded',
+      '',
+      'Some copies of the 2023 Store Championship winner P-001 Luffy have an extra line of text the card should not have: "K.O. up to 1 of your opponent\'s Characters with a cost of 5 or less." PSA grades them as a separate "Incorrect Text" version.',
+      '',
+      'Check yours! Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #errorcard #misprint #psa #cardcollector #monkeydluffy',
+    ].join('\n'),
+  },
+}
+
+/** The text shown in the video and posted with it. */
+export function videoText(c) {
+  const t = baseText(c)
+  const story = stories[c.id]
+  return story ? { ...t, ...story, story: true } : t
+}
+
+/** Keeps whole sentences up to about 30 words, so the fact can be read in under ten seconds. */
+export function shortFact(text, words = 30) {
+  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [text]
+  let out = ''
+  for (const s of sentences) {
+    if (out && (out + s).split(/\s+/).length > words) break
+    out += s
+  }
+  return out.trim()
+}
+
+function baseText(c) {
+  const pop = c.population ?? 0
+  const atLeast = c.partial
+  const src = sources(c)
+  const events = src.reduce((s, o) => s + o.eventCount, 0)
+  const main = src[0]
+
+  // The hook: the first words on screen, read in under two seconds.
+  let hook
+  if (c.printRun) hook = { top: 'Numbered out of only', big: n(c.printRun), bottom: 'copies' }
+  else if (pop === 1) hook = { top: 'Only', big: '1', bottom: 'copy ever given out' }
+  else hook = { top: atLeast ? 'At least' : 'Only', big: n(pop), bottom: 'copies given out' }
+
+  // The fact: a checked fact from the site when there is one, otherwise built from the count.
+  const curated = facts.find(f => f.cardId === c.id)
+  let fact
+  if (curated) fact = shortFact(curated.text, 26)
+  else if (c.printRun) fact = `Each copy carries its own serial number out of ${n(c.printRun)}. So far ${n(pop)} have been handed out.`
+  else if (src.length === 1 && main.eventCount === 1) fact = `Given only to the ${tierName(main)} of ${main.event.name}, a one-off event: ${n(pop)} ${plural(pop, 'copy', 'copies')} and no other way to get it.`
+  else if (src.length === 1) fact = `Given only to the ${tierName(main)} of ${main.event.name}: ${main.perEvent} ${plural(main.perEvent, 'copy', 'copies')} at each of ${main.eventCount} events.`
+  else fact = `Handed out at ${events} events, mostly to the ${tierName(main)} of ${main.event.name}.`
+
+  const url = SITE_URL + cardPath(c)
+  const short = url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const title = /sheet|jumbo|\[/i.test(c.name) ? c.name : `${c.name} ${c.cardNumber}`
+  const tag = c.name.replace(/[^A-Za-z]/g, '').toLowerCase()
+  const hookLine = c.printRun
+    ? `The ${title} serial card is numbered out of only ${n(c.printRun)} 🔢`
+    : pop === 1
+      ? `Only ONE copy of the ${title}${/sheet|jumbo/i.test(c.name) ? '' : ` ${c.variant.toLowerCase()} card`} was ever given out 🏆`
+      : `${atLeast ? 'At least' : 'Only'} ${n(pop)} copies of the ${title}${/sheet|jumbo/i.test(c.name) ? '' : ` ${c.variant.toLowerCase()} card`} were ever given out 🏴‍☠️`
+  const caption = [
+    hookLine,
+    '',
+    fact,
+    '',
+    `Population of every One Piece prize card: link in bio 👉 opgrails.com`,
+    '',
+    ['#onepiececardgame', '#onepiecetcg', '#optcg', '#onepiece', '#tcg', '#cardcollector', '#pullrate', c.category === 'Character' && tag.length > 2 ? `#${tag}` : ''].filter(Boolean).join(' '),
+  ].join('\n')
+
+  return {
+    id: c.id, name: c.name, cardNumber: c.cardNumber, variant: c.variant,
+    imageUrl: c.imageUrl, population: pop, atLeast, printRun: c.printRun ?? null,
+    hook, fact, factSource: curated?.source?.label ?? 'Official event pages',
+    given: main ? `${tierName(main)} · ${main.event.name}` : '',
+    event: main?.event.name ?? '',
+    events, url, short, caption,
+  }
+}
+
+function tierName(o) {
+  const l = o.tier.label
+  if (/^Champion$/i.test(l)) return 'Champion'
+  if (/^\d+(st|nd|rd|th) Place$/i.test(l)) return `${l.toLowerCase().replace(' place', '')} place finisher`
+  return l.replace(/\s*\(.*\)$/, '')
+}
+
+/** Text and numbers for the intro video that explains the site. */
+export async function introText(date = new Date().toISOString().slice(0, 10)) {
+  const { events } = await load('src/data/events.ts')
+  const cards = buildCards(date)
+  const held = events.reduce((s, e) => s + e.locations.filter(l => l.date <= date).length, 0)
+  const byId = id => cards.find(c => c.id === id)?.imageUrl
+  // Famous cards for the fan of cards: World Final trophies and the rarest serial cards.
+  const images = ['ST01-001_serial', 'OP05-119_wf23-1st', 'WF25_1st', 'OP07-109_wf24-1st', 'OP12-020_serial'].map(byId).filter(Boolean)
+  const caption = [
+    'What is OPGrails? 🏴‍☠️',
+    '',
+    `A free site that counts how many copies of every One Piece prize card were given out: ${n(cards.length)} cards from ${n(held)} official events, from Treasure Cups to the World Finals.`,
+    '',
+    'Follow for a new card fact every day. Search your cards: link in bio 👉 opgrails.com',
+    '',
+    '#onepiececardgame #onepiecetcg #optcg #onepiece #tcg #cardcollector #pullrate',
+  ].join('\n')
+  return { cards: cards.length, events: held, images, caption }
+}
+
+/** Text written for the screen, rewritten so the voice reads it naturally. */
+export function speak(s) {
+  return s
+    .replace(/opgrails\.com/gi, 'O P Grails dot com')
+    .replace(/OPGrails/gi, 'O P Grails')
+    .replace(/\s*\([^)]*\)/g, '') // "(Mar – Apr)", "(25-26)"
+    .replace(/\b([A-Z]{1,3})(\d{2})-(\d{3})\b/g, (_, a, set, num) => `${a.split('').join(' ')} ${Number(set)}, ${num.split('').join(' ')}`) // ST01-001
+    .replace(/\bP-(\d{3})\b/g, (_, num) => `P ${Number(num)}`)
+    .replace(/\b0*(\d+)\/0*(\d+)\b/g, '$1 of $2') // 001/001
+    .replace(/\b(\d{2})-(\d{2})\b/g, '$1 $2') // 25-26
+    .replace(/\bCS\s?(?=\d)/g, 'Championship ')
+    .replace(/\b(TCG|EGB)\b/g, m => m.split('').join(' '))
+    .replace(/([A-Za-z])\.(?=[A-Z])/g, '$1 ') // Monkey.D.Luffy -> Monkey D Luffy
+    .replace(/\s+/g, ' ').trim()
+}
+
+/** The voice-over for a daily video, one line per scene. */
+export function voiceLines(t) {
+  // Short, upbeat lines: exclamation marks make the voice sound livelier.
+  const hook = t.printRun ? `This card is numbered out of only ${n(t.printRun)}!`
+    : t.population === 1 ? 'Only one copy of this card was ever given out!'
+    : `${t.atLeast ? 'At least' : 'Only'} ${n(t.population)} copies of this card were ever given out!`
+  const v = t.variant.toLowerCase()
+  const what = /(art|sheet|card)$/.test(v) ? v : `${v} card`
+  const card = t.event ? `Meet ${t.name}, the ${what} from ${t.event}!` : `Meet ${t.name}, ${what}!`
+  const say = t.voice ?? {}
+  return [
+    { id: 'hook', text: say.hook ?? speak(hook) },
+    { id: 'card', text: say.card ?? speak(card) },
+    { id: 'fact', text: say.fact ?? speak(t.fact) },
+    { id: 'cta', text: speak('So... how rare are your cards? Check at opgrails.com!') },
+  ]
+}
+
+/** The voice-over for the intro video. */
+export function introLines(t) {
+  return [
+    { id: 'q', text: 'How many copies of your prize card actually exist?' },
+    { id: 'logo', text: speak('Meet OPGrails, the prize card log of the Grand Line.') },
+    { id: 'stats', text: `We track ${n(t.cards)} One Piece prize cards, from ${n(t.events)} official events.` },
+    { id: 'points', text: 'For every card, you get its population, counted from the official event pages. Treasure Cups, Regionals, Finals and World Finals.' },
+    { id: 'cta', text: speak('Follow for a new card fact every day, and check your cards at opgrails.com. Link in bio.') },
+  ]
+}
