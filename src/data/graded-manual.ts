@@ -149,4 +149,5 @@ export const gradedManual: Record<string, ManualGraded[]> = {
   'OP03-123_rg24': [{ grader: 'PSA', total: 191, g10: 172, g9: 14, checked: '2026-12-06' }],
   // 2023 events
   'P-001_sc23': [{ grader: 'PSA', total: 572, g10: 462, g9: 80, checked: '2026-12-06' }],
+  'ST01-001_serial': [{ grader: 'PSA', total: 267, g10: 217, g9: 41, checked: '2026-12-06' }],
 }
