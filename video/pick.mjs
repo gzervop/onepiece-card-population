@@ -87,6 +87,28 @@ export const stories = {
       '#onepiececardgame #onepiecetcg #optcg #onepiece #tcg #cardcollector #pullrate #monkeydluffy',
     ].join('\n'),
   },
+  // Source: PSA's separate "Incorrect Text" variety (7 graded as of December 2026, seen by the site owner on
+  // PSA's population report) and the missing full stop as described by the site owner. See facts.ts.
+  'P-001_sc23': {
+    hook: { top: 'Only 7 graded', big: 'ERROR', bottom: 'Can you spot it?' },
+    stat: { num: '7', unit: 'graded with<br>the error', count: false },
+    fact: 'Some copies are missing the full stop at the end of the card text. PSA grades them as a separate "Incorrect Text" version.',
+    factSource: 'PSA population report, December 2026',
+    voice: {
+      hook: 'Only seven of these have ever been graded... and it is all because of one tiny dot!',
+      card: 'Meet the Store Championship winner P 1 Luffy, from 2023!',
+      fact: 'Some copies are missing the full stop at the end of the card text. P S A grades them as a separate, incorrect text version!',
+    },
+    caption: [
+      'One missing dot = one of the rarest P-001 Luffys 👀',
+      '',
+      'Some copies of the 2023 Store Championship winner P-001 Luffy are missing the full stop at the end of the card text. PSA grades them as a separate "Incorrect Text" version, and only 7 had been graded by December 2026.',
+      '',
+      'Check yours! Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #errorcard #misprint #psa #cardcollector #monkeydluffy',
+    ].join('\n'),
+  },
 }
 
 /** The text shown in the video and posted with it. */
