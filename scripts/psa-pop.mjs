@@ -4,6 +4,7 @@
 //
 //   node --experimental-strip-types scripts/psa-pop.mjs            refresh populations
 //   node --experimental-strip-types scripts/psa-pop.mjs 123 456    look up cert numbers (to find spec IDs)
+//   node --experimental-strip-types scripts/psa-pop.mjs spec:789   check a spec ID (PSA's description and total)
 //
 // The free API allows about 100 calls a day, so each run calls at most PSA_LIMIT specs
 // (default 90), oldest first; the rest are picked up on the next run.
@@ -39,6 +40,11 @@ if (certs.length) {
   summary('| Cert | Spec ID | PSA description | Grade | Printings with this card number |\n|---|---|---|---|---|')
   for (const c of certs.slice(0, limit)) {
     try {
+      if (/^spec:\d+$/i.test(c)) {
+        const r = await get(`/pop/GetPSASpecPopulation/${c.slice(5)}`)
+        summary(`| – | ${r.SpecID ?? c.slice(5)} | ${r.Description ?? 'not found'} | ${r.PSAPop?.Total ?? 0} graded | |`)
+        continue
+      }
       const { PSACert: p } = await get(`/cert/GetByCertNumber/${encodeURIComponent(c)}`)
       if (!p) { summary(`| ${c} | – | not found | | |`); continue }
       const num = String(p.CardNumber ?? '').toUpperCase()
