@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { events } from './data/events'
 import type { EventKind, Region, Variant } from './data/types'
 import mirrored from './data/mirrored.json'
+import thumbs from './data/thumbs.json'
 import { facts as STATIC_FACTS, type Fact } from './data/facts'
 import { marketLinks } from './data/links'
 import { buildCards, eventMonths, type CardView, type ObtainLine } from './lib/population'
@@ -10,14 +11,18 @@ import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
 
 const MIRROR = mirrored as Record<string, string>
+/** Small WebP copies for the grid (made at deploy time); cards without one use the full image. */
+const THUMBS = thumbs as Record<string, string>
 /**
  * The site's root path, worked out from where this script is served (assets/ in a build, src/ in dev),
  * so card links work both at opgrails.com/ and under a sub-folder.
  */
 const ROOT = new URL(/* @vite-ignore */ '../', import.meta.url).pathname
 /** Local copy for images the official site blocks on other websites, else the official URL. */
-const imgSrc = (c: CardView) => { const u = MIRROR[c.id] ?? c.imageUrl; return u && !/^(https?:)?\/\//.test(u) ? ROOT + u.replace(/^\.?\//, '') : u }
+const imgSrc = (c: CardView, full = false) => { const u = (!full && THUMBS[c.id]) || MIRROR[c.id] || c.imageUrl; return u && !/^(https?:)?\/\//.test(u) ? ROOT + u.replace(/^\.?\//, '') : u }
 const ALL_CARDS = buildCards()
+/** Tiles added to the grid at a time. */
+const BATCH = 40
 /** Each card's own page, e.g. /card/op15-092-monkey-d-luffy-alt-art-tc-aug26/. */
 const cardHref = (c: CardView) => ROOT + cardPath(c)
 const LABELS = cardLabels(ALL_CARDS)
@@ -151,8 +156,10 @@ function groupByArt(cards: CardView[]): CardView[][] {
   return [...groups.values()].map(g => g.sort((a, b) => rank(a) - rank(b)))
 }
 
-function CardImage({ card, withLink = false }: { card: CardView; withLink?: boolean }) {
+function CardImage({ card, withLink = false, full = false }: { card: CardView; withLink?: boolean; full?: boolean }) {
   const [failed, setFailed] = useState(false)
+  const [thumbFailed, setThumbFailed] = useState(false)
+  const src = imgSrc(card, full || thumbFailed)
   if (failed || !imgSrc(card)) {
     return (
       <div className="ph" aria-label={`${card.name} image unavailable`}>
@@ -163,7 +170,7 @@ function CardImage({ card, withLink = false }: { card: CardView; withLink?: bool
       </div>
     )
   }
-  return <img src={imgSrc(card)} alt={`${card.name} ${card.cardNumber}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+  return <img src={src} alt={`${card.name} ${card.cardNumber}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => src !== imgSrc(card, true) ? setThumbFailed(true) : setFailed(true)} />
 }
 
 function RelatedStrip({ title, cards, onPick }: { title: string; cards: CardView[]; onPick: (c: CardView) => void }) {
@@ -297,7 +304,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
         </header>
         <div className="d-grid">
           <aside className="d-side">
-            <div className="sheet-img"><CardImage card={card} withLink />{card.imageNote && <span className="img-badge">Edited preview</span>}</div>
+            <div className="sheet-img"><CardImage card={card} withLink full />{card.imageNote && <span className="img-badge">Edited preview</span>}</div>
             {card.imageNote && <p className="img-note">{card.imageNote}</p>}
             {card.imageUrl.startsWith('http') && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image ↗</a>}
             <div className="side-variants"><RelatedStrip title="Same artwork, other versions" cards={sameArt} onPick={onPick} /><RelatedStrip title={sameArt.length ? 'Other artworks of this card' : 'Other versions of this card'} cards={variants} onPick={onPick} /></div>
@@ -660,6 +667,18 @@ export default function App() {
   const active = JSON.stringify({ ...f, ...VIEW(EMPTY) }) !== JSON.stringify(EMPTY)
   const groups = useMemo(() => f.groupArt ? groupByArt(shown) : shown.map(c => [c]), [shown, f.groupArt])
   const clearFilters = () => setF({ ...EMPTY, ...VIEW(f) })
+  // Show the grid in batches: the first BATCH tiles, then more as the end comes into view.
+  const [limit, setLimit] = useState(BATCH)
+  const [limitFor, setLimitFor] = useState(groups)
+  if (limitFor !== groups) { setLimitFor(groups); setLimit(BATCH) }
+  const more = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = more.current
+    if (!el || limit >= groups.length) return
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) setLimit(n => n + BATCH) }, { rootMargin: '1200px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [limit, groups.length])
 
   return (
     <>
@@ -772,6 +791,7 @@ export default function App() {
               <svg className="toggle-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4" /></svg>
               <span>Filters</span>{active && <span className="toggle-dot" aria-hidden="true" />}
             </button>
+            <input className="search bar-search" type="search" placeholder="Search name, card number or artist" value={f.q} onChange={e => set('q', e.target.value)} aria-label="Search cards" />
             {f.character && <button className="chip char-chip" aria-pressed="true" onClick={() => set('character', '')} title="Clear character">{f.character} ✕</button>}
             <p className="count">
               {shown.length} of {pool.length} cards{!f.upcoming && <span className="count-note"> · upcoming events left out</span>}
@@ -804,13 +824,14 @@ export default function App() {
           <p className="empty">No cards match these filters.</p>
         ) : (
           <ul className={`grid phone-cols-${f.perRowPhone}`} style={{ '--cols': f.perRow, '--pcols': f.perRowPhone } as React.CSSProperties}>
-            {groups.map(g => (
+            {groups.slice(0, limit).map(g => (
               <li key={g[0].id}>
                 {g.length === 1 ? <CardTile c={g[0]} f={f} onOpen={openCard} /> : <ArtGroupTile cards={g} f={f} onOpen={openCard} />}
               </li>
             ))}
           </ul>
         )}
+        {limit < groups.length && <div ref={more} className="more"><button className="link" onClick={() => setLimit(n => n + BATCH)}>Show more cards ({groups.length - limit} left)</button></div>}
         <footer className="foot">
           <nav className="foot-links"><a href={ROOT + 'browse/'}>Browse by set, character or artist</a><a href={ROOT + 'guides/how-rare-are-one-piece-prize-cards/'}>How rare are prize cards?</a><a href={ROOT + 'about/'}>About OPGrails</a></nav>
           Card names and images belong to their rights holders; images load from the official site. <button className="link" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="footer">How the counts work</button>

@@ -24,3 +24,4 @@ dist-ssr
 *.sw?
 public/mirror/
 public/og/
+public/thumbs/
