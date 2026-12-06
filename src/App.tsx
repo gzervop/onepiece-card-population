@@ -5,6 +5,7 @@ import mirrored from './data/mirrored.json'
 import { facts as STATIC_FACTS, type Fact } from './data/facts'
 import { marketLinks } from './data/links'
 import { buildCards, eventMonths, type CardView, type ObtainLine } from './lib/population'
+import { psaFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
 
@@ -319,6 +320,14 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
                   <span className="stat-s">Range {card.estimate.low.toLocaleString()}–{card.estimate.high.toLocaleString()}</span>
                 </div>
               )}
+              {(() => { const psa = psaFor(card.id); return psa && (
+                <div className="stat stat-psa" title={`PSA population report, checked ${psa.checked}${psa.note ? `. ${psa.note}` : ''}`}>
+                  <span className="stat-n">{psa.total.toLocaleString()}</span>
+                  <span className="stat-l">PSA graded</span>
+                  <span className="stat-s">PSA 10: {(psa.grades['10'] ?? 0).toLocaleString()} · PSA 9: {(psa.grades['9'] ?? 0).toLocaleString()}</span>
+                  <span className="stat-s">Checked {new Date(psa.checked + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                </div>
+              ) })()}
               <div className="stat">
                 <span className="stat-n">{card.obtain.length + (card.otherSources?.length ?? 0)}</span>
                 <span className="stat-l">{card.obtain.length + (card.otherSources?.length ?? 0) === 1 ? 'Way to get it' : 'Ways to get it'}</span>
@@ -570,6 +579,7 @@ function CardTile({ c, f, onOpen }: { c: CardView; f: Filters; onOpen: (c: CardV
         <span className="name" title={c.name}>{c.name.split(/(?<=[.\-"])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)}</span>
         <span className="pop">{c.population === null && c.estimate ? <><b>≈{c.estimate.mid.toLocaleString()}</b> copies, estimate</> : <><b>{fmt(c.population)}{c.partial && c.population !== null ? '+' : ''}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && 'copies'}</>}</span>
         {c.printRun && <span className="pnote">of {c.printRun.toLocaleString()} printed</span>}
+        {(() => { const psa = psaFor(c.id); return psa && <span className="psa">PSA 10: {(psa.grades['10'] ?? 0).toLocaleString()} of {psa.total.toLocaleString()} graded</span> })()}
         {c.estimate && c.population !== null && <span className="est">≈{c.estimate.mid.toLocaleString()} with estimates</span>}
         {narrowed(f) && (() => { const sp = selectionPopulation(c, f); return <span className="sel">{sp.est ? '≈' : ''}{fmt(sp.n)} in this selection{sp.est ? ' (estimate)' : ''}</span> })()}
         {(() => { const src = [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])]; return <span className="from" title={src.join('\n')}>{src.join('; ')}</span> })()}
