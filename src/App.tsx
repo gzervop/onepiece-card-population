@@ -88,8 +88,16 @@ function selectionPopulation(c: CardView, f: Filters): { n: number | null; est: 
 }
 const narrowed = (f: Filters) => !!(f.kind || f.year)
 
+/**
+ * Group by artwork is kept under its own key: it started out off, so the copy saved with the
+ * filters may be an old default rather than a choice. Only turning it off by hand is remembered.
+ */
+const GROUP_KEY = 'op-collector-group-art'
 function loadFilters(): Filters {
-  try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return EMPTY }
+  try {
+    const saved = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') }
+    return { ...saved, groupArt: localStorage.getItem(GROUP_KEY) !== 'off' }
+  } catch { return EMPTY }
 }
 
 /** The first date a card was given out: the earliest event date among the ways to get it. */
@@ -626,7 +634,7 @@ export default function App() {
     else { history.replaceState(null, '', ROOT); setOpen(null) }
   }, [])
   const [showFilters, setShowFilters] = useState(false)
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)) } catch { /* storage unavailable */ } }, [f])
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)); localStorage.setItem(GROUP_KEY, f.groupArt ? 'on' : 'off') } catch { /* storage unavailable */ } }, [f])
   const pool = f.upcoming ? ALL_CARDS : HELD_CARDS
   const shown = useMemo(() => applyFilters(f.upcoming ? ALL_CARDS : HELD_CARDS, f), [f])
   const [showChars, setShowChars] = useState(false)
