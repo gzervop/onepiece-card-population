@@ -17,4 +17,5 @@ export interface ManualGraded {
 }
 
 export const gradedManual: Record<string, ManualGraded[]> = {
+  'OP12-020_serial': [{ grader: 'PSA', total: 156, g10: 149, checked: '2026-12-06' }],
 }
