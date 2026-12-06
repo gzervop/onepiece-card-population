@@ -59,9 +59,12 @@
       ]
     }
     </script>
+    <!-- The page text below is for search engines and link previews; the app replaces it as soon as it loads, so hide it until then (shown when JavaScript is off). -->
+    <style>#root[data-prerender]>*{display:none}</style>
+    <noscript><style>#root[data-prerender]>*{display:block}</style></noscript>
   </head>
   <body>
-    <div id="root">
+    <div id="root" data-prerender>
       <h1>OPGrails: One Piece TCG prize card population</h1>
       <p>How many copies of each One Piece Card Game prize card were given out at championships, regionals, Treasure Cups and store tournaments, counted from the official event pages. Search by card name, card number, character or artist, and sort by the rarest prize cards.</p>
     </div>
