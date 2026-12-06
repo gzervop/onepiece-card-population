@@ -56,13 +56,13 @@ const TIERS = [...new Set(events.flatMap(e => e.prizeTiers.map(t => t.label)))]
 type Sort = 'rarest' | 'common' | 'newest' | 'oldest' | 'number' | 'name'
 interface Filters {
   q: string; kind: EventKind | ''; year: string; month: string; variants: Variant[]; eventId: string; region: string
-  tier: string; maxPop: string; sort: Sort; character: string; upcoming: boolean; perRow: number
+  tier: string; maxPop: string; sort: Sort; character: string; upcoming: boolean; perRow: number; perRowPhone: number
   /** Show cards that share one artwork (Champion, Finalist, Top 8 and so on) as one tile. A view setting, not a filter. */
   groupArt: boolean
 }
-const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest', character: '', upcoming: true, perRow: 5, groupArt: true }
+const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest', character: '', upcoming: true, perRow: 5, perRowPhone: 2, groupArt: true }
 /** View settings that "Clear filters" keeps and that don't count as an active filter. */
-const VIEW = (f: Filters) => ({ sort: f.sort, perRow: f.perRow, groupArt: f.groupArt })
+const VIEW = (f: Filters) => ({ sort: f.sort, perRow: f.perRow, perRowPhone: f.perRowPhone, groupArt: f.groupArt })
 const KEY = 'op-collector-filters-v2'
 
 /** Does this way of getting a card match the event type / year / month filters? */
@@ -758,8 +758,9 @@ export default function App() {
 
         <div className="results">
           <div className="bar">
-            <button className="toggle" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters(v => !v)}>
-              Filters{active ? ' •' : ''}
+            <button className="toggle" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters(v => !v)} aria-label={active ? 'Filters (some active)' : 'Filters'}>
+              <svg className="toggle-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4" /></svg>
+              <span>Filters</span>{active && <span className="toggle-dot" aria-hidden="true" />}
             </button>
             {f.character && <button className="chip char-chip" aria-pressed="true" onClick={() => set('character', '')} title="Clear character">{f.character} ✕</button>}
             <p className="count">
@@ -767,9 +768,14 @@ export default function App() {
               {active && <button className="link" onClick={clearFilters}>Clear filters</button>}
             </p>
             <button className="info-btn" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="header" aria-label="How to read this site" title="How to read this site">i</button>
-            <label className="sort">Per row
+            <label className="sort per-wide">Per row
               <select value={f.perRow} onChange={e => set('perRow', Number(e.target.value))}>
                 {[3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+            <label className="sort per-phone">Per row
+              <select value={f.perRowPhone} onChange={e => set('perRowPhone', Number(e.target.value))}>
+                {[2, 3, 4].map(n => <option key={n} value={n}>{n}</option>)}
               </select>
             </label>
             <label className="sort">Sort
@@ -787,7 +793,7 @@ export default function App() {
         {shown.length === 0 ? (
           <p className="empty">No cards match these filters.</p>
         ) : (
-          <ul className="grid" style={{ '--cols': f.perRow } as React.CSSProperties}>
+          <ul className={`grid phone-cols-${f.perRowPhone}`} style={{ '--cols': f.perRow, '--pcols': f.perRowPhone } as React.CSSProperties}>
             {groups.map(g => (
               <li key={g[0].id}>
                 {g.length === 1 ? <CardTile c={g[0]} f={f} onOpen={openCard} /> : <ArtGroupTile cards={g} f={f} onOpen={openCard} />}

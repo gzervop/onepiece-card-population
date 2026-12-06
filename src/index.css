@@ -393,3 +393,36 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 .versions .vchip{grid-area:chip;justify-self:start;font-size:10.5px;padding:1px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .versions .v-desc{grid-area:desc;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .versions .v-n{grid-area:n;font:400 16px/1 Anton,Impact,sans-serif;color:var(--red)}
+
+/* Phones: Filters button floats on the right edge; choose 2, 3 or 4 cards per row */
+.per-phone{display:none}
+@media(max-width:900px){
+  .toggle{position:fixed;right:0;bottom:calc(88px + env(safe-area-inset-bottom));z-index:15;gap:8px;min-height:48px;padding:0 16px 0 14px;border-radius:24px 0 0 24px;border-right:0;box-shadow:0 6px 18px rgb(0 0 0/.3)}
+  .toggle-ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+  .toggle-dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px light-dark(#fff,#0c1620)}
+}
+@media(max-width:600px){
+  .per-wide{display:none}
+  .per-phone{display:flex}
+  .results .grid{grid-template-columns:repeat(var(--pcols,2),minmax(0,1fr))}
+  .results .grid.phone-cols-3,.results .grid.phone-cols-4{gap:6px}
+  .results .grid.phone-cols-3 .info,.results .grid.phone-cols-4 .info{padding:6px 6px 8px}
+  .results .grid.phone-cols-3 .img,.results .grid.phone-cols-4 .img{margin:4px 4px 0}
+}
+/* Denser tiles when 3 or 4 cards share a phone row */
+@media(max-width:600px){
+  .grid.phone-cols-3 .meta,.grid.phone-cols-3 .pop,.grid.phone-cols-3 .sel,.grid.phone-cols-3 .pnote,.grid.phone-cols-3 .est{font-size:11px}
+  .grid.phone-cols-3 .pop b{font-size:19px}
+  .grid.phone-cols-3 .from{font-size:11px;-webkit-line-clamp:2;line-clamp:2;min-height:calc(1.4em * 2)}
+  .grid.phone-cols-3 .versions .v-desc{font-size:10px}
+  .grid.phone-cols-3 .versions .v-n{font-size:14px}
+  .grid.phone-cols-4 .meta,.grid.phone-cols-4 .pop,.grid.phone-cols-4 .sel,.grid.phone-cols-4 .pnote,.grid.phone-cols-4 .est{font-size:9.5px}
+  .grid.phone-cols-4 .pop{margin-top:3px}
+  .grid.phone-cols-4 .pop b{font-size:16px;margin-right:2px}
+  .grid.phone-cols-4 .from,.grid.phone-cols-4 .versions .v-desc{display:none}
+  .grid.phone-cols-4 .versions{padding:3px 3px 0;margin-bottom:6px}
+  .grid.phone-cols-4 .versions a{padding:3px 2px;column-gap:3px;row-gap:0;grid-template-areas:"chip n"}
+  .grid.phone-cols-4 .versions .vchip{font-size:9px;padding:0 4px}
+  .grid.phone-cols-4 .versions .v-n{font-size:13px}
+  .grid.phone-cols-3 .img-badge,.grid.phone-cols-4 .img-badge{left:4px;bottom:4px;padding:1px 6px;font-size:9.5px;white-space:nowrap}
+}
