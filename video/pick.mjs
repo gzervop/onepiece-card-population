@@ -34,7 +34,7 @@ const finished = (c, date) => c.obtain.every(o => o.event.locations.every(l => l
 export function pool(date) {
   const cards = buildCards(date)
   const withFact = new Set(facts.filter(f => f.cardId).map(f => f.cardId))
-  const ok = cards.filter(c => c.imageUrl && c.population && (withFact.has(c.id) || (!c.partial && c.population <= 1000 && finished(c, date))))
+  const ok = cards.filter(c => c.imageUrl && (stories[c.id] || c.population) && (stories[c.id] || withFact.has(c.id) || (!c.partial && c.population <= 1000 && finished(c, date))))
   // Sorted by id first so adding a card to the data only moves a few cards, not the whole order.
   ok.sort((a, b) => a.id.localeCompare(b.id))
   const groups = new Map()
@@ -59,9 +59,56 @@ function sources(c) {
 
 const plural = (x, one, many) => (x === 1 ? one : many)
 
+/**
+ * Hand-written videos for cards with a story the numbers alone don't tell. Each field replaces the
+ * generated one: hook (on screen), stat (the number under the card; count: false shows it as text),
+ * fact, voice (one line per scene: hook, card, fact) and caption. Every claim must be checked
+ * against the site's data or a linked source.
+ */
+export const stories = {
+  // Source: src/data/facts.ts (official Super Pre-Release Event page) and the event date in events.ts.
+  'P-001_spr22': {
+    hook: { top: 'The very first', big: 'P-001', bottom: 'winner card in English' },
+    stat: { num: 'SEPT 2022', unit: 'Super<br>Pre-Release', count: false },
+    fact: 'Every player got the regular P-001 Luffy. Only the store winner got this silver foil version.',
+    factSource: 'Official event page',
+    voice: {
+      hook: 'This is the very first winner card ever given at an English One Piece event.',
+      card: 'The silver foil P 1 Luffy, from the Super Pre-Release Event in September 2022.',
+      fact: 'Every player got the regular version. Only the store winner got this foil.',
+    },
+    caption: [
+      'The very first winner card ever given at an English One Piece TCG event 🏴‍☠️',
+      '',
+      'The Silver Foil P-001 Luffy, from the Super Pre-Release Event in September 2022. Every player got the regular P-001; only the store winner got the foil.',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #tcg #cardcollector #pullrate #monkeydluffy',
+    ].join('\n'),
+  },
+}
+
 /** The text shown in the video and posted with it. */
 export function videoText(c) {
-  const pop = c.population
+  const t = baseText(c)
+  const story = stories[c.id]
+  return story ? { ...t, ...story, story: true } : t
+}
+
+/** Keeps whole sentences up to about 30 words, so the fact can be read in under ten seconds. */
+export function shortFact(text, words = 30) {
+  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [text]
+  let out = ''
+  for (const s of sentences) {
+    if (out && (out + s).split(/\s+/).length > words) break
+    out += s
+  }
+  return out.trim()
+}
+
+function baseText(c) {
+  const pop = c.population ?? 0
   const atLeast = c.partial
   const src = sources(c)
   const events = src.reduce((s, o) => s + o.eventCount, 0)
@@ -76,7 +123,7 @@ export function videoText(c) {
   // The fact: a checked fact from the site when there is one, otherwise built from the count.
   const curated = facts.find(f => f.cardId === c.id)
   let fact
-  if (curated) fact = curated.text
+  if (curated) fact = shortFact(curated.text, 26)
   else if (c.printRun) fact = `Each copy carries its own serial number out of ${n(c.printRun)}. So far ${n(pop)} have been handed out.`
   else if (src.length === 1 && main.eventCount === 1) fact = `Given only to the ${tierName(main)} of ${main.event.name}, a one-off event: ${n(pop)} ${plural(pop, 'copy', 'copies')} and no other way to get it.`
   else if (src.length === 1) fact = `Given only to the ${tierName(main)} of ${main.event.name}: ${main.perEvent} ${plural(main.perEvent, 'copy', 'copies')} at each of ${main.eventCount} events.`
@@ -162,11 +209,12 @@ export function voiceLines(t) {
   const v = t.variant.toLowerCase()
   const what = /(art|sheet|card)$/.test(v) ? v : `${v} card`
   const card = t.event ? `This is ${t.name}, the ${what} from ${t.event}.` : `This is ${t.name}, ${what}.`
+  const say = t.voice ?? {}
   return [
-    { id: 'hook', text: speak(hook) },
-    { id: 'card', text: speak(card) },
-    { id: 'fact', text: speak(t.fact) },
-    { id: 'cta', text: speak('How rare are your cards? Check them all at opgrails.com. Link in bio.') },
+    { id: 'hook', text: say.hook ?? speak(hook) },
+    { id: 'card', text: say.card ?? speak(card) },
+    { id: 'fact', text: say.fact ?? speak(t.fact) },
+    { id: 'cta', text: speak('How rare are your cards? Check at opgrails.com.') },
   ]
 }
 

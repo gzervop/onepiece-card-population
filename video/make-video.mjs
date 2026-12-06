@@ -63,7 +63,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 .name{font:400 ${t.name.length > 34 ? 52 : t.name.length > 20 ? 62 : 76}px/1.08 Anton,sans-serif;letter-spacing:1px}
 .sub{font:600 38px/1.3 Inter,sans-serif;color:#a9b4c2;margin-top:10px}
 .pop{display:flex;justify-content:center;align-items:baseline;gap:22px}
-.pop .num{font:400 150px/1 Anton,sans-serif;color:#e8b43c}
+.pop .num{font:400 ${t.stat && t.stat.num.length > 5 ? 110 : 150}px/1 Anton,sans-serif;color:#e8b43c}
 .pop .unit{font:800 40px/1.15 Inter,sans-serif;text-transform:uppercase;text-align:left}
 .fact{position:absolute;left:70px;right:70px;top:960px;padding:46px 50px;border-radius:32px;background:rgba(11,23,36,.82);border:3px solid rgba(232,180,60,.6)}
 .fact h3{font:400 54px/1 Pirata,serif;color:#e8b43c;margin-bottom:18px}
@@ -80,14 +80,14 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 <div class="hook" id="hook"><div class="t">${esc(t.hook.top)}</div><div class="big">${esc(t.hook.big)}</div><div class="b">${esc(t.hook.bottom)}</div></div>
 <div class="cardwrap"><div class="card" id="card"><img id="img" src="${img}"><div class="shine"><i id="shine"></i></div></div></div>
 <div class="info"><div class="label" id="label"><div class="name">${esc(t.name)}</div><div class="sub">${esc(t.cardNumber)} · ${esc(t.variant)}</div></div>
-<div class="pop" id="pop"><div class="num" id="num">0</div><div class="unit">${t.printRun ? 'given out<br>so far' : t.atLeast ? 'copies or<br>more' : t.population === 1 ? 'copy<br>given out' : 'copies<br>given out'}</div></div></div>
+<div class="pop" id="pop"><div class="num" id="num">${t.stat ? esc(t.stat.num) : 0}</div><div class="unit">${t.stat ? t.stat.unit : t.printRun ? 'given out<br>so far' : t.atLeast ? 'copies or<br>more' : t.population === 1 ? 'copy<br>given out' : 'copies<br>given out'}</div></div></div>
 <div class="fact" id="fact"><h3>Did you know?</h3><p>${esc(t.fact)}</p><small>Source: ${esc(t.factSource)}</small></div>
 <div class="cta" id="cta"><div class="q">How rare are your cards?</div><div class="site">OPGRAILS.COM</div><div class="bio">Link in bio</div></div>
 <script>
 window.setup = () => {
 // Scene starts in seconds (card, fact, end screen) and the length, set by the voice-over.
 const { c, f, e, D } = ${JSON.stringify(S)}
-const POP = ${t.population ?? 0}
+const POP = ${t.stat ? 'null' : t.population ?? 0}
 const ms = s => s * 1000
 const anims = []
 // One animation per element over the whole video; keys are [second, style, easing to the next key].
@@ -121,7 +121,7 @@ const ease = x => 1 - Math.pow(1 - x, 3)
 window.seek = t => {
   anims.forEach(a => { a.currentTime = ms(t) })
   const p = Math.min(1, Math.max(0, (t - c - 1.1) / 1.4))
-  document.getElementById('num').textContent = Math.round(ease(p) * POP).toLocaleString('en-US')
+  if (POP !== null) document.getElementById('num').textContent = Math.round(ease(p) * POP).toLocaleString('en-US')
 }
 window.seek(0)
 }
@@ -176,11 +176,11 @@ function speakLines(lines, dir) {
 
 /** Scene starts for a daily video from its voice line lengths. */
 function dailyTimes(d) {
-  const c = Math.max(2.2, 0.3 + d.hook + 0.25)
-  const f = c + Math.max(3.4, 0.5 + d.card + 0.4)
-  const e = f + Math.max(3, 0.5 + d.fact + 0.4)
-  const D = e + Math.max(2.6, 0.3 + d.cta + 0.7)
-  return { S: { c, f, e, D }, at: { hook: 0.3, card: c + 0.5, fact: f + 0.5, cta: e + 0.3 }, D }
+  const c = Math.max(2, 0.3 + d.hook + 0.15)
+  const f = c + Math.max(3, 0.4 + d.card + 0.25)
+  const e = f + Math.max(2.6, 0.4 + d.fact + 0.3)
+  const D = e + Math.max(2.4, 0.2 + d.cta + 0.6)
+  return { S: { c, f, e, D }, at: { hook: 0.3, card: c + 0.4, fact: f + 0.4, cta: e + 0.2 }, D }
 }
 
 const clipsFor = (v, at) => (v.file ? Object.entries(at).map(([id, t]) => ({ file: v.file(id), at: t })) : [])
@@ -232,11 +232,15 @@ try {
     const date = new Date(Date.parse(first) + i * 864e5).toISOString().slice(0, 10)
     const card = args.card ? pool(date).cards.find(c => c.id === args.card) : pickCard(date)
     if (!card) throw new Error(`no card ${args.card}`)
-    const dir = join(outRoot, args.card ? `${date}-${card.id}` : date)
-    if (existsSync(join(dir, 'video.mp4')) && !args.force) { console.log(date, 'already made'); continue }
-    const t = await render(browser, date, card, dir)
-    made.push(dir)
-    console.log(`${date}  ${card.id}  "${t.hook.top} ${t.hook.big} ${t.hook.bottom}"  ->  ${dir}`)
+    // --voices a,b,c makes one copy per voice, to compare them.
+    for (const voice of args.voices ? String(args.voices).split(',') : [null]) {
+      if (voice) process.env.VOICE = voice
+      const dir = join(outRoot, (args.card ? `${date}-${card.id}` : date) + (voice ? `-${voice}` : ''))
+      if (existsSync(join(dir, 'video.mp4')) && !args.force) { console.log(date, 'already made'); continue }
+      const t = await render(browser, date, card, dir)
+      made.push(dir)
+      console.log(`${date}  ${card.id}  "${t.hook.top} ${t.hook.big} ${t.hook.bottom}"  ->  ${dir}`)
+    }
   }
 } finally { await browser.close() }
 writeFileSync(join(outRoot, 'made.txt'), made.join('\n') + '\n')

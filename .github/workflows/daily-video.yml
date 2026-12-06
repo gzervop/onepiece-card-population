@@ -18,6 +18,9 @@ on:
       card:
         description: Make the video for this card id instead of the day's card (e.g. WF25_1st)
         required: false
+      voices:
+        description: Make one copy per voice to compare (comma list, e.g. af_heart,am_puck). Empty = the default voice.
+        required: false
       intro:
         description: Also make the intro video that explains OPGrails
         type: boolean
@@ -59,11 +62,12 @@ jobs:
           done
       - name: Make the videos
         env:
-          DATE: ${{ github.event_name == 'push' && '2026-12-11' || inputs.date }}
+          DATE: ${{ github.event_name == 'push' && '2026-12-06' || inputs.date }}
           DAYS: ${{ inputs.days || '1' }}
-          CARD: ${{ github.event_name == 'push' && 'WF25_1st' || inputs.card }}
-          INTRO: ${{ (github.event_name == 'push' || inputs.intro) && '--intro' || '' }}
-        run: node --experimental-strip-types make-video.mjs ${DATE:+--date $DATE} --days "$DAYS" ${CARD:+--card $CARD} $INTRO
+          CARD: ${{ github.event_name == 'push' && 'P-001_spr22' || inputs.card }}
+          VOICES: ${{ github.event_name == 'push' && 'af_heart,af_bella,af_nova,bf_emma,am_puck,am_michael' || inputs.voices }}
+          INTRO: ${{ inputs.intro && '--intro' || '' }}
+        run: node --experimental-strip-types make-video.mjs ${DATE:+--date $DATE} --days "$DAYS" ${CARD:+--card $CARD} ${VOICES:+--voices $VOICES} $INTRO
       - name: Put each video in a release
         env:
           GH_TOKEN: ${{ github.token }}
