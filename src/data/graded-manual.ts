@@ -63,4 +63,10 @@ export const gradedManual: Record<string, ManualGraded[]> = {
   'OP13-002_egb26': [{ grader: 'PSA', total: 172, g10: 160, g9: 9, checked: '2026-12-06' }],
   'OP15-002_ff': [{ grader: 'PSA', total: 6, g10: 5, g9: 1, checked: '2026-12-06' }],
   'OP13-004_ff': [{ grader: 'PSA', total: 34, g10: 34, g9: 0, checked: '2026-12-06' }],
+  // Red Bull Double DON!!, Heroines Battle Vol.2, Yamato serial
+  'PRB02-005_rb-fin': [{ grader: 'PSA', total: 8, g10: 8, g9: 0, checked: '2026-12-06' }],
+  'PRB02-005_rb': [{ grader: 'PSA', total: 1227, g10: 921, g9: 282, checked: '2026-12-06' }],
+  'PRB02-005_rb-win': [{ grader: 'PSA', total: 65, g10: 63, g9: 2, checked: '2026-12-06' }],
+  'EB03-006_hb2': [{ grader: 'PSA', total: 3, g10: 2, g9: 1, checked: '2026-12-06' }],
+  'EB02-006_serial': [{ grader: 'PSA', total: 569, g10: 368, g9: 191, checked: '2026-12-06' }],
 }
