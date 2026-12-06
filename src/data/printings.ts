@@ -442,8 +442,9 @@ const popNotes: Record<string, string> = {
 for (const n of ['OP07-066', 'OP07-109', 'OP10-033', 'OP10-092', 'ST15-005', 'ST17-003']) popNotes[`${n}_CSW1`] = '(Community reports say about 24-30 exist; the official pages only show the 2 Finals Season 1 champions)'
 for (const p of printings) if (popNotes[p.id]) p.populationNote = popNotes[p.id]
 
-// Alt-art tier group set by hand.
-const altTiers: Record<string, Printing['altTier']> = { 'OP14-033_egb-store': '8' }
+// Alt-art tier group set by hand. (The OP14-033 Perona from Extra Grand Battle for Stores is a store prize,
+// Top 4 / Champion, not a Top 8 card, so it is left to fall under "Other alt art".)
+const altTiers: Record<string, Printing['altTier']> = {}
 for (const p of printings) if (altTiers[p.id]) p.altTier = altTiers[p.id]
 
 // Illustrator credits (see artists.ts).

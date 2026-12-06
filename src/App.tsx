@@ -5,7 +5,9 @@ import mirrored from './data/mirrored.json'
 import { facts as STATIC_FACTS, type Fact } from './data/facts'
 import { marketLinks } from './data/links'
 import { buildCards, eventMonths, type CardView, type ObtainLine } from './lib/population'
+import { psaFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
+import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
 
 const MIRROR = mirrored as Record<string, string>
 /**
@@ -19,6 +21,9 @@ const ALL_CARDS = buildCards()
 /** Each card's own page, e.g. /card/op15-092-monkey-d-luffy-alt-art-tc-aug26/. */
 const cardHref = (c: CardView) => ROOT + cardPath(c)
 const LABELS = cardLabels(ALL_CARDS)
+/** Landing pages by set, character and artist (written at build time), linked from each card. */
+const HUBS = buildHubs(ALL_CARDS)
+const hubLabel = (h: Hub) => h.kind === 'artist' ? `More by ${h.key}` : h.kind === 'set' ? (h.key === 'P' ? 'All P promo cards' : `All ${h.key} prize cards`) : `All ${h.key} prize cards`
 const BY_PATH = new Map(ALL_CARDS.map(c => [cardPath(c), c]))
 const cardFromUrl = () => { const p = location.pathname; return p.startsWith(ROOT) ? BY_PATH.get(p.slice(ROOT.length).replace(/\/?$/, '/')) ?? null : null }
 /** Today's date (local), for leaving out upcoming events. */
@@ -52,9 +57,13 @@ const TIERS = [...new Set(events.flatMap(e => e.prizeTiers.map(t => t.label)))]
 type Sort = 'rarest' | 'common' | 'newest' | 'oldest' | 'number' | 'name'
 interface Filters {
   q: string; kind: EventKind | ''; year: string; month: string; variants: Variant[]; eventId: string; region: string
-  tier: string; maxPop: string; sort: Sort; character: string; upcoming: boolean; perRow: number
+  tier: string; maxPop: string; sort: Sort; character: string; upcoming: boolean; perRow: number; perRowPhone: number
+  /** Show cards that share one artwork (Champion, Finalist, Top 8 and so on) as one tile. A view setting, not a filter. */
+  groupArt: boolean
 }
-const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest', character: '', upcoming: true, perRow: 5 }
+const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest', character: '', upcoming: true, perRow: 5, perRowPhone: 2, groupArt: true }
+/** View settings that "Clear filters" keeps and that don't count as an active filter. */
+const VIEW = (f: Filters) => ({ sort: f.sort, perRow: f.perRow, perRowPhone: f.perRowPhone, groupArt: f.groupArt })
 const KEY = 'op-collector-filters-v2'
 
 /** Does this way of getting a card match the event type / year / month filters? */
@@ -80,8 +89,16 @@ function selectionPopulation(c: CardView, f: Filters): { n: number | null; est: 
 }
 const narrowed = (f: Filters) => !!(f.kind || f.year)
 
+/**
+ * Group by artwork is kept under its own key: it started out off, so the copy saved with the
+ * filters may be an old default rather than a choice. Only turning it off by hand is remembered.
+ */
+const GROUP_KEY = 'op-collector-group-art'
 function loadFilters(): Filters {
-  try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return EMPTY }
+  try {
+    const saved = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') }
+    return { ...saved, groupArt: localStorage.getItem(GROUP_KEY) !== 'off' }
+  } catch { return EMPTY }
 }
 
 /** The first date a card was given out: the earliest event date among the ways to get it. */
@@ -125,6 +142,15 @@ function applyFilters(cards: CardView[], f: Filters) {
   return out
 }
 
+/** Collapses a sorted list into one entry per artwork, placed where its first card sits in the current sort. */
+function groupByArt(cards: CardView[]): CardView[][] {
+  const groups = new Map<string, CardView[]>()
+  for (const c of cards) { const k = artKey(c); const g = groups.get(k); if (g) g.push(c); else groups.set(k, [c]) }
+  // Within a tile the rarest version comes first (and gives the picture); unknown counts go last.
+  const rank = (c: CardView) => c.population ?? c.estimate?.mid ?? Infinity
+  return [...groups.values()].map(g => g.sort((a, b) => rank(a) - rank(b)))
+}
+
 function CardImage({ card, withLink = false }: { card: CardView; withLink?: boolean }) {
   const [failed, setFailed] = useState(false)
   if (failed || !imgSrc(card)) {
@@ -163,12 +189,20 @@ function RelatedStrip({ title, cards, onPick }: { title: string; cards: CardView
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 const SET_VARIANTS = new Set(['Finalist', 'Champion', 'Winner promo'])
+/**
+ * Cards with the same card number and the same credited illustrator share one artwork; only the
+ * stamp or finish differs (Champion vs Finalist, online vs offline, 1st/2nd/3rd place trophy...).
+ * Uncredited cards are grouped only with other uncredited cards of that number, and serial cards stay apart.
+ */
+const artKey = (c: CardView) => `${c.cardNumber}|${c.artist ?? (c.variant === 'Serial number' ? '?serial' : '?')}`
 function relatedOf(card: CardView) {
-  const variants = ALL_CARDS.filter(c => c.id !== card.id && c.cardNumber === card.cardNumber)
+  const others = ALL_CARDS.filter(c => c.id !== card.id && c.cardNumber === card.cardNumber)
+  const sameArt = others.filter(c => artKey(c) === artKey(card))
+  const variants = others.filter(c => artKey(c) !== artKey(card))
   const sameSet = (SET_VARIANTS.has(card.variant) || /set/i.test(card.description ?? '')) && card.description
     ? ALL_CARDS.filter(c => c.id !== card.id && c.description === card.description && c.cardNumber !== card.cardNumber)
     : []
-  return { variants, sameSet }
+  return { sameArt, variants, sameSet }
 }
 
 function ObtainRow({ o }: { o: ObtainLine }) {
@@ -234,7 +268,7 @@ const SHOPS: { name: string; url: (q: string, id: string) => { href: string; dir
 
 let touchY = 0
 function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void; onPick: (c: CardView) => void }) {
-  const { variants, sameSet } = relatedOf(card)
+  const { sameArt, variants, sameSet } = relatedOf(card)
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
@@ -266,11 +300,12 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
             <div className="sheet-img"><CardImage card={card} withLink />{card.imageNote && <span className="img-badge">Edited preview</span>}</div>
             {card.imageNote && <p className="img-note">{card.imageNote}</p>}
             {card.imageUrl.startsWith('http') && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image ↗</a>}
-            <div className="side-variants"><RelatedStrip title="Other versions of this card" cards={variants} onPick={onPick} /></div>
+            <div className="side-variants"><RelatedStrip title="Same artwork, other versions" cards={sameArt} onPick={onPick} /><RelatedStrip title={sameArt.length ? 'Other artworks of this card' : 'Other versions of this card'} cards={variants} onPick={onPick} /></div>
           </aside>
           <div className="d-main">
             {card.description && <p className="d-desc">{card.description}</p>}
             {card.artist && <p className="d-artist">Illustrated by <b>{card.artist}</b></p>}
+            {(() => { const hs = hubsForCard(card, HUBS); return hs.length > 0 && <p className="d-hubs">{hs.map(h => <a key={h.path} href={ROOT + h.path}>{hubLabel(h)}</a>)}</p> })()}
             <div className="stats">
               <div className="stat stat-main">
                 <span className="stat-n">{fmt(card.population)}{card.partial && card.population !== null ? '+' : ''}</span>
@@ -285,6 +320,14 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
                   <span className="stat-s">Range {card.estimate.low.toLocaleString()}–{card.estimate.high.toLocaleString()}</span>
                 </div>
               )}
+              {(() => { const psa = psaFor(card.id); return psa && (
+                <div className="stat stat-psa" title={`PSA population report, checked ${psa.checked}${psa.note ? `. ${psa.note}` : ''}`}>
+                  <span className="stat-n">{psa.total.toLocaleString()}</span>
+                  <span className="stat-l">PSA graded</span>
+                  <span className="stat-s">PSA 10: {(psa.grades['10'] ?? 0).toLocaleString()} · PSA 9: {(psa.grades['9'] ?? 0).toLocaleString()}</span>
+                  <span className="stat-s">Checked {new Date(psa.checked + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                </div>
+              ) })()}
               <div className="stat">
                 <span className="stat-n">{card.obtain.length + (card.otherSources?.length ?? 0)}</span>
                 <span className="stat-l">{card.obtain.length + (card.otherSources?.length ?? 0) === 1 ? 'Way to get it' : 'Ways to get it'}</span>
@@ -296,7 +339,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
             <section className="d-sec shops">
               <h3>Find it on</h3>
               <div className="shop-row">
-                {SHOPS.map(sh => { const l = sh.url(searchQuery(card), card.id); return <a key={sh.name} className={`shop${l.direct ? ' shop-direct' : ''}`} href={l.href} target="_blank" rel="noreferrer noopener" title={l.direct ? 'Opens this exact card' : 'Opens a search'}>{sh.name}{l.direct ? ' · card page' : ''} ↗</a> })}
+                {SHOPS.map(sh => { const l = sh.url(searchQuery(card), card.id); return <a key={sh.name} className={`shop${l.direct ? ' shop-direct' : ''}`} href={l.href} data-umami-event="Find it on" data-umami-event-store={sh.name} data-umami-event-card={LABELS.get(card.id) ?? card.id} target="_blank" rel="noreferrer noopener" title={l.direct ? 'Opens this exact card' : 'Opens a search'}>{sh.name}{l.direct ? ' · card page' : ''} ↗</a> })}
               </div>
               <p className="shop-q">{SHOPS.some(sh => sh.url('', card.id).direct) ? 'Buttons marked “card page” open this exact card; the others search' : 'Searches'} for “{searchQuery(card)}”. Listings vary; check the stamp and language before buying.</p>
             </section>
@@ -350,6 +393,29 @@ const UNCUT_FACTS: Fact[] = (() => {
   const tied = low.length > 1 ? ` The ${low.slice(1).map(x => x.cardNumber).join(' and ')} ${low.length === 2 ? 'sheet is' : 'sheets are'} tied with it.` : ''
   return [{ text: `${sheets.length} different uncut sheets have been given out as prizes. At Treasure Cups only the two finalists at each event get one, so the ${c.cardNumber} sheet from the ${o.event.name} adds up to just ${min} copies over ${o.eventCount} events.${tied}`, cardId: c.id }]
 })()
+/** Alternate names (Wano disguises, titles) grouped under the character's main name. */
+const ALIASES: Record<string, string> = {
+  'O-Nami': 'Nami', 'San-Gorou': 'Sanji', 'Zoro-Juurou': 'Roronoa Zoro', 'General Franky': 'Franky',
+}
+const characterOf = (c: CardView): string | null =>
+  c.variant === 'Uncut sheet' || c.category === 'Event' || c.category === 'Stage' || c.cardNumber === 'FFC' || c.name.startsWith('DON!!')
+    ? null : ALIASES[c.name] ?? c.name
+// Top X facts: how many Top 8/16/64 alt-art cards there are, and which character is on the most of them.
+const TOP_FACTS: Fact[] = (['Top 8 alt art', 'Top 16 alt art', 'Top 64 alt art'] as Variant[]).flatMap(v => {
+  const list = ALL_CARDS.filter(c => c.variant === v)
+  const by = new Map<string, CardView[]>()
+  for (const c of list) { const ch = characterOf(c); if (ch) by.set(ch, [...(by.get(ch) ?? []), c]) }
+  if (!by.size) return []
+  const most = Math.max(...[...by.values()].map(l => l.length))
+  const lead = [...by.entries()].filter(([, l]) => l.length === most)
+  if (most < 2 || lead.length > 2) return []
+  const label = v.replace(' alt art', '')
+  const who = lead.length === 1
+    ? `${most} of them feature ${lead[0][0]}, more than any other character`
+    : `${most} feature ${lead[0][0]} and ${most} feature ${lead[1][0]}, the most of any character`
+  const pick = [...lead[0][1]].sort((a, b) => (a.population ?? Infinity) - (b.population ?? Infinity))[0]
+  return [{ text: `There are ${list.length} ${label} alt-art cards. ${who}.`, cardId: pick.id }]
+})
 // Artist facts, worked out from the illustrator credits.
 const ARTIST_FACTS: Fact[] = (() => {
   const by = new Map<string, CardView[]>()
@@ -372,7 +438,7 @@ const ARTIST_FACTS: Fact[] = (() => {
   }
   return out
 })()
-const FACTS = [...STATIC_FACTS, ...RARE_FACTS, ...UNCUT_FACTS, ...ARTIST_FACTS]
+const FACTS = [...STATIC_FACTS, ...RARE_FACTS, ...UNCUT_FACTS, ...TOP_FACTS, ...ARTIST_FACTS]
 const BY_ID = new Map(ALL_CARDS.map(c => [c.id, c]))
 
 function FactsPanel({ onPick }: { onPick: (c: CardView) => void }) {
@@ -402,13 +468,6 @@ function FactsPanel({ onPick }: { onPick: (c: CardView) => void }) {
   )
 }
 
-/** Alternate names (Wano disguises, titles) grouped under the character's main name. */
-const ALIASES: Record<string, string> = {
-  'O-Nami': 'Nami', 'San-Gorou': 'Sanji', 'Zoro-Juurou': 'Roronoa Zoro', 'General Franky': 'Franky',
-}
-const characterOf = (c: CardView): string | null =>
-  c.variant === 'Uncut sheet' || c.category === 'Event' || c.category === 'Stage' || c.cardNumber === 'FFC' || c.name.startsWith('DON!!')
-    ? null : ALIASES[c.name] ?? c.name
 
 /** Every character with prize cards, each with its card count and rarest counted card. */
 function CharacterIndex({ cards, onClose, onPick }: { cards: CardView[]; onClose: () => void; onPick: (name: string) => void }) {
@@ -505,6 +564,65 @@ function InfoPanel({ onClose, onPick }: { onClose: () => void; onPick: (c: CardV
   )
 }
 
+/** Opens a card in the panel on a plain click; other clicks (new tab and so on) follow the link. */
+const pickHandler = (c: CardView, onOpen: (c: CardView) => void) => (e: React.MouseEvent) => {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault(); onOpen(c)
+}
+
+function CardTile({ c, f, onOpen }: { c: CardView; f: Filters; onOpen: (c: CardView) => void }) {
+  return (
+    <a className="card" href={cardHref(c)} onClick={pickHandler(c, onOpen)}>
+      <div className="img"><CardImage card={c} />{c.imageNote && <span className="img-badge">Edited preview</span>}</div>
+      <div className="info">
+        <span className="meta">{c.cardNumber} · {c.variant}</span>
+        <span className="name" title={c.name}>{c.name.split(/(?<=[.\-"])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)}</span>
+        <span className="pop">{c.population === null && c.estimate ? <><b>≈{c.estimate.mid.toLocaleString()}</b> copies, estimate</> : <><b>{fmt(c.population)}{c.partial && c.population !== null ? '+' : ''}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && 'copies'}</>}</span>
+        {c.printRun && <span className="pnote">of {c.printRun.toLocaleString()} printed</span>}
+        {(() => { const psa = psaFor(c.id); return psa && <span className="psa">PSA 10: {(psa.grades['10'] ?? 0).toLocaleString()} of {psa.total.toLocaleString()} graded</span> })()}
+        {c.estimate && c.population !== null && <span className="est">≈{c.estimate.mid.toLocaleString()} with estimates</span>}
+        {narrowed(f) && (() => { const sp = selectionPopulation(c, f); return <span className="sel">{sp.est ? '≈' : ''}{fmt(sp.n)} in this selection{sp.est ? ' (estimate)' : ''}</span> })()}
+        {(() => { const src = [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])]; return <span className="from" title={src.join('\n')}>{src.join('; ')}</span> })()}
+      </div>
+    </a>
+  )
+}
+
+/** One tile for several cards with the same artwork: the first card's picture, the combined count, and a link to each version. */
+function ArtGroupTile({ cards, f, onOpen }: { cards: CardView[]; f: Filters; onOpen: (c: CardView) => void }) {
+  const lead = cards[0]
+  const known = cards.filter(c => c.population !== null)
+  const total = known.length ? known.reduce((n, c) => n + c.population!, 0) : null
+  const plus = total !== null && cards.some(c => c.population === null || c.partial)
+  const sel = narrowed(f) ? cards.map(c => selectionPopulation(c, f)) : []
+  const selN = sel.some(x => x.n !== null) ? sel.reduce((n, x) => n + (x.n ?? 0), 0) : null
+  const selEst = sel.some(x => x.est)
+  return (
+    <div className="card card-group">
+      <a className="card-hit" href={cardHref(lead)} onClick={pickHandler(lead, onOpen)}>
+        <div className="img"><CardImage card={lead} /><span className="img-badge stack-badge">{cards.length} versions</span></div>
+        <div className="info">
+          <span className="meta">{lead.cardNumber} · same artwork</span>
+          <span className="name" title={lead.name}>{lead.name.split(/(?<=[.\-"])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)}</span>
+          <span className="pop"><b>{fmt(total)}{plus ? '+' : ''}</b> {total !== null && 'copies in all'}</span>
+          {narrowed(f) && <span className="sel">{selEst ? '≈' : ''}{fmt(selN)} in this selection{selEst ? ' (estimate)' : ''}</span>}
+        </div>
+      </a>
+      <ul className="versions" aria-label={`Versions of ${lead.cardNumber} ${lead.name}`}>
+        {cards.map(c => (
+          <li key={c.id}>
+            <a href={cardHref(c)} onClick={pickHandler(c, onOpen)} title={c.description ?? c.variant}>
+              <span className={`vchip v-${slug(c.variant)}`}>{SHORT_VARIANT[c.variant] ?? c.variant}</span>
+              <span className="v-desc">{[...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])].join('; ') || c.description}</span>
+              <b className="v-n">{c.population === null && c.estimate ? `≈${c.estimate.mid.toLocaleString()}` : `${fmt(c.population)}${c.partial && c.population !== null ? '+' : ''}`}</b>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export default function App() {
   const [f, setF] = useState<Filters>(loadFilters)
   const [open, setOpen] = useState<CardView | null>(cardFromUrl)
@@ -526,7 +644,7 @@ export default function App() {
     else { history.replaceState(null, '', ROOT); setOpen(null) }
   }, [])
   const [showFilters, setShowFilters] = useState(false)
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)) } catch { /* storage unavailable */ } }, [f])
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)); localStorage.setItem(GROUP_KEY, f.groupArt ? 'on' : 'off') } catch { /* storage unavailable */ } }, [f])
   const pool = f.upcoming ? ALL_CARDS : HELD_CARDS
   const shown = useMemo(() => applyFilters(f.upcoming ? ALL_CARDS : HELD_CARDS, f), [f])
   const [showChars, setShowChars] = useState(false)
@@ -539,7 +657,9 @@ export default function App() {
   const pickKind = (k: EventKind | '') => setF(prev => ({ ...prev, kind: k, year: '', month: '', eventId: '' }))
   const pickYear = (y: string) => setF(prev => ({ ...prev, year: prev.year === y ? '' : y, month: '', eventId: '' }))
   const pickMonth = (m: string) => setF(prev => ({ ...prev, month: prev.month === m ? '' : m, eventId: '' }))
-  const active = JSON.stringify({ ...f, sort: '' }) !== JSON.stringify({ ...EMPTY, sort: '' })
+  const active = JSON.stringify({ ...f, ...VIEW(EMPTY) }) !== JSON.stringify(EMPTY)
+  const groups = useMemo(() => f.groupArt ? groupByArt(shown) : shown.map(c => [c]), [shown, f.groupArt])
+  const clearFilters = () => setF({ ...EMPTY, ...VIEW(f) })
 
   return (
     <>
@@ -569,7 +689,7 @@ export default function App() {
         <aside id="filters" className={`filters${showFilters ? ' open' : ''}`} aria-label="Filters">
           <div className="side-head">
             <h2>Filters</h2>
-            {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort, perRow: f.perRow })}>Clear all</button>}
+            {active && <button className="link" onClick={clearFilters}>Clear all</button>}
             <button className="close f-close" onClick={() => setShowFilters(false)} aria-label="Close filters">×</button>
           </div>
           <input className="search" type="search" placeholder="Search name, card number or artist" value={f.q} onChange={e => set('q', e.target.value)} aria-label="Search" />
@@ -648,18 +768,24 @@ export default function App() {
 
         <div className="results">
           <div className="bar">
-            <button className="toggle" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters(v => !v)}>
-              Filters{active ? ' •' : ''}
+            <button className="toggle" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters(v => !v)} aria-label={active ? 'Filters (some active)' : 'Filters'}>
+              <svg className="toggle-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4" /></svg>
+              <span>Filters</span>{active && <span className="toggle-dot" aria-hidden="true" />}
             </button>
             {f.character && <button className="chip char-chip" aria-pressed="true" onClick={() => set('character', '')} title="Clear character">{f.character} ✕</button>}
             <p className="count">
               {shown.length} of {pool.length} cards{!f.upcoming && <span className="count-note"> · upcoming events left out</span>}
-              {active && <button className="link" onClick={() => setF({ ...EMPTY, sort: f.sort, perRow: f.perRow })}>Clear filters</button>}
+              {active && <button className="link" onClick={clearFilters}>Clear filters</button>}
             </p>
-            <button className="info-btn" onClick={() => setShowInfo(true)} aria-label="How to read this site" title="How to read this site">i</button>
-            <label className="sort">Per row
+            <button className="info-btn" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="header" aria-label="How to read this site" title="How to read this site">i</button>
+            <label className="sort per-wide">Per row
               <select value={f.perRow} onChange={e => set('perRow', Number(e.target.value))}>
                 {[3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+            <label className="sort per-phone">Per row
+              <select value={f.perRowPhone} onChange={e => set('perRowPhone', Number(e.target.value))}>
+                {[2, 3, 4].map(n => <option key={n} value={n}>{n}</option>)}
               </select>
             </label>
             <label className="sort">Sort
@@ -672,37 +798,28 @@ export default function App() {
                 <option value="name">Name</option>
               </select>
             </label>
+            <button className="chip group-art" aria-pressed={f.groupArt} onClick={() => set('groupArt', !f.groupArt)} title="Show cards that share the same artwork (Champion, Finalist, Top 8 and so on) as one tile">Group by artwork{f.groupArt && groups.length !== shown.length ? ` · ${groups.length}` : ''}</button>
           </div>
         {shown.length === 0 ? (
           <p className="empty">No cards match these filters.</p>
         ) : (
-          <ul className="grid" style={{ '--cols': f.perRow } as React.CSSProperties}>
-            {shown.map(c => (
-              <li key={c.id}>
-                <a className="card" href={cardHref(c)} onClick={e => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openCard(c) }}>
-                  <div className="img"><CardImage card={c} />{c.imageNote && <span className="img-badge">Edited preview</span>}</div>
-                  <div className="info">
-                    <span className="meta">{c.cardNumber} · {c.variant}</span>
-                    <span className="name" title={c.name}>{c.name.split(/(?<=[.\-"])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)}</span>
-                    <span className="pop">{c.population === null && c.estimate ? <><b>≈{c.estimate.mid.toLocaleString()}</b> copies, estimate</> : <><b>{fmt(c.population)}{c.partial && c.population !== null ? '+' : ''}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && 'copies'}</>}</span>
-                    {c.printRun && <span className="pnote">of {c.printRun.toLocaleString()} printed</span>}
-                    {c.estimate && c.population !== null && <span className="est">≈{c.estimate.mid.toLocaleString()} with estimates</span>}
-                    {narrowed(f) && (() => { const sp = selectionPopulation(c, f); return <span className="sel">{sp.est ? '≈' : ''}{fmt(sp.n)} in this selection{sp.est ? ' (estimate)' : ''}</span> })()}
-                    {(() => { const src = [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])]; return <span className="from" title={src.join('\n')}>{src.join('; ')}</span> })()}
-                  </div>
-                </a>
+          <ul className={`grid phone-cols-${f.perRowPhone}`} style={{ '--cols': f.perRow, '--pcols': f.perRowPhone } as React.CSSProperties}>
+            {groups.map(g => (
+              <li key={g[0].id}>
+                {g.length === 1 ? <CardTile c={g[0]} f={f} onOpen={openCard} /> : <ArtGroupTile cards={g} f={f} onOpen={openCard} />}
               </li>
             ))}
           </ul>
         )}
         <footer className="foot">
-          Card names and images belong to their rights holders; images load from the official site. <button className="link" onClick={() => setShowInfo(true)}>How the counts work</button>
+          <nav className="foot-links"><a href={ROOT + 'browse/'}>Browse by set, character or artist</a><a href={ROOT + 'guides/how-rare-are-one-piece-prize-cards/'}>How rare are prize cards?</a><a href={ROOT + 'about/'}>About OPGrails</a></nav>
+          Card names and images belong to their rights holders; images load from the official site. <button className="link" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="footer">How the counts work</button>
         </footer>
         </div>
         <FactsPanel onPick={openCard} />
       </main>
       {showInfo && <InfoPanel onClose={() => setShowInfo(false)} onPick={openCard} />}
-      {showChars && <CharacterIndex cards={pool} onClose={() => setShowChars(false)} onPick={name => { setF(prev => ({ ...prev, character: name, sort: 'rarest' })); setShowChars(false) }} />}
+      {showChars && <CharacterIndex cards={pool} onClose={() => setShowChars(false)} onPick={name => { setF(prev => ({ ...prev, character: name, sort: 'rarest' })); setShowChars(false); setShowFilters(false) }} />}
       {open && <Detail key={open.id} card={open} onClose={closeCard} onPick={openCard} />}
     </>
   )

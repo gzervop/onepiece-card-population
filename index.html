@@ -31,6 +31,8 @@
     <meta name="twitter:image:alt" content="OPGrails: how many copies of every One Piece prize card were given out" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="manifest" href="./site.webmanifest" />
+    <!-- Umami Cloud analytics: cookie-free visit counts. Opening a card changes the address, which Umami counts as a page view. -->
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="98e757dd-5844-4080-a4ca-3c2d89f3e213" data-domains="opgrails.com"></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -51,15 +53,19 @@
           "url": "https://opgrails.com/",
           "keywords": ["One Piece Card Game", "One Piece TCG", "prize cards", "promo cards", "card population", "print run", "championship prize"],
           "isAccessibleForFree": true,
+          "license": "https://creativecommons.org/licenses/by/4.0/",
           "creator": { "@type": "Organization", "name": "OPGrails", "url": "https://opgrails.com/" },
           "isBasedOn": "https://en.onepiece-cardgame.com/events/"
         }
       ]
     }
     </script>
+    <!-- The page text below is for search engines and link previews; the app replaces it as soon as it loads, so hide it until then (shown when JavaScript is off). -->
+    <style>#root[data-prerender]>*{display:none}</style>
+    <noscript><style>#root[data-prerender]>*{display:block}</style></noscript>
   </head>
   <body>
-    <div id="root">
+    <div id="root" data-prerender>
       <h1>OPGrails: One Piece TCG prize card population</h1>
       <p>How many copies of each One Piece Card Game prize card were given out at championships, regionals, Treasure Cups and store tournaments, counted from the official event pages. Search by card name, card number, character or artist, and sort by the rarest prize cards.</p>
     </div>
