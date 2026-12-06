@@ -234,8 +234,9 @@ try {
     if (!card) throw new Error(`no card ${args.card}`)
     // --voices a,b,c makes one copy per voice, to compare them.
     for (const voice of args.voices ? String(args.voices).split(',') : [null]) {
-      if (voice) process.env.VOICE = voice
-      const dir = join(outRoot, (args.card ? `${date}-${card.id}` : date) + (voice ? `-${voice}` : ''))
+      // A voice can carry its own pace: "af_bella@1.25". Blends: "af_bella:0.6+af_heart:0.4".
+      if (voice) { const [name, speed] = voice.split('@'); process.env.VOICE = name; if (speed) process.env.VOICE_SPEED = speed; else delete process.env.VOICE_SPEED }
+      const dir = join(outRoot, (args.card ? `${date}-${card.id}` : date) + (voice ? `-${voice.replace(/[^\w.]+/g, '_')}` : ''))
       if (existsSync(join(dir, 'video.mp4')) && !args.force) { console.log(date, 'already made'); continue }
       const t = await render(browser, date, card, dir)
       made.push(dir)

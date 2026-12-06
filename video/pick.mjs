@@ -73,9 +73,9 @@ export const stories = {
     fact: 'Every player got the regular P-001 Luffy. Only the store winner got this silver foil version.',
     factSource: 'Official event page',
     voice: {
-      hook: 'This is the very first winner card ever given at an English One Piece event.',
-      card: 'The silver foil P 1 Luffy, from the Super Pre-Release Event in September 2022.',
-      fact: 'Every player got the regular version. Only the store winner got this foil.',
+      hook: 'Okay, this one is special! The very first winner card ever given at an English One Piece event!',
+      card: 'Meet the silver foil P 1 Luffy, from the Super Pre-Release Event, way back in September 2022!',
+      fact: 'Everyone got the regular version... but only the store winner got this shiny foil!',
     },
     caption: [
       'The very first winner card ever given at an English One Piece TCG event 🏴‍☠️',
@@ -203,18 +203,19 @@ export function speak(s) {
 
 /** The voice-over for a daily video, one line per scene. */
 export function voiceLines(t) {
-  const hook = t.printRun ? `This card is numbered out of only ${n(t.printRun)}.`
-    : t.population === 1 ? 'Only one copy of this card was ever given out.'
-    : `${t.atLeast ? 'At least' : 'Only'} ${n(t.population)} copies of this card were ever given out.`
+  // Short, upbeat lines: exclamation marks make the voice sound livelier.
+  const hook = t.printRun ? `This card is numbered out of only ${n(t.printRun)}!`
+    : t.population === 1 ? 'Only one copy of this card was ever given out!'
+    : `${t.atLeast ? 'At least' : 'Only'} ${n(t.population)} copies of this card were ever given out!`
   const v = t.variant.toLowerCase()
   const what = /(art|sheet|card)$/.test(v) ? v : `${v} card`
-  const card = t.event ? `This is ${t.name}, the ${what} from ${t.event}.` : `This is ${t.name}, ${what}.`
+  const card = t.event ? `Meet ${t.name}, the ${what} from ${t.event}!` : `Meet ${t.name}, ${what}!`
   const say = t.voice ?? {}
   return [
     { id: 'hook', text: say.hook ?? speak(hook) },
     { id: 'card', text: say.card ?? speak(card) },
     { id: 'fact', text: say.fact ?? speak(t.fact) },
-    { id: 'cta', text: speak('How rare are your cards? Check at opgrails.com.') },
+    { id: 'cta', text: speak('So... how rare are your cards? Check at opgrails.com!') },
   ]
 }
 
