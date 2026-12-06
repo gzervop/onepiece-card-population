@@ -60,7 +60,7 @@ interface Filters {
   /** Show cards that share one artwork (Champion, Finalist, Top 8 and so on) as one tile. A view setting, not a filter. */
   groupArt: boolean
 }
-const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest', character: '', upcoming: true, perRow: 5, groupArt: false }
+const EMPTY: Filters = { q: '', kind: '', year: '', month: '', variants: [], eventId: '', region: '', tier: '', maxPop: '', sort: 'rarest', character: '', upcoming: true, perRow: 5, groupArt: true }
 /** View settings that "Clear filters" keeps and that don't count as an active filter. */
 const VIEW = (f: Filters) => ({ sort: f.sort, perRow: f.perRow, groupArt: f.groupArt })
 const KEY = 'op-collector-filters-v2'
@@ -133,11 +133,13 @@ function applyFilters(cards: CardView[], f: Filters) {
   return out
 }
 
-/** Collapses a sorted list into one entry per artwork, placed where its first card sits. */
+/** Collapses a sorted list into one entry per artwork, placed where its first card sits in the current sort. */
 function groupByArt(cards: CardView[]): CardView[][] {
   const groups = new Map<string, CardView[]>()
   for (const c of cards) { const k = artKey(c); const g = groups.get(k); if (g) g.push(c); else groups.set(k, [c]) }
-  return [...groups.values()]
+  // Within a tile the rarest version comes first (and gives the picture); unknown counts go last.
+  const rank = (c: CardView) => c.population ?? c.estimate?.mid ?? Infinity
+  return [...groups.values()].map(g => g.sort((a, b) => rank(a) - rank(b)))
 }
 
 function CardImage({ card, withLink = false }: { card: CardView; withLink?: boolean }) {
