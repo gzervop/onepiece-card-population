@@ -450,3 +450,36 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
   .waves{height:22px}
   .layout{padding-top:10px}
 }
+
+/* Filters in use, as removable tags above the grid */
+.applied{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.applied-tag{min-height:36px;font-size:13px;border-color:var(--sea);background:var(--card)}
+.applied-tag span{margin-left:4px;opacity:.7}
+@media(pointer:coarse){.applied-tag{min-height:44px}}
+
+/* Visually hidden text that screen readers still read */
+@media(max-width:600px){
+  .lbl-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  /* One compact controls block: search, then count with the info button, then per row, sort and group */
+  .bar{gap:8px;padding-bottom:10px}
+  .bar .count{flex:1 1 calc(100% - 60px);font-size:13px}
+  .bar .info-btn{margin-left:0}
+  .per-phone{flex:none}
+  .sort-by{flex:1 1 0;min-width:0}
+  .sort-by select{width:100%}
+  .bar .group-art{flex:none;min-height:44px;padding:0 12px}
+}
+
+/* Touch screens: tap targets at least 44px */
+@media(pointer:coarse){
+  .info-btn{width:44px;height:44px}
+  .foot-links a,.d-hubs a,.d-side .src,.src{display:inline-flex;align-items:center;min-height:44px}
+  .foot-links{gap:0 18px}
+  .shop{min-height:44px}
+  .chip{min-height:44px}
+}
+/* Phones and tablets: the facts panel is hidden, so the results take the first row (no empty gap above them) */
+@media(max-width:900px){.layout>.results{grid-row:auto}}
+@media(max-width:600px){.grp-n{display:none}.bar select{padding:0 8px}}
+/* Wider screens: keep the card count readable; the controls wrap to a second line when space runs out */
+@media(min-width:601px){.bar .count{flex:1 1 220px;min-width:0}.bar .sort{flex:none}}
