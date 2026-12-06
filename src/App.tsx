@@ -320,7 +320,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
             <section className="d-sec shops">
               <h3>Find it on</h3>
               <div className="shop-row">
-                {SHOPS.map(sh => { const l = sh.url(searchQuery(card), card.id); return <a key={sh.name} className={`shop${l.direct ? ' shop-direct' : ''}`} href={l.href} target="_blank" rel="noreferrer noopener" title={l.direct ? 'Opens this exact card' : 'Opens a search'}>{sh.name}{l.direct ? ' · card page' : ''} ↗</a> })}
+                {SHOPS.map(sh => { const l = sh.url(searchQuery(card), card.id); return <a key={sh.name} className={`shop${l.direct ? ' shop-direct' : ''}`} href={l.href} data-umami-event="Find it on" data-umami-event-store={sh.name} data-umami-event-card={LABELS.get(card.id) ?? card.id} target="_blank" rel="noreferrer noopener" title={l.direct ? 'Opens this exact card' : 'Opens a search'}>{sh.name}{l.direct ? ' · card page' : ''} ↗</a> })}
               </div>
               <p className="shop-q">{SHOPS.some(sh => sh.url('', card.id).direct) ? 'Buttons marked “card page” open this exact card; the others search' : 'Searches'} for “{searchQuery(card)}”. Listings vary; check the stamp and language before buying.</p>
             </section>
@@ -756,7 +756,7 @@ export default function App() {
               {shown.length} of {pool.length} cards{!f.upcoming && <span className="count-note"> · upcoming events left out</span>}
               {active && <button className="link" onClick={clearFilters}>Clear filters</button>}
             </p>
-            <button className="info-btn" onClick={() => setShowInfo(true)} aria-label="How to read this site" title="How to read this site">i</button>
+            <button className="info-btn" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="header" aria-label="How to read this site" title="How to read this site">i</button>
             <label className="sort">Per row
               <select value={f.perRow} onChange={e => set('perRow', Number(e.target.value))}>
                 {[3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}
@@ -787,7 +787,7 @@ export default function App() {
         )}
         <footer className="foot">
           <nav className="foot-links"><a href={ROOT + 'browse/'}>Browse by set, character or artist</a><a href={ROOT + 'guides/how-rare-are-one-piece-prize-cards/'}>How rare are prize cards?</a><a href={ROOT + 'about/'}>About OPGrails</a></nav>
-          Card names and images belong to their rights holders; images load from the official site. <button className="link" onClick={() => setShowInfo(true)}>How the counts work</button>
+          Card names and images belong to their rights holders; images load from the official site. <button className="link" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="footer">How the counts work</button>
         </footer>
         </div>
         <FactsPanel onPick={openCard} />

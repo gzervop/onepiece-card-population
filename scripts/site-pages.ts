@@ -84,6 +84,7 @@ function page(s: Shell): string {
     <meta name="twitter:image" content="${SITE_URL}og-image.jpg" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="stylesheet" href="${up}pages.css" />
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="98e757dd-5844-4080-a4ca-3c2d89f3e213" data-domains="opgrails.com"></script>
     <script type="application/ld+json">
 ${ldJson(ld)}
     </script>
