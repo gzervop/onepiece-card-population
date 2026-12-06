@@ -6,7 +6,10 @@
     <meta name="theme-color" content="#0d2a4a" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&family=Pirata+One&display=swap" rel="stylesheet" />
+    <!-- Fonts load without holding up the first paint; the page shows in system fonts until they arrive. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&family=Pirata+One&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&family=Pirata+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&family=Pirata+One&display=swap" rel="stylesheet" /></noscript>
     <title>OPGrails · One Piece TCG prize card population and print counts</title>
     <meta name="description" content="How many copies of each One Piece Card Game prize card exist: tournament, championship, Treasure Cup and store event promos, counted from the official event pages." />
     <link rel="canonical" href="https://opgrails.com/" />

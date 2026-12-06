@@ -630,6 +630,30 @@ function ArtGroupTile({ cards, f, onOpen }: { cards: CardView[]; f: Filters; onO
   )
 }
 
+/**
+ * Lets the phone's Back button close a panel: opening it adds a history entry (same address),
+ * Back removes that entry and closes the panel, and closing it from the page removes the entry too.
+ */
+function useBackCloses(name: string, isOpen: boolean, close: () => void) {
+  const pushed = useRef(false)
+  const closeRef = useRef(close)
+  useEffect(() => { closeRef.current = close })
+  useEffect(() => {
+    if (isOpen && !pushed.current) {
+      history.pushState({ ...history.state, panel: name }, '')
+      pushed.current = true
+    } else if (!isOpen && pushed.current) {
+      pushed.current = false
+      if (history.state?.panel === name) history.back()
+    }
+  }, [isOpen, name])
+  useEffect(() => {
+    const onPop = () => { if (pushed.current && history.state?.panel !== name) { pushed.current = false; closeRef.current() } }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [name])
+}
+
 export default function App() {
   const [f, setF] = useState<Filters>(loadFilters)
   const [open, setOpen] = useState<CardView | null>(cardFromUrl)
@@ -656,6 +680,9 @@ export default function App() {
   const shown = useMemo(() => applyFilters(f.upcoming ? ALL_CARDS : HELD_CARDS, f), [f])
   const [showChars, setShowChars] = useState(false)
   const [showInfo, setShowInfo] = useState(false)
+  useBackCloses('filters', showFilters, () => setShowFilters(false))
+  useBackCloses('chars', showChars, () => setShowChars(false))
+  useBackCloses('info', showInfo, () => setShowInfo(false))
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF(prev => ({ ...prev, [k]: v }))
   const kindEvents = events.filter(e => !f.kind || e.kind === f.kind)
   const years = [...new Set(kindEvents.flatMap(e => eventMonths(e).map(m => m.slice(0, 4))))].sort()
@@ -667,6 +694,18 @@ export default function App() {
   const active = JSON.stringify({ ...f, ...VIEW(EMPTY) }) !== JSON.stringify(EMPTY)
   const groups = useMemo(() => f.groupArt ? groupByArt(shown) : shown.map(c => [c]), [shown, f.groupArt])
   const clearFilters = () => setF({ ...EMPTY, ...VIEW(f) })
+  /** The filters in use, each with a way to remove it, shown as tags above the grid. */
+  const applied: { key: string; label: string; clear: () => void }[] = [
+    ...(f.character ? [{ key: 'ch', label: f.character, clear: () => set('character', '') }] : []),
+    ...(f.kind ? [{ key: 'k', label: SHORT_KIND[f.kind] ?? f.kind, clear: () => pickKind('') }] : []),
+    ...(f.year ? [{ key: 'y', label: f.month ? `${MONTHS[Number(f.month) - 1]} ${f.year}` : f.year, clear: () => setF(prev => ({ ...prev, year: '', month: '', eventId: '' })) }] : []),
+    ...(f.eventId ? [{ key: 'e', label: events.find(e => e.id === f.eventId)?.name ?? 'Event', clear: () => set('eventId', '') }] : []),
+    ...f.variants.map(v => ({ key: `v-${v}`, label: SHORT_VARIANT[v] ?? v, clear: () => set('variants', f.variants.filter(x => x !== v)) })),
+    ...(f.tier ? [{ key: 't', label: f.tier, clear: () => set('tier', '') }] : []),
+    ...(f.region ? [{ key: 'r', label: f.region, clear: () => set('region', '') }] : []),
+    ...(f.maxPop !== '' ? [{ key: 'm', label: `Max ${f.maxPop} copies`, clear: () => set('maxPop', '') }] : []),
+    ...(!f.upcoming ? [{ key: 'u', label: 'No upcoming events', clear: () => set('upcoming', true) }] : []),
+  ]
   // Show the grid in batches: the first BATCH tiles, then more as the end comes into view.
   const [limit, setLimit] = useState(BATCH)
   const [limitFor, setLimitFor] = useState(groups)
@@ -792,23 +831,22 @@ export default function App() {
               <span>Filters</span>{active && <span className="toggle-dot" aria-hidden="true" />}
             </button>
             <input className="search bar-search" type="search" placeholder="Search name, card number or artist" value={f.q} onChange={e => set('q', e.target.value)} aria-label="Search cards" />
-            {f.character && <button className="chip char-chip" aria-pressed="true" onClick={() => set('character', '')} title="Clear character">{f.character} ✕</button>}
             <p className="count">
               {shown.length} of {pool.length} cards{!f.upcoming && <span className="count-note"> · upcoming events left out</span>}
               {active && <button className="link" onClick={clearFilters}>Clear filters</button>}
             </p>
             <button className="info-btn" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="header" aria-label="How to read this site" title="How to read this site">i</button>
-            <label className="sort per-wide">Per row
+            <label className="sort per-wide"><span className="lbl-t">Per row</span>
               <select value={f.perRow} onChange={e => set('perRow', Number(e.target.value))}>
                 {[3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}
               </select>
             </label>
-            <label className="sort per-phone">Per row
+            <label className="sort per-phone"><span className="lbl-t">Per row</span>
               <select value={f.perRowPhone} onChange={e => set('perRowPhone', Number(e.target.value))}>
-                {[2, 3, 4].map(n => <option key={n} value={n}>{n}</option>)}
+                {[2, 3, 4].map(n => <option key={n} value={n}>{n} per row</option>)}
               </select>
             </label>
-            <label className="sort">Sort
+            <label className="sort sort-by"><span className="lbl-t">Sort</span>
               <select value={f.sort} onChange={e => set('sort', e.target.value as Sort)}>
                 <option value="rarest">Rarest first</option>
                 <option value="common">Most common first</option>
@@ -818,8 +856,13 @@ export default function App() {
                 <option value="name">Name</option>
               </select>
             </label>
-            <button className="chip group-art" aria-pressed={f.groupArt} onClick={() => set('groupArt', !f.groupArt)} title="Show cards that share the same artwork (Champion, Finalist, Top 8 and so on) as one tile">Group by artwork{f.groupArt && groups.length !== shown.length ? ` · ${groups.length}` : ''}</button>
+            <button className="chip group-art" aria-pressed={f.groupArt} onClick={() => set('groupArt', !f.groupArt)} title="Show cards that share the same artwork (Champion, Finalist, Top 8 and so on) as one tile">Group<span className="lbl-t"> by artwork</span>{f.groupArt && groups.length !== shown.length && <span className="grp-n"> · {groups.length}</span>}</button>
           </div>
+          {applied.length > 0 && (
+            <ul className="applied" aria-label="Filters in use">
+              {applied.map(a => <li key={a.key}><button className="chip applied-tag" onClick={a.clear} aria-label={`Remove filter: ${a.label}`}>{a.label} <span aria-hidden="true">✕</span></button></li>)}
+            </ul>
+          )}
         {shown.length === 0 ? (
           <p className="empty">No cards match these filters.</p>
         ) : (
