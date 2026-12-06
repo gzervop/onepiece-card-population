@@ -106,6 +106,7 @@ export function videoText(c) {
     imageUrl: c.imageUrl, population: pop, atLeast, printRun: c.printRun ?? null,
     hook, fact, factSource: curated?.source?.label ?? 'Official event pages',
     given: main ? `${tierName(main)} · ${main.event.name}` : '',
+    event: main?.event.name ?? '',
     events, url, short, caption,
   }
 }
@@ -135,4 +136,47 @@ export async function introText(date = new Date().toISOString().slice(0, 10)) {
     '#onepiececardgame #onepiecetcg #optcg #onepiece #tcg #cardcollector #pullrate',
   ].join('\n')
   return { cards: cards.length, events: held, images, caption }
+}
+
+/** Text written for the screen, rewritten so the voice reads it naturally. */
+export function speak(s) {
+  return s
+    .replace(/opgrails\.com/gi, 'O P Grails dot com')
+    .replace(/OPGrails/gi, 'O P Grails')
+    .replace(/\s*\([^)]*\)/g, '') // "(Mar – Apr)", "(25-26)"
+    .replace(/\b([A-Z]{1,3})(\d{2})-(\d{3})\b/g, (_, a, set, num) => `${a.split('').join(' ')} ${Number(set)}, ${num.split('').join(' ')}`) // ST01-001
+    .replace(/\bP-(\d{3})\b/g, (_, num) => `P ${Number(num)}`)
+    .replace(/\b0*(\d+)\/0*(\d+)\b/g, '$1 of $2') // 001/001
+    .replace(/\b(\d{2})-(\d{2})\b/g, '$1 $2') // 25-26
+    .replace(/\bCS\s?(?=\d)/g, 'Championship ')
+    .replace(/\b(TCG|EGB)\b/g, m => m.split('').join(' '))
+    .replace(/([A-Za-z])\.(?=[A-Z])/g, '$1 ') // Monkey.D.Luffy -> Monkey D Luffy
+    .replace(/\s+/g, ' ').trim()
+}
+
+/** The voice-over for a daily video, one line per scene. */
+export function voiceLines(t) {
+  const hook = t.printRun ? `This card is numbered out of only ${n(t.printRun)}.`
+    : t.population === 1 ? 'Only one copy of this card was ever given out.'
+    : `${t.atLeast ? 'At least' : 'Only'} ${n(t.population)} copies of this card were ever given out.`
+  const v = t.variant.toLowerCase()
+  const what = /(art|sheet|card)$/.test(v) ? v : `${v} card`
+  const card = t.event ? `This is ${t.name}, the ${what} from ${t.event}.` : `This is ${t.name}, ${what}.`
+  return [
+    { id: 'hook', text: speak(hook) },
+    { id: 'card', text: speak(card) },
+    { id: 'fact', text: speak(t.fact) },
+    { id: 'cta', text: speak('How rare are your cards? Check them all at opgrails.com. Link in bio.') },
+  ]
+}
+
+/** The voice-over for the intro video. */
+export function introLines(t) {
+  return [
+    { id: 'q', text: 'How many copies of your prize card actually exist?' },
+    { id: 'logo', text: speak('Meet OPGrails, the prize card log of the Grand Line.') },
+    { id: 'stats', text: `We track ${n(t.cards)} One Piece prize cards, from ${n(t.events)} official events.` },
+    { id: 'points', text: 'For every card, you get its population, counted from the official event pages. Treasure Cups, Regionals, Finals and World Finals.' },
+    { id: 'cta', text: speak('Follow for a new card fact every day, and check your cards at opgrails.com. Link in bio.') },
+  ]
 }

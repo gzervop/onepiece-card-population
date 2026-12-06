@@ -13,7 +13,7 @@ for (const dir of dirs) {
   const info = JSON.parse(readFileSync(join(dir, 'info.json'), 'utf8'))
   const tag = `video-${name}`
   const title = info.intro ? 'Intro video: what is OPGrails?' : `Video ${name}: ${info.name} ${info.cardNumber} (${info.variant})`
-  const files = ['video.mp4', 'cover.jpg', 'caption.txt'].map(f => {
+  const files = ['video.mp4', 'cover.jpg', 'caption.txt', 'voice-over.txt'].map(f => {
     const to = join('out/upload', `opgrails-${name}-${f}`)
     copyFileSync(join(dir, f), to)
     return to

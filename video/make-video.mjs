@@ -1,5 +1,5 @@
-// Makes the daily OPGrails video: a 1080x1920, 13 second MP4 with one card, a fact about it
-// and the site address, plus the caption to post with it and a cover image.
+// Makes the daily OPGrails video: a 1080x1920 MP4 (about 20 to 30 seconds) with one card, a fact
+// about it, the site address and a voice-over, plus the caption to post with it and a cover image.
 //
 //   node --experimental-strip-types make-video.mjs                     today's video
 //   node --experimental-strip-types make-video.mjs --date 2026-12-06 --days 7
@@ -7,17 +7,18 @@
 //
 // Each video goes to out/<date>/ (video.mp4, cover.jpg, caption.txt, info.json).
 // The page is drawn in Chromium (Playwright), one screenshot per frame, and ffmpeg joins the frames.
+// The voice-over is made by tts.py (Kokoro). The scenes last as long as their voice line, so they
+// stay in step. With no voice model (VOICE=off, or no video/models/), lengths are estimated and the video is silent.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve, join } from 'node:path'
-import { spawn } from 'node:child_process'
+import { spawn, execFileSync } from 'node:child_process'
 import { chromium } from 'playwright'
-import { pickCard, videoText, pool, introText } from './pick.mjs'
-import { introPage, INTRO_SECONDS } from './intro.mjs'
+import { pickCard, videoText, pool, introText, voiceLines, introLines } from './pick.mjs'
+import { introPage, introTimes } from './intro.mjs'
 import { FONTS, WHEEL, esc, W, H } from './shared.mjs'
 
 const here = import.meta.dirname
 const FPS = 30
-const SECONDS = 13
 
 const args = Object.fromEntries(process.argv.slice(2).join(' ').split('--').filter(Boolean).map(a => { const [k, ...v] = a.trim().split(' '); return [k, v.join(' ') || true] }))
 const first = args.date ?? new Date().toISOString().slice(0, 10)
@@ -37,7 +38,7 @@ async function cardImage(url) {
 }
 
 
-function page(t, img) {
+function page(t, img, S) {
   const factSize = t.fact.length > 220 ? 44 : t.fact.length > 150 ? 50 : 56
   return `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
 *{box-sizing:border-box;margin:0}
@@ -81,10 +82,11 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 <div class="info"><div class="label" id="label"><div class="name">${esc(t.name)}</div><div class="sub">${esc(t.cardNumber)} · ${esc(t.variant)}</div></div>
 <div class="pop" id="pop"><div class="num" id="num">0</div><div class="unit">${t.printRun ? 'given out<br>so far' : t.atLeast ? 'copies or<br>more' : t.population === 1 ? 'copy<br>given out' : 'copies<br>given out'}</div></div></div>
 <div class="fact" id="fact"><h3>Did you know?</h3><p>${esc(t.fact)}</p><small>Source: ${esc(t.factSource)}</small></div>
-<div class="cta" id="cta"><div class="q">How rare are your cards?</div><div class="site">OPGRAILS.COM</div><div class="bio">Link in bio</div><div class="url">${esc(t.short)}</div></div>
+<div class="cta" id="cta"><div class="q">How rare are your cards?</div><div class="site">OPGRAILS.COM</div><div class="bio">Link in bio</div></div>
 <script>
 window.setup = () => {
-const D = 13
+// Scene starts in seconds (card, fact, end screen) and the length, set by the voice-over.
+const { c, f, e, D } = ${JSON.stringify(S)}
 const POP = ${t.population ?? 0}
 const ms = s => s * 1000
 const anims = []
@@ -101,24 +103,24 @@ const pos = (y, s, r = 0) => ({ transform: 'translate(-50%,' + y + 'px) scale(' 
 const mid = 300 + (900 - ch) / 2, up = 270, small = Math.min(.68, 640 / ch)
 const show = { opacity: 1, transform: 'none' }, low = y => ({ opacity: 0, transform: 'translateY(' + y + 'px)' }), off = { opacity: 0 }, on = { opacity: 1 }
 
-track('rays', [[0, { opacity: 0, transform: 'rotate(0deg)' }, 'linear'], [2.4, { opacity: 0, transform: 'rotate(7deg)' }, 'linear'], [3.2, { opacity: .16, transform: 'rotate(10deg)' }, 'linear'], [13, { opacity: .16, transform: 'rotate(45deg)' }]])
-track('brand', [[0, low(-30)], [0.1, low(-30)], [0.7, show], [6.5, show], [6.8, off], [10.4, off], [10.8, on], [13, on]])
-// 0 to 2.9s: the hook.
+track('rays', [[0, { opacity: 0, transform: 'rotate(0deg)' }, 'linear'], [c - 0.3, { opacity: 0, transform: 'rotate(7deg)' }, 'linear'], [c + 0.5, { opacity: .16, transform: 'rotate(10deg)' }, 'linear'], [D, { opacity: .16, transform: 'rotate(' + (10 + D * 2.6) + 'deg)' }]])
+track('brand', [[0, low(-30)], [0.1, low(-30)], [0.7, show], [f - 0.1, show], [f + 0.2, off], [e, off], [e + 0.4, on], [D, on]])
+// The hook, until the card comes in.
 track('hook', [[0, { opacity: 0, transform: 'scale(.6)' }], [0.15, { opacity: 0, transform: 'scale(.6)' }], [0.65, { opacity: 1, transform: 'scale(1.06)' }], [0.85, { opacity: 1, transform: 'scale(1)' }],
-  [2.5, { opacity: 1, transform: 'scale(1)' }, 'ease-in'], [2.95, { opacity: 0, transform: 'scale(1.25) translateY(-120px)' }], [13, { opacity: 0, transform: 'scale(1.25) translateY(-120px)' }]])
-// 2.7 to 6.6s: the card, its name and the count. 6.6 to 10.4s: the card moves up for the fact.
-track('card', [[0, pos(1920, .7, 8)], [2.7, pos(1920, .7, 8)], [3.3, pos(mid - 30, 1.03, -2)], [3.6, pos(mid, 1, 0), 'ease-in-out'], [6.6, pos(mid - 12, 1.035, 0), 'ease-in-out'], [7.2, pos(up, small, 0)], [13, pos(up, small, 0)]])
-track('shine', [[0, { left: '-60%' }], [3.7, { left: '-60%' }, 'ease-in-out'], [4.6, { left: '130%' }], [10.5, { left: '-60%' }, 'ease-in-out'], [11.4, { left: '130%' }], [13, { left: '130%' }]])
-track('label', [[0, low(40)], [3.3, low(40)], [3.8, show], [6.5, show], [6.8, off], [13, off]])
-track('pop', [[0, low(40)], [3.7, low(40)], [4.2, show], [6.5, show], [6.8, off], [13, off]])
-track('fact', [[0, low(60)], [6.9, low(60)], [7.4, show], [10.2, show], [10.5, off], [13, off]])
-// 10.4 to 13s: where to see it.
-track('cta', [[0, low(50)], [10.5, low(50)], [11, show], [13, show]])
+  [c - 0.2, { opacity: 1, transform: 'scale(1)' }, 'ease-in'], [c + 0.25, { opacity: 0, transform: 'scale(1.25) translateY(-120px)' }], [D, { opacity: 0, transform: 'scale(1.25) translateY(-120px)' }]])
+// The card, its name and the count; then the card moves up for the fact.
+track('card', [[0, pos(1920, .7, 8)], [c, pos(1920, .7, 8)], [c + 0.6, pos(mid - 30, 1.03, -2)], [c + 0.9, pos(mid, 1, 0), 'ease-in-out'], [f, pos(mid - 12, 1.035, 0), 'ease-in-out'], [f + 0.6, pos(up, small, 0)], [D, pos(up, small, 0)]])
+track('shine', [[0, { left: '-60%' }], [c + 1, { left: '-60%' }, 'ease-in-out'], [c + 1.9, { left: '130%' }], [e + 0.1, { left: '-60%' }, 'ease-in-out'], [e + 1, { left: '130%' }], [D, { left: '130%' }]])
+track('label', [[0, low(40)], [c + 0.6, low(40)], [c + 1.1, show], [f - 0.1, show], [f + 0.2, off], [D, off]])
+track('pop', [[0, low(40)], [c + 1, low(40)], [c + 1.5, show], [f - 0.1, show], [f + 0.2, off], [D, off]])
+track('fact', [[0, low(60)], [f + 0.3, low(60)], [f + 0.8, show], [e - 0.2, show], [e + 0.1, off], [D, off]])
+// The end screen: where to see it.
+track('cta', [[0, low(50)], [e + 0.1, low(50)], [e + 0.6, show], [D, show]])
 anims.forEach(a => a.pause())
 const ease = x => 1 - Math.pow(1 - x, 3)
 window.seek = t => {
   anims.forEach(a => { a.currentTime = ms(t) })
-  const p = Math.min(1, Math.max(0, (t - 3.8) / 1.4))
+  const p = Math.min(1, Math.max(0, (t - c - 1.1) / 1.4))
   document.getElementById('num').textContent = Math.round(ease(p) * POP).toLocaleString('en-US')
 }
 window.seek(0)
@@ -127,17 +129,24 @@ window.seek(0)
 }
 
 /** Plays the page's seek(t) frame by frame into an MP4, and saves a cover image at coverAt seconds. */
-async function film(tab, seconds, dir, coverAt) {
+async function film(tab, seconds, dir, coverAt, voice) {
   await tab.evaluate(() => document.fonts.ready)
   await tab.evaluate(() => window.setup())
   mkdirSync(dir, { recursive: true })
-  // Frames go straight into ffmpeg; a silent sound track is added because some apps reject videos without one.
+  // Frames go straight into ffmpeg. Each voice line is placed at its start time; with no voice a silent
+  // sound track is added, because some apps reject videos without one.
+  const clips = voice?.clips ?? []
+  const audio = clips.length
+    ? [...clips.flatMap(c => ['-i', c.file]), '-filter_complex',
+      clips.map((c, i) => `[${i + 1}:a]adelay=delays=${Math.round(c.at * 1000)}:all=1[a${i}]`).join(';') + ';' +
+      clips.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${clips.length}:normalize=0,aresample=44100,apad[aout]`,
+      '-map', '0:v', '-map', '[aout]']
+    : ['-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100']
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-    '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100',
-    '-shortest', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+    ...audio, '-shortest', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
     '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', join(dir, 'video.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] })
   const done = new Promise((ok, fail) => ff.on('close', c => (c ? fail(new Error('ffmpeg ' + c)) : ok())))
-  for (let f = 0; f < FPS * seconds; f++) {
+  for (let f = 0; f < Math.round(FPS * seconds); f++) {
     await tab.evaluate(s => window.seek(s), f / FPS)
     const shot = await tab.screenshot({ type: 'jpeg', quality: 92 })
     if (!ff.stdin.write(shot)) await new Promise(r => ff.stdin.once('drain', r))
@@ -148,13 +157,46 @@ async function film(tab, seconds, dir, coverAt) {
   await tab.screenshot({ type: 'jpeg', quality: 90, path: join(dir, 'cover.jpg') })
 }
 
+/**
+ * Makes the voice lines into dir/voice/<id>.wav and returns each line's length in seconds.
+ * Without the voice model, guesses the length from the number of words and makes no audio.
+ */
+function speakLines(lines, dir) {
+  const models = process.env.KOKORO_DIR ?? join(here, 'models')
+  if (process.env.VOICE !== 'off' && existsSync(join(models, 'kokoro-v1.0.onnx'))) {
+    const out = join(dir, 'voice')
+    mkdirSync(out, { recursive: true })
+    writeFileSync(join(out, 'lines.json'), JSON.stringify(lines))
+    const lengths = JSON.parse(execFileSync(process.env.PYTHON ?? 'python3', [join(here, 'tts.py'), join(out, 'lines.json'), out], { encoding: 'utf8' }).trim().split('\n').pop())
+    return { lengths, file: id => join(out, id + '.wav') }
+  }
+  console.warn('no voice model: making a silent video')
+  return { lengths: Object.fromEntries(lines.map(l => [l.id, l.text.split(/\s+/).length / 2.7])), file: null }
+}
+
+/** Scene starts for a daily video from its voice line lengths. */
+function dailyTimes(d) {
+  const c = Math.max(2.6, 0.3 + d.hook + 0.4)
+  const f = c + Math.max(3.8, 0.5 + d.card + 0.7)
+  const e = f + Math.max(3.4, 0.5 + d.fact + 0.6)
+  const D = e + Math.max(2.8, 0.3 + d.cta + 0.8)
+  return { S: { c, f, e, D }, at: { hook: 0.3, card: c + 0.5, fact: f + 0.5, cta: e + 0.3 }, D }
+}
+
+const clipsFor = (v, at) => (v.file ? Object.entries(at).map(([id, t]) => ({ file: v.file(id), at: t })) : [])
+
 async function render(browser, date, card, dir) {
   const t = videoText(card)
   // --placeholder: when the official image can't be downloaded (testing offline), use one from the site.
   const img = await cardImage(t.imageUrl).catch(e => { if (args.placeholder) return cardImage('owner/csw1-01.webp'); throw e })
   const tab = await browser.newPage({ viewport: { width: W, height: H } })
-  await tab.setContent(page(t, img), { waitUntil: 'load' })
-  await film(tab, SECONDS, dir, 5.5)
+  mkdirSync(dir, { recursive: true })
+  const lines = voiceLines(t)
+  const v = speakLines(lines, dir)
+  const { S, at, D } = dailyTimes(v.lengths)
+  await tab.setContent(page(t, img, S), { waitUntil: 'load' })
+  await film(tab, D, dir, S.c + 2.6, { clips: clipsFor(v, at) })
+  writeFileSync(join(dir, 'voice-over.txt'), lines.map(l => l.text).join('\n') + '\n')
   await tab.close()
   writeFileSync(join(dir, 'caption.txt'), t.caption + '\n')
   const { imageUrl, caption, ...info } = t
@@ -169,8 +211,13 @@ async function renderIntro(browser, dir) {
   // Without the official images (no internet) the intro still renders, with the site's own pictures.
   for (const f of ['owner/csw1-01.webp', 'owner/csw1-03.webp', 'owner/csw1-05.webp']) if (imgs.length < 5) imgs.push(await cardImage(f))
   const tab = await browser.newPage({ viewport: { width: W, height: H } })
-  await tab.setContent(introPage(t, imgs.slice(0, 5)), { waitUntil: 'load' })
-  await film(tab, INTRO_SECONDS, dir, 4.5)
+  mkdirSync(dir, { recursive: true })
+  const lines = introLines(t)
+  const v = speakLines(lines, dir)
+  const { S, at, D } = introTimes(v.lengths)
+  await tab.setContent(introPage(t, imgs.slice(0, 5), S), { waitUntil: 'load' })
+  await film(tab, D, dir, S.L + 1.2, { clips: clipsFor(v, at) })
+  writeFileSync(join(dir, 'voice-over.txt'), lines.map(l => l.text).join('\n') + '\n')
   await tab.close()
   writeFileSync(join(dir, 'caption.txt'), t.caption + '\n')
   const { images, caption, ...info } = t

@@ -1,9 +1,8 @@
 // The intro video: what OPGrails is, for the first post on each account.
 import { FONTS, WHEEL, W, H } from './shared.mjs'
 
-export const INTRO_SECONDS = 18
-
-export function introPage(t, imgs) {
+/** S: scene starts and length in seconds, from introTimes(). */
+export function introPage(t, imgs, S) {
   const fan = imgs.map((src, i) => `<img class="fc" id="fc${i}" src="${src}">`).join('')
   return `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
 *{box-sizing:border-box;margin:0}
@@ -43,46 +42,60 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 <div class="s cta" id="cta">${WHEEL}<div class="f">A new card fact<br><em>every day.</em> Follow!</div><div class="site">OPGRAILS.COM</div><div class="bio">Link in bio</div></div>
 <script>
 window.setup = () => {
-const D = ${INTRO_SECONDS}, CARDS = ${t.cards}, EVENTS = ${t.events}
+// Scene starts in seconds (name, cards, points, end screen) and the length, set by the voice-over.
+const { L, F, P, C, D } = ${JSON.stringify(S)}
+const CARDS = ${t.cards}, EVENTS = ${t.events}
 const anims = []
 const track = (id, keys) => anims.push(document.getElementById(id).animate(
   keys.map(([t, k, e]) => ({ ...k, offset: t / D, easing: e ?? 'cubic-bezier(.2,.8,.2,1)' })), { duration: D * 1000, fill: 'both' }))
 const low = y => ({ opacity: 0, transform: 'translateY(' + y + 'px)' }), show = { opacity: 1, transform: 'none' }, off = { opacity: 0 }, on = { opacity: 1 }
 
-track('rays', [[0, { opacity: .08, transform: 'rotate(0deg)' }, 'linear'], [D, { opacity: .18, transform: 'rotate(60deg)' }]])
-// 0 to 3.2s: the question.
+track('rays', [[0, { opacity: .08, transform: 'rotate(0deg)' }, 'linear'], [D, { opacity: .18, transform: 'rotate(' + D * 3.3 + 'deg)' }]])
+// The question.
 track('q1', [[0, low(60)], [0.15, low(60)], [0.6, show], [D, show]])
 track('q2', [[0, low(60)], [0.6, low(60)], [1.05, show], [D, show]])
 track('q3', [[0, { opacity: 0, transform: 'scale(.5)' }], [1.1, { opacity: 0, transform: 'scale(.5)' }], [1.5, { opacity: 1, transform: 'scale(1.1)' }], [1.7, show], [D, show]])
-track('q', [[0, on], [3, on, 'ease-in'], [3.35, { opacity: 0, transform: 'scale(1.2)' }], [D, off]])
-// 3.2 to 6.5s: the name.
-track('logo', [[0, { opacity: 0, transform: 'scale(.7)' }], [3.3, { opacity: 0, transform: 'scale(.7)' }], [3.8, { opacity: 1, transform: 'scale(1)' }], [6.3, show, 'ease-in'], [6.7, { opacity: 0, transform: 'translateY(-200px)' }], [D, off]])
-track('wheel', [[0, { transform: 'rotate(-200deg)' }], [3.3, { transform: 'rotate(-200deg)' }], [4.3, { transform: 'rotate(0deg)' }, 'linear'], [D, { transform: 'rotate(40deg)' }]])
-// 6.5 to 14.5s: a fan of famous cards, the numbers, then what the site does.
+track('q', [[0, on], [L - 0.3, on, 'ease-in'], [L + 0.05, { opacity: 0, transform: 'scale(1.2)' }], [D, off]])
+// The name.
+track('logo', [[0, { opacity: 0, transform: 'scale(.7)' }], [L, { opacity: 0, transform: 'scale(.7)' }], [L + 0.5, { opacity: 1, transform: 'scale(1)' }], [F - 0.3, show, 'ease-in'], [F + 0.1, { opacity: 0, transform: 'translateY(-200px)' }], [D, off]])
+track('wheel', [[0, { transform: 'rotate(-200deg)' }], [L, { transform: 'rotate(-200deg)' }], [L + 1, { transform: 'rotate(0deg)' }, 'linear'], [D, { transform: 'rotate(40deg)' }]])
+// A fan of famous cards and the numbers, then what the site does.
 const n = ${imgs.length}
 for (let i = 0; i < n; i++) {
   const k = i - (n - 1) / 2, x = k * 150 - 165, y = Math.abs(k) * 40, r = k * 9
   const at = (dx, dy, s, rr) => ({ transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rr + 'deg) scale(' + s + ')' })
-  const t0 = 6.6 + i * 0.12
-  track('fc' + i, [[0, { ...at(x, 1700, .8, r * 2), opacity: 0 }], [t0, { ...at(x, 1700, .8, r * 2), opacity: 0 }], [t0 + 0.6, { ...at(x, y, 1, r), opacity: 1 }], [10.3, { ...at(x, y, 1, r), opacity: 1 }, 'ease-in-out'],
-    [10.9, { ...at(x * .75, y * .75 - 60, .78, r), opacity: 1 }], [14.3, { ...at(x * .75, y * .75 - 60, .78, r), opacity: 1 }], [14.7, { ...at(x * .75, y * .75 - 400, .78, r), opacity: 0 }], [D, { opacity: 0 }]])
+  const t0 = F + i * 0.12
+  track('fc' + i, [[0, { ...at(x, 1700, .8, r * 2), opacity: 0 }], [t0, { ...at(x, 1700, .8, r * 2), opacity: 0 }], [t0 + 0.6, { ...at(x, y, 1, r), opacity: 1 }], [P - 0.1, { ...at(x, y, 1, r), opacity: 1 }, 'ease-in-out'],
+    [P + 0.5, { ...at(x * .75, y * .75 - 60, .78, r), opacity: 1 }], [C - 0.3, { ...at(x * .75, y * .75 - 60, .78, r), opacity: 1 }], [C + 0.1, { ...at(x * .75, y * .75 - 400, .78, r), opacity: 0 }], [D, { opacity: 0 }]])
 }
-track('stats', [[0, low(60)], [7.2, low(60)], [7.7, show], [10.2, show], [10.5, off], [D, off]])
-track('p1', [[0, low(50)], [10.8, low(50)], [11.2, show], [D, show]])
-track('p2', [[0, low(50)], [11.7, low(50)], [12.1, show], [D, show]])
-track('p3', [[0, low(50)], [12.6, low(50)], [13, show], [D, show]])
-track('points', [[0, on], [14.3, on], [14.6, off], [D, off]])
-// 14.6 to 18s: follow and visit.
-track('cta', [[0, low(60)], [14.7, low(60)], [15.2, show], [D, show]])
+track('stats', [[0, low(60)], [F + 0.6, low(60)], [F + 1.1, show], [P - 0.2, show], [P + 0.1, off], [D, off]])
+const gap = Math.max(0.6, (C - P - 1.2) / 3)
+track('p1', [[0, low(50)], [P + 0.4, low(50)], [P + 0.8, show], [D, show]])
+track('p2', [[0, low(50)], [P + 0.4 + gap, low(50)], [P + 0.8 + gap, show], [D, show]])
+track('p3', [[0, low(50)], [P + 0.4 + gap * 2, low(50)], [P + 0.8 + gap * 2, show], [D, show]])
+track('points', [[0, on], [C - 0.3, on], [C, off], [D, off]])
+// Follow and visit.
+track('cta', [[0, low(60)], [C + 0.1, low(60)], [C + 0.6, show], [D, show]])
 anims.forEach(a => a.pause())
 const ease = x => 1 - Math.pow(1 - x, 3)
 window.seek = t => {
   anims.forEach(a => { a.currentTime = t * 1000 })
-  const p = ease(Math.min(1, Math.max(0, (t - 7.6) / 1.5)))
+  const p = ease(Math.min(1, Math.max(0, (t - F - 1) / 1.5)))
   document.getElementById('n1').textContent = Math.round(p * CARDS).toLocaleString('en-US')
   document.getElementById('n2').textContent = Math.round(p * EVENTS).toLocaleString('en-US')
 }
 window.seek(0)
 }
 </script></body></html>`
+}
+
+/** Scene starts from the length of each voice line (seconds), with room to read and breathe. */
+export function introTimes(d) {
+  const L = Math.max(3.2, 0.3 + d.q + 0.5)
+  const F = L + Math.max(3, 0.4 + d.logo + 0.5)
+  const P = F + Math.max(3.6, 0.5 + d.stats + 0.5)
+  const C = P + Math.max(4, 0.4 + d.points + 0.5)
+  const D = C + Math.max(3.4, 0.4 + d.cta + 0.9)
+  const at = { q: 0.3, logo: L + 0.4, stats: F + 0.5, points: P + 0.4, cta: C + 0.4 }
+  return { S: { L, F, P, C, D }, at, D }
 }
