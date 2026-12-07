@@ -42,6 +42,9 @@ export interface Lists {
   /** The display name shown on shared pages. */
   name: string
   setName: (n: string) => void
+  /** The last card taken off a list, for an undo button; cleared after a few seconds. */
+  removed: { kind: ListKind; id: string } | null
+  undo: () => void
 }
 
 function useStoredList(key: string) {
@@ -61,6 +64,12 @@ export function useListsState(): Lists {
   const [wish, setWish] = useStoredList(KEYS.wishlist)
   const [name, setName] = useState(loadName)
   useEffect(() => { try { localStorage.setItem(NAME_KEY, name) } catch { /* storage unavailable */ } }, [name])
+  const [removed, setRemoved] = useState<{ kind: ListKind; id: string; at: number } | null>(null)
+  useEffect(() => {
+    if (!removed) return
+    const t = setTimeout(() => setRemoved(null), 6000)
+    return () => clearTimeout(t)
+  }, [removed])
   const colIds = new Set(col)
   const wishIds = new Set(wish)
   // A card added to the collection leaves the wishlist: you have it now.
@@ -69,17 +78,30 @@ export function useListsState(): Lists {
     collection: {
       ids: colIds,
       has: id => colIds.has(id),
-      toggle: id => { if (!colIds.has(id)) got([id]); setCol(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]) },
+      toggle: id => {
+        if (colIds.has(id)) setRemoved({ kind: 'collection', id, at: Date.now() }); else got([id])
+        setCol(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+      },
       addAll: add => { got(add); setCol(prev => [...prev, ...add.filter(x => !prev.includes(x))]) },
     },
     wishlist: {
       ids: wishIds,
       has: id => wishIds.has(id),
-      toggle: id => setWish(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]),
+      toggle: id => {
+        if (wishIds.has(id)) setRemoved({ kind: 'wishlist', id, at: Date.now() })
+        setWish(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+      },
       addAll: add => setWish(prev => [...prev, ...add.filter(x => !prev.includes(x) && !colIds.has(x))]),
     },
     name,
     setName,
+    removed: removed && { kind: removed.kind, id: removed.id },
+    undo: () => {
+      if (!removed) return
+      const set = removed.kind === 'collection' ? setCol : setWish
+      set(prev => prev.includes(removed.id) ? prev : [...prev, removed.id])
+      setRemoved(null)
+    },
   }
 }
 

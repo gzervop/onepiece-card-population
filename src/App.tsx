@@ -640,7 +640,7 @@ function CardTile({ c, f, onOpen }: { c: CardView; f: Filters; onOpen: (c: CardV
       <div className="info">
         <span className="meta">{c.cardNumber} · {c.variant}</span>
         <span className="name" title={c.name}>{c.name.split(/(?<=[.\-"])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)}</span>
-        <span className="pop">{c.population === null && c.estimate ? <><b>≈{c.estimate.mid.toLocaleString()}</b> copies, estimate</> : <><b>{fmt(c.population)}{c.partial && c.population !== null ? '+' : ''}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && 'copies'}</>}</span>
+        <span className="pop">{c.population === null && c.estimate ? <><b>≈{c.estimate.mid.toLocaleString()}</b> copies, estimate</> : <><b>{fmt(c.population)}{c.partial && c.population !== null ? '+' : ''}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && (c.population === 1 && !c.partial ? 'copy' : 'copies')}</>}</span>
         {c.printRun && <span className="pnote">of {c.printRun.toLocaleString()} printed</span>}
         {(() => { const g = gradedFor(c.id)[0]; return g && <span className="psa">{g.grader} 10: {(g.grades['10'] ?? 0).toLocaleString()} of {g.total.toLocaleString()} graded</span> })()}
         {c.estimate && c.population !== null && <span className="est">≈{c.estimate.mid.toLocaleString()} with estimates</span>}
@@ -894,52 +894,104 @@ function ListPage({ kind, f, onOpen }: { kind: ListKind; f: Filters; onOpen: (c:
   }
   const missing = shared ? cards.filter(c => !list.has(c.id) && !(kind === 'wishlist' && l.collection.has(c.id))).length : 0
   const other: ListKind = kind === 'collection' ? 'wishlist' : 'collection'
+  const [kindFilter, setKindFilter] = useState<Variant | ''>('')
+  const [sortBy, setSortBy] = useState<'rarest' | 'common' | 'number' | 'added'>('rarest')
+  const kinds = VARIANTS.filter(v => cards.some(c => c.variant === v))
+  const order = new Map(ids.map((id, i) => [id, i]))
+  const shownCards = cards.filter(c => !kindFilter || c.variant === kindFilter).sort((a, b) =>
+    sortBy === 'common' ? rarity(b) - rarity(a)
+    : sortBy === 'number' ? a.cardNumber.localeCompare(b.cardNumber)
+    : sortBy === 'added' ? (order.get(b.id) ?? 0) - (order.get(a.id) ?? 0)
+    : rarity(a) - rarity(b) || a.cardNumber.localeCompare(b.cardNumber))
+  const top8 = cards.filter(c => c.variant === 'Top 8 alt art').length
+  const top8Total = VARIANT_TOTALS.get('Top 8 alt art') ?? 0
+  const mine = !shared
   return (
     <main className="wrap collection">
-      <div className="col-head">
-        <div>
+      <nav className="col-crumbs">
+        <a href={ROOT}>← All cards</a>
+        {mine && <a href={LIST_HREF[other]}>{other === 'wishlist' ? `♡ Wishlist (${l.wishlist.ids.size})` : `★ My collection (${l.collection.ids.size})`}</a>}
+      </nav>
+      <header className="col-top">
+        <div className="col-title">
+          <p className="col-kicker">{kind === 'collection' ? (mine ? 'Your collection' : 'Shared collection') : (mine ? 'Your wishlist' : 'Shared wishlist')}</p>
           <h2>{shared ? text.theirs(shared.name || 'A collector') : text.mine}</h2>
-          <p className="col-stats">
-            {cards.length} {cards.length === 1 ? 'card' : 'cards'}
-            {rarest && <> · rarest: <b>{rarest.name} {rarest.cardNumber}</b>, {fmt(rarest.population ?? rarest.estimate?.mid ?? null)}{rarest.population === null ? ' (estimate)' : ''} {rarity(rarest) === 1 ? 'copy' : 'copies'}</>}
-            {topChar && topChar[1] > 1 && <> · most: {topChar[0]} ({topChar[1]})</>}
-          </p>
+          {mine && cards.length > 0 && (
+            <label className="col-name">Shared as
+              <input type="text" maxLength={40} placeholder="add your name" value={l.name} onChange={e => l.setName(e.target.value)} aria-label="Your name on the shared page" />
+            </label>
+          )}
         </div>
-        <nav className="col-nav">
-          <a className="link" href={ROOT}>← All cards</a>
-          {!shared && <a className="link" href={LIST_HREF[other]}>{other === 'wishlist' ? `♡ Wishlist (${l.wishlist.ids.size})` : `★ My collection (${l.collection.ids.size})`}</a>}
-        </nav>
-      </div>
-      {kind === 'collection' && cards.length > 0 && <Progress cards={cards} />}
-      {kind === 'collection' && cards.length > 0 && <Insights cards={cards} mine={!shared} onOpen={onOpen} />}
-      {shared ? (
-        <div className="col-actions">
-          {missing > 0 && <button className="own-wide" onClick={() => list.addAll(cards.map(c => c.id))}>+ Add {missing === cards.length ? 'all' : `the ${missing} I don't have`} {text.add}</button>}
-          <a className="chip" href={LIST_HREF[kind]} onClick={() => setHash('')}>{kind === 'collection' ? `View my collection (${list.ids.size})` : `View my wishlist (${list.ids.size})`}</a>
-        </div>
-      ) : cards.length > 0 && (
-        <div className="col-share">
-          <label className="field">Your name on the shared page (optional)
-            <input type="text" maxLength={40} placeholder="e.g. Motzo" value={l.name} onChange={e => l.setName(e.target.value)} />
-          </label>
-          <div className="col-actions">
-            <button className="own-wide" onClick={share}>{kind === 'collection' ? 'Share my collection' : 'Share my wishlist'}</button>
+        {mine && cards.length > 0 && (
+          <div className="col-share-bar">
+            <button className="own-wide" onClick={share}><span aria-hidden="true">↗</span> Share</button>
             <button className="chip" onClick={copy}>Copy link</button>
-            <button className="chip" onClick={copyMessage}>Copy message</button>
-            <button className="chip" onClick={download}>Download picture</button>
+            <button className="chip" onClick={download}>Picture</button>
             <span className="col-note" role="status">{note}</span>
           </div>
-          <input className="col-link" readOnly value={link} aria-label="Share link" onFocus={e => e.currentTarget.select()} />
+        )}
+        {shared && (
+          <div className="col-share-bar">
+            {missing > 0 && <button className="own-wide" onClick={() => list.addAll(cards.map(c => c.id))}>+ Add {missing === cards.length ? 'all' : `the ${missing} I don't have`} {text.add}</button>}
+            <a className="chip" href={LIST_HREF[kind]} onClick={() => setHash('')}>{kind === 'collection' ? `My collection (${list.ids.size})` : `My wishlist (${list.ids.size})`}</a>
+          </div>
+        )}
+      </header>
+      {cards.length > 0 && (
+        <dl className="col-kpis">
+          <div><dt>Cards</dt><dd>{cards.length}</dd></div>
+          {rarest && <div><dt>Rarest</dt><dd>{fmt(rarest.population ?? rarest.estimate?.mid ?? null)}<small> {rarity(rarest) === 1 ? 'copy' : 'copies'}</small></dd><dd className="kpi-sub">{rarest.name} {rarest.cardNumber}</dd></div>}
+          {kind === 'collection' && <div><dt>Top 8</dt><dd>{top8}<small>/{top8Total}</small></dd><dd className="kpi-bar" aria-hidden="true"><span style={{ width: `${top8Total ? (top8 / top8Total) * 100 : 0}%` }} /></dd></div>}
+          {topChar && <div><dt>Favourite</dt><dd className="kpi-text">{topChar[0]}</dd><dd className="kpi-sub">{topChar[1]} {topChar[1] === 1 ? 'card' : 'cards'}</dd></div>}
+        </dl>
+      )}
+      {mine && cards.length > 0 && (
+        <details className="col-more">
+          <summary>Share link and message</summary>
           <p className="col-msg">“{message}”</p>
-          <p className="col-help">On phones, Share sends this message with a picture of your three rarest cards. Saved in this browser. Anyone with the link sees the cards as they are now; add more and share again to update it.</p>
-        </div>
+          <div className="col-more-row">
+            <input className="col-link" readOnly value={link} aria-label="Share link" onFocus={e => e.currentTarget.select()} />
+            <button className="chip" onClick={copyMessage}>Copy message</button>
+          </div>
+          <p className="col-help">On phones, Share sends the message with a picture of your three rarest cards. {kind === 'collection' ? 'Your collection' : 'Your wishlist'} is saved in this browser; the link shows it as it is now, so share again after adding cards.</p>
+        </details>
       )}
       {cards.length === 0 ? (
-        <p className="empty">{shared ? 'This link has no cards in it.' : <>{text.empty} <a href={ROOT}>Browse all cards</a></>}</p>
+        <div className="col-empty">
+          <p className="empty">{shared ? 'This link has no cards in it.' : text.empty}</p>
+          {mine && <a className="own-wide" href={ROOT}>Browse all cards</a>}
+        </div>
       ) : (
-        <ul className={`grid phone-cols-${f.perRowPhone}`} style={{ '--cols': f.perRow, '--pcols': f.perRowPhone } as React.CSSProperties}>
-          {cards.map(c => <li key={c.id}><CardTile c={c} f={EMPTY} onOpen={onOpen} /></li>)}
-        </ul>
+        <div className="col-body">
+          <section className="col-cards" aria-label="Cards">
+            <div className="col-tools">
+              <div className="col-kinds" role="group" aria-label="Show">
+                <button className="chip" aria-pressed={kindFilter === ''} onClick={() => setKindFilter('')}>All <span className="n">{cards.length}</span></button>
+                {kinds.map(v => <button key={v} className="chip" aria-pressed={kindFilter === v} onClick={() => setKindFilter(kindFilter === v ? '' : v)}>{SHORT_VARIANT[v] ?? v} <span className="n">{cards.filter(c => c.variant === v).length}</span></button>)}
+              </div>
+              <label className="sort"><span className="lbl-t">Sort</span>
+                <select value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)}>
+                  <option value="rarest">Rarest first</option>
+                  <option value="common">Most common first</option>
+                  <option value="number">Card number</option>
+                  {mine && <option value="added">Recently added</option>}
+                </select>
+              </label>
+            </div>
+            <ul className={`grid phone-cols-${f.perRowPhone}`} style={{ '--cols': Math.min(f.perRow, 5), '--pcols': f.perRowPhone } as React.CSSProperties}>
+              {shownCards.map(c => <li key={c.id}><CardTile c={c} f={EMPTY} onOpen={onOpen} /></li>)}
+            </ul>
+          </section>
+          {kind === 'collection' && (
+            <aside className="col-side">
+              <section className="ins">
+                <h3>Progress</h3>
+                <Progress cards={cards} />
+              </section>
+              <Insights cards={cards} mine={mine} onOpen={onOpen} />
+            </aside>
+          )}
+        </div>
       )}
     </main>
   )
@@ -1207,6 +1259,12 @@ export default function App() {
       {showInfo && <InfoPanel onClose={() => setShowInfo(false)} onPick={openCard} />}
       {showChars && <CharacterIndex cards={pool} onClose={() => setShowChars(false)} onPick={name => { setF(prev => ({ ...prev, character: name, sort: 'rarest' })); setShowChars(false); setShowFilters(false) }} />}
       {open && <Detail key={open.id} card={open} onClose={closeCard} onPick={openCard} />}
+      {lists.removed && (
+        <div className="toast" role="status">
+          <span>Removed {cardLabel(lists.removed.id)} from your {lists.removed.kind === 'collection' ? 'collection' : 'wishlist'}</span>
+          <button onClick={lists.undo}>Undo</button>
+        </div>
+      )}
     </ListsContext.Provider>
   )
 }
