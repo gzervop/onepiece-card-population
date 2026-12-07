@@ -32,7 +32,7 @@ Without `RESEND_API_KEY`, emails (with the confirm link) are printed in the `wra
 | Repo secret | `RESEND_API_KEY` | Sends the emails (confirmations, alerts to info@opgrails.com) |
 | Repo variable | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | Cloudflare Access login for `/admin/`. Without them the control panel refuses everyone |
 | Repo variable | `MARKET_API_URL` | The Worker's address, e.g. `https://market.opgrails.com`. The site shows the section only when set |
-| Repo variable | `TURNSTILE_SITE_KEY` | Turnstile widget site key (public) |
+| Repo variable | `TURNSTILE_SITE_KEY` | Optional: overrides the Turnstile site key written in `src/Market.tsx` |
 | Repo variable | `MARKET_OPEN` | `1` = everyone sees "List your copy". Otherwise only browsers that opened the site with `?market=1` |
 
 The site reads the three site variables when it builds, so re-run "Deploy to GitHub Pages" after changing them.

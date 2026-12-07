@@ -4,8 +4,8 @@
 import { useEffect, useRef, useState } from 'react'
 
 const API = (import.meta.env.VITE_MARKET_API as string | undefined)?.replace(/\/$/, '') ?? ''
-/** Cloudflare Turnstile site key; the default is Cloudflare's always-pass test key. */
-const TURNSTILE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || '1x00000000000000000000AA'
+/** Cloudflare Turnstile site key (public) of the "OPGrails listings" widget, which allows opgrails.com and localhost. */
+const TURNSTILE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || '0x4AAAAAAGlAnkMr7afKRN-8'
 const CONTACT = 'info@opgrails.com'
 const OPEN_KEY = 'opg-market'
 /**
