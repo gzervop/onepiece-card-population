@@ -38,5 +38,5 @@ npm run dev
 Cards show how many copies PSA has graded (total, PSA 10 and PSA 9) when the card is mapped to PSA's population report.
 - `src/data/psa-specs.ts`: which PSA spec ID(s) each printing is. Filled by hand, because PSA's API can't search by card name.
 - `src/data/psa-pop.json`: the counts, written by `scripts/psa-pop.mjs`. Don't edit by hand.
-- `.github/workflows/psa-pop.yml`: runs daily with the `PSA_API_TOKEN` repo secret, commits the new counts and redeploys. The free API allows about 100 calls a day, so each run refreshes at most 90 specs, oldest first.
+- `.github/workflows/psa-pop.yml`: runs daily with the `PSA_API_TOKEN` repo secret, commits the new counts and redeploys. PSA's new platform allows 25 free calls a day, so each run refreshes at most 20 specs (repo variable `PSA_LIMIT`), oldest first. The base URL and key header are repo variables too (`PSA_API_BASE`, `PSA_AUTH_HEADER`).
 - To find spec IDs, run the "PSA population" workflow by hand with PSA cert numbers (from slab photos). Its run summary lists each cert's spec ID and the printings with that card number.

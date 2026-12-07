@@ -6,15 +6,21 @@
 //   node --experimental-strip-types scripts/psa-pop.mjs 123 456    look up cert numbers (to find spec IDs)
 //   node --experimental-strip-types scripts/psa-pop.mjs spec:789   check a spec ID (PSA's description and total)
 //
-// The free API allows about 100 calls a day, so each run calls at most PSA_LIMIT specs
-// (default 90), oldest first; the rest are picked up on the next run.
+// PSA's new platform (developer.collectors.com) allows 25 free calls a day, so each run
+// calls at most PSA_LIMIT specs (default 20, leaving room for cert lookups), oldest first;
+// the rest are picked up on the next run.
+//
+// Settings (repo variables, so the API can move without code changes):
+//   PSA_API_BASE     base URL (default: the old public API)
+//   PSA_AUTH_HEADER  header that carries the key (default: authorization, sent as "bearer <key>")
 import { readFileSync, writeFileSync, appendFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-const API = process.env.PSA_API_BASE ?? 'https://api.psacard.com/publicapi'
+const API = (process.env.PSA_API_BASE || 'https://api.psacard.com/publicapi').replace(/\/$/, '')
 const OUT = 'src/data/psa-pop.json'
 const token = process.env.PSA_API_TOKEN
-const limit = Number(process.env.PSA_LIMIT ?? 90)
+const limit = Number(process.env.PSA_LIMIT || 20)
+const authHeader = (process.env.PSA_AUTH_HEADER || 'authorization').toLowerCase()
 const certs = process.argv.slice(2).flatMap(a => a.split(/[\s,]+/)).filter(Boolean)
 const summary = (s) => { console.log(s); if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, s + '\n') }
 
@@ -23,7 +29,7 @@ if (!token) { summary('PSA_API_TOKEN is not set: add it under Settings > Secrets
 let calls = 0
 async function get(path) {
   calls++
-  const r = await fetch(API + path, { headers: { authorization: `bearer ${token}`, accept: 'application/json' } })
+  const r = await fetch(API + path, { headers: { [authHeader]: authHeader === 'authorization' ? `bearer ${token}` : token, accept: 'application/json' } })
   const why = async () => (await r.text()).replace(/\s+/g, ' ').slice(0, 200)
   if (r.status === 401 || r.status === 403) { console.warn(`PSA said: ${await why()}`) }
   if (r.status === 401 || r.status === 403) throw Object.assign(new Error(`PSA refused the call (HTTP ${r.status}): the token may have expired, or the account is not approved for API access yet.`), { stop: true })

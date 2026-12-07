@@ -25,12 +25,18 @@ jobs:
         if: inputs.certs != ''
         env:
           PSA_API_TOKEN: ${{ secrets.PSA_API_TOKEN }}
+          PSA_API_BASE: ${{ vars.PSA_API_BASE }}
+          PSA_AUTH_HEADER: ${{ vars.PSA_AUTH_HEADER }}
+          PSA_LIMIT: ${{ vars.PSA_LIMIT }}
           CERTS: ${{ inputs.certs }}
         run: node --experimental-strip-types scripts/psa-pop.mjs $CERTS
       - name: Refresh populations
         if: inputs.certs == ''
         env:
           PSA_API_TOKEN: ${{ secrets.PSA_API_TOKEN }}
+          PSA_API_BASE: ${{ vars.PSA_API_BASE }}
+          PSA_AUTH_HEADER: ${{ vars.PSA_AUTH_HEADER }}
+          PSA_LIMIT: ${{ vars.PSA_LIMIT }}
         run: node --experimental-strip-types scripts/psa-pop.mjs
       - name: Save and redeploy if anything changed
         if: inputs.certs == ''
