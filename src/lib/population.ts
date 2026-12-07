@@ -115,3 +115,21 @@ export function eventMonths(e: EventSeries): string[] {
   }
   return [...out].sort()
 }
+
+/**
+ * The number every "rarest first" ranking uses (card list, collection, share picture, landing pages).
+ * - A hand-set population wins.
+ * - Counted copies plus estimated ones (e.g. a serial card counted at Finals and estimated at store
+ *   events): the low end of the estimate, so "at least 75" ranks as at least 428, not 75.
+ * - Only an estimate: its middle value, the figure the site shows.
+ * - Nothing countable: Infinity, so it sorts last.
+ */
+export function rarityCount(c: CardView): number {
+  if (c.populationOverride) return c.population!
+  if (c.estimate) return c.population !== null ? c.estimate.low : c.estimate.mid
+  return c.population ?? Infinity
+}
+
+/** True when every way to get the card is counted or estimated (no line is unknown). */
+export const fullyCounted = (c: CardView) =>
+  !!c.populationOverride || (c.obtain.length > 0 && c.obtain.every(o => o.copies !== null || o.est) && !c.otherSources?.length)

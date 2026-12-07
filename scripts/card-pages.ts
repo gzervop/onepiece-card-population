@@ -7,9 +7,10 @@ import { join } from 'node:path'
 import type { Plugin, ResolvedConfig } from 'vite'
 import { type Hub, buildHubs, hubsForCard } from '../src/lib/hubs.ts'
 import { buildCards, type CardView } from '../src/lib/population.ts'
+import { gradedFor } from '../src/lib/psa.ts'
 import { SITE_URL, cardDescription, cardLabels, cardPath, cardTitle, populationPhrase } from '../src/lib/seo.ts'
 import { COLLECTION_PATH, WISHLIST_PATH, cardCode } from '../src/lib/share-code.ts'
-import { ABOUT_PATH, BROWSE_PATH, GUIDE_PATH, esc, hubTitle, imagePath, ldJson, sitePages } from './site-pages.ts'
+import { ABOUT_PATH, BROWSE_PATH, GUIDE_PATH, POPULATION_PATH, PSA_PATH, esc, hubTitle, imagePath, ldJson, sitePages } from './site-pages.ts'
 
 const absImage = (c: CardView) => { const p = imagePath(c); return p ? (p.startsWith('http') ? p : SITE_URL + p.replace(/^\.?\//, '')) : '' }
 
@@ -33,19 +34,24 @@ function cardBody(c: CardView, related: CardView[], up: string, labels: Map<stri
     const n = o.copies !== null ? `${o.copies.toLocaleString('en-US')} ${o.copies === 1 ? 'copy' : 'copies'}` : o.est ? `about ${o.est.mid.toLocaleString('en-US')} copies (estimate)` : 'not countable'
     return `<li><a href="${esc(o.event.url)}" rel="noreferrer">${esc(o.event.name)}</a>: ${esc(o.tier.label)}, ${n}</li>`
   })
+  const graded = gradedFor(c.id).map(g => {
+    const grade = (k: string) => g.grades[k] !== undefined ? `, ${g.grades[k].toLocaleString('en-US')} ${g.grader} ${k}` : ''
+    return `<li>${g.grader}: ${g.total.toLocaleString('en-US')} graded${grade('10')}${grade('9')} <small>(checked ${esc(g.checked)})</small></li>`
+  })
   for (const o of c.otherSources ?? []) lines.push(`<li>${o.url ? `<a href="${esc(o.url)}" rel="noreferrer">${esc(o.label)}</a>` : esc(o.label)}: not countable</li>`)
   return `<div id="root" data-prerender>
       <article class="seo-card">
-        <p><a href="${up}">OPGrails</a> › One Piece prize cards</p>
+        <p><a href="${up}">OPGrails</a> › <a href="${up}${POPULATION_PATH}">One Piece card population</a></p>
         <h1>${esc(labels.get(c.id)!)}</h1>
         ${img}
         ${c.description ? `<p>${esc(c.description)}</p>` : ''}
         <p>Population: <strong>${pop ? esc(pop) : 'unknown'}</strong>${c.printRun ? ` of ${c.printRun.toLocaleString('en-US')} printed` : ''}.</p>
         ${c.artist ? `<p>Illustrated by ${esc(c.artist)}.</p>` : ''}
+        ${graded.length ? `<h2>PSA population and graded copies</h2>\n        <ul>${graded.join('')}</ul>\n        <p><a href="${up}${PSA_PATH}">One Piece PSA population for all prize cards</a></p>` : ''}
         ${lines.length ? `<h2>How to get it</h2>\n        <ul>${lines.join('')}</ul>` : ''}
         ${related.length ? `<h2>Other versions of this card</h2>\n        <ul>${related.map(r => `<li><a href="${up}${cardPath(r)}">${esc(labels.get(r.id)!)}</a></li>`).join('')}</ul>` : ''}
         ${hubs.length ? `<h2>More like this</h2>\n        <ul>${hubs.map(h => `<li><a href="${up}${h.path}">${esc(hubTitle(h))}</a></li>`).join('')}</ul>` : ''}
-        <p><a href="${up}${BROWSE_PATH}">Browse by set, character or artist</a> · <a href="${up}${GUIDE_PATH}">How rare are prize cards?</a> · <a href="${up}${ABOUT_PATH}">About</a></p>
+        <p><a href="${up}${POPULATION_PATH}">One Piece card population</a> · <a href="${up}${BROWSE_PATH}">Browse by set, character or artist</a> · <a href="${up}${GUIDE_PATH}">How rare are prize cards?</a> · <a href="${up}${ABOUT_PATH}">About</a></p>
       </article>
     </div>
     `
@@ -54,8 +60,9 @@ function cardBody(c: CardView, related: CardView[], up: string, labels: Map<stri
 function cardPage(base: string, c: CardView, related: CardView[], labels: Map<string, string>, hubs: Hub[], og: string | undefined) {
   const label = labels.get(c.id)!
   const url = SITE_URL + cardPath(c)
-  const title = cardTitle(label)
-  const desc = cardDescription(c)
+  const g = gradedFor(c.id)[0]
+  const title = cardTitle(label, !!g)
+  const desc = cardDescription(c, g)
   const image = absImage(c)
   let html = base
   // Assets are linked relative to the home page ("./assets/..."); card pages sit two folders down.
@@ -96,7 +103,8 @@ function cardPage(base: string, c: CardView, related: CardView[], labels: Map<st
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'OPGrails', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name: label, item: url },
+          { '@type': 'ListItem', position: 2, name: 'One Piece card population', item: SITE_URL + POPULATION_PATH },
+          { '@type': 'ListItem', position: 3, name: label, item: url },
         ],
       },
     ],
@@ -164,7 +172,7 @@ export function cardPages(): Plugin {
       const intro = base.match(ROOT_RE)?.[0].replace(/<\/div>\s*$/, '') ?? '<div id="root" data-prerender>'
       const list = [...cards].sort((a, b) => a.cardNumber.localeCompare(b.cardNumber) || a.name.localeCompare(b.name))
         .map(c => `<li><a href="./${cardPath(c)}">${esc(labels.get(c.id)!)}</a></li>`).join('')
-      writeFileSync(join(out, 'index.html'), setOnce(base, ROOT_RE, `${intro}  <p><a href="./${BROWSE_PATH}">Browse by set, character or artist</a> · <a href="./${GUIDE_PATH}">How rare are One Piece prize cards?</a> · <a href="./${ABOUT_PATH}">About OPGrails</a></p>\n      <h2>All prize cards</h2>\n      <ul class="seo-list">${list}</ul>\n    </div>\n    `, 'root element'))
+      writeFileSync(join(out, 'index.html'), setOnce(base, ROOT_RE, `${intro}  <p><a href="./${POPULATION_PATH}">One Piece card population</a> · <a href="./${PSA_PATH}">One Piece PSA population</a> · <a href="./${BROWSE_PATH}">Browse by set, character or artist</a> · <a href="./${GUIDE_PATH}">How rare are One Piece prize cards?</a> · <a href="./${ABOUT_PATH}">About OPGrails</a></p>\n      <h2>All prize cards</h2>\n      <ul class="seo-list">${list}</ul>\n    </div>\n    `, 'root element'))
       writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n  </url>`).join('\n')}

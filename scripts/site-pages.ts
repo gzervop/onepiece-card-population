@@ -4,11 +4,14 @@
 //   /set/<code>/, /character/<name>/, /artist/<name>/   one page per group (src/lib/hubs.ts)
 //   /about/                       what the site is and how the counts work
 //   /guides/how-rare-are-one-piece-prize-cards/   a rarity guide with figures from the data
+//   /one-piece-card-population/   the main page for "One Piece card population" and "print run" searches
+//   /one-piece-psa-population/    PSA graded counts next to copies given out
 import mirrored from '../src/data/mirrored.json' with { type: 'json' }
 import { facts } from '../src/data/facts.ts'
 import type { EventKind } from '../src/data/types.ts'
 import { type Hub, type HubKind, hubsForCard } from '../src/lib/hubs.ts'
-import type { CardView } from '../src/lib/population.ts'
+import { type CardView, fullyCounted, rarityCount } from '../src/lib/population.ts'
+import { type GradedPop, gradedFor } from '../src/lib/psa.ts'
 import { SITE_URL, cardPath, populationPhrase } from '../src/lib/seo.ts'
 
 const MIRROR = mirrored as Record<string, string>
@@ -23,13 +26,17 @@ const plural = (k: number, one: string, many: string) => `${n(k)} ${k === 1 ? on
 export const ABOUT_PATH = 'about/'
 export const BROWSE_PATH = 'browse/'
 export const GUIDE_PATH = 'guides/how-rare-are-one-piece-prize-cards/'
+export const POPULATION_PATH = 'one-piece-card-population/'
+export const PSA_PATH = 'one-piece-psa-population/'
 
 export interface SitePage { path: string; html: string; lastmod: string }
 
-/** Sort key: counted population, then estimate; unknown last. */
-const rarity = (c: CardView) => c.population ?? c.estimate?.mid ?? Infinity
+/** Sort key shared with the app: counted copies, with estimates where part of the count is estimated; unknown last. */
+const rarity = rarityCount
 const byRarity = (a: CardView, b: CardView) => rarity(a) - rarity(b) || a.cardNumber.localeCompare(b.cardNumber)
 const popText = (c: CardView) => populationPhrase(c) ?? 'count unknown'
+/** popText, plus the estimate range when part of the count is estimated. */
+const popTextEst = (c: CardView) => c.population !== null && c.estimate && !c.populationOverride ? `${popText(c)}, about ${n(c.estimate.low)}–${n(c.estimate.high)} with estimates` : popText(c)
 const lastRead = (cards: CardView[]) => cards.flatMap(c => c.obtain.map(o => o.event.collectedOn)).filter(Boolean).sort().pop()
 
 const KIND_NAME: Record<EventKind, string> = {
@@ -37,6 +44,9 @@ const KIND_NAME: Record<EventKind, string> = {
   'Extra Grand Battle': 'Extra Grand Battles', Finals: 'Championship Finals', 'Store Championship': 'Store Championships',
   'Special event': 'special events', 'Side event': 'side events', 'Random pack': 'random Championship packs', 'Store event': 'store events',
 }
+/** The card's PSA graded population, when known. */
+const psaOf = (c: CardView): GradedPop | undefined => gradedFor(c.id).find(g => g.grader === 'PSA')
+const pct = (part: number, whole: number) => `${Math.round(part / whole * 100)}%`
 const list = (xs: string[]) => xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`
 
 // ---- Page shell ----
@@ -92,14 +102,14 @@ ${ldJson(ld)}
   <body>
     <header class="top">
       <a class="logo" href="${up}"><span>OP</span>Grails</a>
-      <nav>${nav(BROWSE_PATH, 'Browse')}${nav(GUIDE_PATH, 'Rarity guide')}${nav(ABOUT_PATH, 'About')}</nav>
+      <nav>${nav(POPULATION_PATH, 'Card population')}${nav(PSA_PATH, 'PSA pop')}${nav(BROWSE_PATH, 'Browse')}${nav(GUIDE_PATH, 'Rarity guide')}${nav(ABOUT_PATH, 'About')}</nav>
     </header>
     <main>
       <p class="crumbs">${crumbs.slice(0, -1).map(c => `<a href="${up}${c.path}">${esc(c.name)}</a>`).join(' › ')} ›</p>
 ${s.body}
     </main>
     <footer class="foot">
-      <p><a href="${up}">All prize cards</a> · ${nav(BROWSE_PATH, 'Browse by set, character or artist')} · ${nav(GUIDE_PATH, 'How rare are prize cards?')} · ${nav(ABOUT_PATH, 'About OPGrails')}</p>
+      <p><a href="${up}">All prize cards</a> · ${nav(POPULATION_PATH, 'One Piece card population')} · ${nav(PSA_PATH, 'One Piece PSA population')} · ${nav(BROWSE_PATH, 'Browse by set, character or artist')} · ${nav(GUIDE_PATH, 'How rare are prize cards?')} · ${nav(ABOUT_PATH, 'About OPGrails')}</p>
       <p>Card names and images belong to their rights holders; images load from the official site.</p>
     </footer>
   </body>
@@ -112,7 +122,7 @@ function tiles(cards: CardView[], up: string, labels: Map<string, string>) {
   return `<ul class="tiles">${[...cards].sort(byRarity).map(c => {
     const src = imagePath(c)
     const img = src ? `<img src="${esc(src.startsWith('http') ? src : up + src)}" alt="${esc(labels.get(c.id)!)}" width="240" height="335" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : '<span class="noimg"></span>'
-    return `<li><a href="${up}${cardPath(c)}">${img}<span class="t-name">${esc(c.name)}</span><span class="t-meta">${esc(c.cardNumber)} · ${esc(c.variant)}</span>${c.description ? `<span class="t-desc">${esc(c.description)}</span>` : ''}<span class="t-pop">${esc(popText(c))}</span></a></li>`
+    return `<li><a href="${up}${cardPath(c)}">${img}<span class="t-name">${esc(c.name)}</span><span class="t-meta">${esc(c.cardNumber)} · ${esc(c.variant)}</span>${c.description ? `<span class="t-desc">${esc(c.description)}</span>` : ''}<span class="t-pop">${esc(popText(c))}</span>${psaOf(c) ? `<span class="t-psa">PSA graded ${n(psaOf(c)!.total)}</span>` : ''}</a></li>`
   }).join('\n')}</ul>`
 }
 
@@ -143,8 +153,10 @@ function hubIntro(h: Hub, up: string, labels: Map<string, string>) {
     : `${h.key} is credited as the illustrator on ${n(cards.length)} of the prize cards OPGrails tracks`
   const out = [`${esc(what)}: ${esc(vs)}.`]
   if (kinds.length) out.push(`They come from ${plural(events, 'event page', 'event pages')}, covering ${esc(list(kinds))}.`)
-  if (rarest && rarity(rarest) !== Infinity) out.push(`The rarest is <a href="${up}${cardPath(rarest)}">${esc(labels.get(rarest.id)!)}</a>, with ${esc(popText(rarest))}.`)
+  if (rarest && rarity(rarest) !== Infinity) out.push(`The rarest is <a href="${up}${cardPath(rarest)}">${esc(labels.get(rarest.id)!)}</a>, with ${esc(popTextEst(rarest))}.`)
   if (counted.length > 1) out.push(`The ${n(counted.length)} with a counted population add up to ${plural(total, 'copy', 'copies')}.`)
+  const graded = cards.map(psaOf).filter((g): g is GradedPop => !!g)
+  if (graded.length) out.push(`PSA has graded ${plural(graded.reduce((s, g) => s + g.total, 0), 'copy', 'copies')} of ${graded.length === 1 ? 'one of them' : `${n(graded.length)} of them`} (<a href="${up}${PSA_PATH}">PSA population</a>).`)
   return `<p class="lead">${out.join(' ')}</p>
       <p class="note">Cards are sorted rarest first. Each count is worked out from the prize tiers on the official event pages. <a href="${up}${ABOUT_PATH}#counts">How the counts work</a>.</p>`
 }
@@ -163,7 +175,7 @@ function hubPage(h: Hub, hubs: Hub[], labels: Map<string, string>): SitePage {
   const relHtml = related.filter(([, xs]) => xs.length).map(([t, xs]) => `      <section class="related"><h2>${esc(t)}</h2><ul class="chips">${xs.map(x => `<li>${hubLink(x, up)}</li>`).join('')}</ul></section>`).join('\n')
   const title = hubTitle(h)
   const heading = h.kind === 'set' ? (h.key === 'P' ? 'P promo prize cards' : `${h.key} prize cards`) : h.kind === 'character' ? `${h.key} prize and promo cards` : `Prize cards illustrated by ${h.key}`
-  const pageTitle = h.kind === 'artist' ? `${h.key}: One Piece prize cards they illustrated | OPGrails` : `${heading}: how many exist | OPGrails`
+  const pageTitle = h.kind === 'artist' ? `${h.key}: One Piece prize cards they illustrated | OPGrails` : `${heading.replace(/ cards$/, ' card')} population: how many exist | OPGrails`
   const rarest = [...h.cards].sort(byRarity)[0]
   const description = `${h.cards.length} One Piece Card Game ${h.kind === 'artist' ? `prize cards illustrated by ${h.key}` : heading.replace(/ cards$/, ' cards')}, with how many copies of each were given out${rarest && rarity(rarest) !== Infinity ? `. Rarest: ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${popText(rarest)})` : ''}.`
   const url = SITE_URL + h.path
@@ -255,6 +267,8 @@ function aboutPage(cards: CardView[]): SitePage {
       <h2>Where to start</h2>
       <ul>
         <li><a href="${up}">All prize cards</a>, with search, filters and sorting by rarity.</li>
+        <li><a href="${up}${POPULATION_PATH}">One Piece card population</a>: the rarest cards, counts by set and serial print runs.</li>
+        <li><a href="${up}${PSA_PATH}">One Piece PSA population</a>: how many prize cards PSA has graded.</li>
         <li><a href="${up}${BROWSE_PATH}">Browse by set, character or artist</a>.</li>
         <li><a href="${up}${GUIDE_PATH}">How rare are One Piece prize cards?</a> A guide with figures from the data.</li>
       </ul>
@@ -302,7 +316,7 @@ function guidePage(cards: CardView[], labels: Map<string, string>): SitePage {
         <tbody>${rows.map(r => `<tr><th scope="row">${esc(r.v)}${VARIANT_NOTE[r.v] ? `<small>${esc(VARIANT_NOTE[r.v]!)}</small>` : ''}</th><td>${n(r.xs.length)}</td><td>${n(r.med)}</td><td>${link(r.xs[0])}<small>${esc(popText(r.xs[0]))}</small></td><td>${link(r.xs[r.xs.length - 1])}<small>${esc(popText(r.xs[r.xs.length - 1]))}</small></td></tr>`).join('\n')}</tbody>
       </table></div>`
 
-  const rarest = [...counted].sort(byRarity).slice(0, 15)
+  const rarest = counted.filter(fullyCounted).sort(byRarity).slice(0, 15)
   const serials = cards.filter(c => c.variant === 'Serial number' && c.printRun).sort((a, b) => a.printRun! - b.printRun!)
   const sales = facts.filter(f => f.text.startsWith('Big sale:') && f.source)
   const cardById = new Map(cards.map(c => [c.id, c]))
@@ -335,7 +349,7 @@ function guidePage(cards: CardView[], labels: Map<string, string>): SitePage {
 
       <h2>The rarest prize cards</h2>
       <p>The ${rarest.length} prize cards with the lowest counted population:</p>
-      <ol class="rank">${rarest.map(c => `<li>${link(c)}: ${esc(popText(c))}${c.obtain[0] ? ` <small>(${esc(c.obtain[0].event.name)})</small>` : ''}</li>`).join('')}</ol>
+      <ol class="rank">${rarest.map(c => `<li>${link(c)}: ${esc(popTextEst(c))}${c.obtain[0] ? ` <small>(${esc(c.obtain[0].event.name)})</small>` : ''}</li>`).join('')}</ol>
       ${commonest ? `<p>At the other end, the most handed-out counted prize card is ${link(commonest)}, with ${esc(popText(commonest))}.</p>` : ''}
 
       ${serials.length ? `<h2>Serial-numbered cards</h2>
@@ -360,8 +374,173 @@ function guidePage(cards: CardView[], labels: Map<string, string>): SitePage {
   return { path: GUIDE_PATH, html, lastmod: read }
 }
 
+// ---- Landing pages for "One Piece card population" and "One Piece PSA population" ----
+
+interface Faq { q: string; a: string }
+/** Questions and answers as HTML, plus their FAQPage structured data (answers without tags). */
+function faqBlock(qs: Faq[], id: string) {
+  const html = `<section class="faq"><h2 id="faq">Questions</h2>${qs.map(f => `<h3>${esc(f.q)}</h3><p>${f.a}</p>`).join('\n      ')}</section>`
+  const ld = { '@type': 'FAQPage', '@id': `${id}#faq`, mainEntity: qs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) }
+  return { html, ld }
+}
+
+function populationPage(cards: CardView[], hubs: Hub[], labels: Map<string, string>): SitePage {
+  const up = '../'
+  const url = SITE_URL + POPULATION_PATH
+  const link = (c: CardView) => `<a href="${up}${cardPath(c)}">${esc(labels.get(c.id)!)}</a>`
+  const counted = cards.filter(c => c.population !== null)
+  const total = counted.reduce((s, c) => s + c.population!, 0)
+  const events = new Set(cards.flatMap(c => c.obtain.map(o => o.event.id))).size
+  const singles = counted.filter(c => c.population === 1 && !c.partial)
+  const rarest = cards.filter(c => fullyCounted(c) && rarity(c) !== Infinity).sort(byRarity).slice(0, 25)
+  const serials = cards.filter(c => c.printRun).sort((a, b) => a.printRun! - b.printRun! || a.cardNumber.localeCompare(b.cardNumber))
+  const graded = cards.filter(c => psaOf(c))
+  const gradedTotal = graded.reduce((s, c) => s + psaOf(c)!.total, 0)
+  const sets = hubs.filter(h => h.kind === 'set').sort(setOrder)
+  const read = lastRead(cards) ?? ''
+  const readText = read ? new Date(read + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''
+  const top = rarest[0]
+
+  const rarestTable = `<div class="table"><table>
+        <thead><tr><th>Card</th><th>How it was given out</th><th>Copies given out</th><th>PSA graded</th></tr></thead>
+        <tbody>${rarest.map(c => { const g = psaOf(c); return `<tr><td>${link(c)}</td><td>${esc(c.obtain[0] ? `${c.obtain[0].event.name}: ${c.obtain[0].tier.label}` : c.description ?? '')}</td><td>${esc(popTextEst(c))}</td><td>${g ? `${n(g.total)}<small>${n(g.grades['10'] ?? 0)} PSA 10</small>` : '–'}</td></tr>` }).join('\n')}</tbody>
+      </table></div>`
+
+  const setRows = sets.map(h => {
+    const cs = h.cards.filter(c => c.population !== null)
+    const r = [...h.cards].sort(byRarity)[0]
+    const g = h.cards.map(psaOf).filter((x): x is GradedPop => !!x)
+    return `<tr><th scope="row"><a href="${up}${h.path}">${esc(h.name)}</a></th><td>${n(h.cards.length)}</td><td>${cs.length ? n(cs.reduce((s, c) => s + c.population!, 0)) : '–'}</td><td>${r && rarity(r) !== Infinity ? `${link(r)}<small>${esc(popTextEst(r))}</small>` : '–'}</td><td>${g.length ? n(g.reduce((s, x) => s + x.total, 0)) : '–'}</td></tr>`
+  })
+  const setTable = `<div class="table"><table>
+        <thead><tr><th>Set</th><th>Prize cards</th><th>Copies given out</th><th>Rarest</th><th>PSA graded</th></tr></thead>
+        <tbody>${setRows.join('\n')}</tbody>
+      </table></div>`
+
+  const faq = faqBlock([
+    { q: 'What does population mean for One Piece cards?', a: `A card's population is how many copies of it exist. For prize cards, OPGrails counts how many were given out: players who reach the prize tier × copies each × number of events, read from the official event pages. That is different from the PSA population, which only counts copies sent in for grading.` },
+    ...(top ? [{ q: 'What is the rarest One Piece prize card?', a: `Of the cards with a full count, the rarest on OPGrails is ${link(top)}, with ${esc(popText(top))} given out. ${singles.length > 1 ? `${n(singles.length)} prize cards exist as a single copy.` : ''}` }] : []),
+    { q: 'What is the print run of One Piece cards?', a: `Bandai doesn't publish print runs for One Piece Card Game booster sets, so nobody outside Bandai knows them. Prize cards are different: they are only given out at events, so the number of copies can be worked out from the event pages.${serials.length ? ` Serial-numbered cards have their print run printed on the card, from ${n(serials[0].printRun!)} to ${n(serials[serials.length - 1].printRun!)} copies.` : ''}` },
+    { q: 'How is this different from the PSA population report?', a: `PSA's population report counts copies PSA has graded. It can't tell you how many copies exist, because most cards are never graded. OPGrails shows both side by side: copies given out, and the <a href="${up}${PSA_PATH}">PSA graded population</a> where it is known.` },
+    { q: 'How up to date are the counts?', a: `Event data is read from the official English One Piece Card Game events pages${readText ? `, last on ${esc(readText)}` : ''}, and includes events that are announced but haven't happened yet. Graded counts carry the date they were checked.` },
+  ], url)
+
+  const description = `One Piece card population: how many copies of ${n(cards.length)} prize cards were given out, from ${n(events)} official events. The rarest cards, counts by set, serial print runs and PSA graded population.`
+  const title = 'One Piece card population'
+  const html = page({
+    path: POPULATION_PATH, title: 'One Piece Card Population: every prize card counted | OPGrails', description, type: 'article',
+    crumbs: [{ name: 'One Piece card population', path: POPULATION_PATH }],
+    ld: [
+      {
+        '@type': 'WebPage', '@id': url, url, name: title, description, inLanguage: 'en', isPartOf: { '@id': `${SITE_URL}#website` },
+        ...(read ? { dateModified: read } : {}), mainEntity: { '@id': `${url}#dataset` },
+      },
+      {
+        '@type': 'Dataset', '@id': `${url}#dataset`, name: 'One Piece Card Game prize card population',
+        description: `How many copies of each One Piece Card Game prize card were given out at official events (${n(cards.length)} cards from ${n(events)} event pages), with PSA graded counts where known.`,
+        url, keywords: ['One Piece card population', 'One Piece TCG population', 'One Piece PSA population', 'One Piece print run', 'prize cards', 'promo cards'],
+        variableMeasured: ['Copies given out', 'Serial print run', 'PSA graded population'],
+        isAccessibleForFree: true, license: 'https://creativecommons.org/licenses/by/4.0/',
+        creator: { '@type': 'Organization', name: 'OPGrails', url: SITE_URL }, isBasedOn: 'https://en.onepiece-cardgame.com/events/',
+        ...(read ? { dateModified: read } : {}),
+      },
+      faq.ld,
+    ],
+    body: `      <article class="prose wide">
+      <h1>One Piece card population</h1>
+      <p class="lead">How many copies of each One Piece Card Game prize card exist. OPGrails counts ${n(cards.length)} prize and promo cards from ${n(events)} official event pages: the ${n(counted.length)} with a count add up to ${n(total)} copies, ${n(singles.length)} exist as a single copy${graded.length ? `, and PSA has graded ${n(gradedTotal)} copies of ${n(graded.length)} of them` : ''}.</p>
+      <p>Every figure on this page is worked out from the site's data at build time${readText ? ` (event pages last read ${esc(readText)})` : ''}. To look up one card, use <a href="${up}">the full card list</a>.</p>
+
+      <h2 id="population">Population, print run and PSA pop</h2>
+      <ul>
+        <li><strong>Population (copies given out)</strong>: players who reach the prize tier × copies each × number of events. A Top 8 alt art at 40 Regionals is 8 × 1 × 40 = 320 copies. <a href="${up}${ABOUT_PATH}#counts">How the counts work</a>.</li>
+        <li><strong>Print run</strong>: Bandai doesn't publish print runs for booster sets. Serial-numbered prize cards are the exception, since the run is printed on each copy (<a href="#print-run">list below</a>).</li>
+        <li><strong>PSA population</strong>: how many copies PSA has graded, and at which grade. Always lower than the copies that exist. <a href="${up}${PSA_PATH}">One Piece PSA population for prize cards</a>.</li>
+      </ul>
+
+      <h2 id="rarest">The rarest One Piece prize cards</h2>
+      <p>The ${rarest.length} cards with the fewest copies given out, among cards where every way to get them can be counted or estimated. Where part of a count is an estimate, the card is ranked by the low end of the estimate.</p>
+      ${rarestTable}
+      <p class="note">More on rarity by prize type in <a href="${up}${GUIDE_PATH}">How rare are One Piece prize cards?</a></p>
+
+      <h2 id="sets">Population by set</h2>
+      <p>Prize cards grouped by the set in their card number. “Copies given out” adds up the cards with a count; cards that can't be counted are left out of the sum.</p>
+      ${setTable}
+
+      ${serials.length ? `<h2 id="print-run">Serial-numbered print runs</h2>
+      <p>These cards are numbered on the card, so the print run is the most copies that can exist. Smallest run first:</p>
+      <ul>${serials.map(c => `<li>${link(c)}: ${n(c.printRun!)} copies${psaOf(c) ? ` <small>(PSA graded ${n(psaOf(c)!.total)})</small>` : ''}</li>`).join('')}</ul>` : ''}
+
+      ${faq.html}
+
+      <h2>Find more</h2>
+      <p><a href="${up}${BROWSE_PATH}">Browse by set, character or artist</a> · <a href="${up}${PSA_PATH}">One Piece PSA population</a> · <a href="${up}${GUIDE_PATH}">Rarity guide</a> · <a href="${up}${ABOUT_PATH}">About the data</a></p>
+      </article>`,
+  })
+  return { path: POPULATION_PATH, html, lastmod: read }
+}
+
+function psaPage(cards: CardView[], labels: Map<string, string>): SitePage {
+  const up = '../'
+  const url = SITE_URL + PSA_PATH
+  const link = (c: CardView) => `<a href="${up}${cardPath(c)}">${esc(labels.get(c.id)!)}</a>`
+  const rows = cards.map(c => ({ c, g: psaOf(c)! })).filter(r => r.g).sort((a, b) => b.g.total - a.g.total || a.c.cardNumber.localeCompare(b.c.cardNumber))
+  const total = rows.reduce((s, r) => s + r.g.total, 0)
+  const tens = rows.reduce((s, r) => s + (r.g.grades['10'] ?? 0), 0)
+  const checked = rows.map(r => r.g.checked).sort().pop() ?? ''
+  const checkedText = checked ? new Date(checked + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''
+  // Share of the copies given out that have been graded: only where the count is complete.
+  const shared = rows.filter(r => r.c.population && !r.c.partial && r.g.total <= r.c.population)
+  const most = [...shared].sort((a, b) => b.g.total / b.c.population! - a.g.total / a.c.population!)[0]
+  const others = cards.flatMap(c => gradedFor(c.id).filter(g => g.grader !== 'PSA').map(g => ({ c, g })))
+
+  const table = `<div class="table"><table>
+        <thead><tr><th>Card</th><th>PSA graded</th><th>PSA 10</th><th>PSA 9</th><th>Gem rate</th><th>Copies given out</th><th>Share graded</th></tr></thead>
+        <tbody>${rows.map(({ c, g }) => {
+          const t = g.grades['10'], nine = g.grades['9']
+          const share = c.population && !c.partial && g.total <= c.population ? pct(g.total, c.population) : '–'
+          return `<tr><td>${link(c)}</td><td>${n(g.total)}</td><td>${t !== undefined ? n(t) : '–'}</td><td>${nine !== undefined ? n(nine) : '–'}</td><td>${t !== undefined && g.total ? pct(t, g.total) : '–'}</td><td>${esc(popText(c))}</td><td>${share}</td></tr>`
+        }).join('\n')}</tbody>
+      </table></div>`
+
+  const faq = faqBlock([
+    { q: 'What is the PSA population report?', a: 'PSA publishes how many copies of each card it has graded, split by grade. Collectors call it the pop report. A low PSA 10 count makes a graded copy scarcer, but it says little about how many raw copies exist.' },
+    { q: 'How many One Piece prize cards has PSA graded?', a: `Of the prize cards OPGrails has PSA figures for (${n(rows.length)} cards), PSA has graded ${n(total)} copies, ${n(tens)} of them PSA 10 (${total ? pct(tens, total) : '0%'}).` },
+    { q: 'Why compare PSA population with copies given out?', a: `It shows how much of a card is already graded. ${most ? `For ${link(most.c)}, PSA has graded ${n(most.g.total)} of ${esc(popText(most.c))} given out (${pct(most.g.total, most.c.population!)}), the highest share on this page. ` : ''}A card with few copies given out and few graded may still have raw copies to come.` },
+  ], url)
+
+  const description = `One Piece PSA population for ${n(rows.length)} prize cards: ${n(total)} copies graded, ${n(tens)} PSA 10. PSA 10 and 9 counts, gem rate and how many of the copies given out have been graded.`
+  const html = page({
+    path: PSA_PATH, title: 'One Piece PSA Population: graded prize card counts | OPGrails', description, type: 'article',
+    crumbs: [{ name: 'One Piece card population', path: POPULATION_PATH }, { name: 'PSA population', path: PSA_PATH }],
+    ld: [
+      {
+        '@type': 'WebPage', '@id': url, url, name: 'One Piece PSA population', description, inLanguage: 'en', isPartOf: { '@id': `${SITE_URL}#website` },
+        ...(checked ? { dateModified: checked } : {}),
+      },
+      faq.ld,
+    ],
+    body: `      <article class="prose wide">
+      <h1>One Piece PSA population</h1>
+      <p class="lead">PSA graded counts for ${n(rows.length)} One Piece Card Game prize cards, next to how many copies were given out. PSA has graded ${n(total)} copies of these cards, and ${n(tens)} of them (${total ? pct(tens, total) : '0%'}) are PSA 10.</p>
+      <p>Counts are read from PSA's population report${checkedText ? `, most recently on ${esc(checkedText)}` : ''}. “Share graded” is PSA graded ÷ copies given out, shown only where every copy can be counted. Copies given out are worked out from the official event pages (<a href="${up}${POPULATION_PATH}">One Piece card population</a>).</p>
+      ${rows.length ? table : '<p>No PSA figures yet.</p>'}
+      ${others.length ? `<h2 id="other-graders">BGS and CGC</h2>
+      <ul>${others.map(({ c, g }) => `<li>${link(c)}: ${g.grader} graded ${n(g.total)}${g.grades['10'] !== undefined ? `, ${n(g.grades['10'])} ${g.grader} 10` : ''}</li>`).join('')}</ul>` : ''}
+
+      ${faq.html}
+
+      <h2>Find more</h2>
+      <p><a href="${up}${POPULATION_PATH}">One Piece card population</a> · <a href="${up}${BROWSE_PATH}">Browse by set, character or artist</a> · <a href="${up}${GUIDE_PATH}">Rarity guide</a></p>
+      </article>`,
+  })
+  return { path: PSA_PATH, html, lastmod: checked }
+}
+
 export function sitePages(cards: CardView[], hubs: Hub[], labels: Map<string, string>): SitePage[] {
   return [
+    populationPage(cards, hubs, labels),
+    psaPage(cards, labels),
     browsePage(cards, hubs),
     aboutPage(cards),
     guidePage(cards, labels),
