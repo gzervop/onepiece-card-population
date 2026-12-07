@@ -749,68 +749,92 @@ function Progress({ cards }: { cards: CardView[] }) {
   )
 }
 
-/** Cards ranked rarest first across the site, for "rarer than X%" facts. */
-const RANKED = ALL_CARDS.filter(c => rarity(c) !== Infinity).sort((a, b) => rarity(a) - rarity(b))
+const KIND_NAME = (v: Variant) => SHORT_VARIANT[v] ?? v
+const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`
 
-/** Facts about cards in a collection: hand-written facts first, then ones worked out from the counts. */
-function collectionFacts(cards: CardView[]): { text: string; card?: CardView }[] {
+/**
+ * Cards to look for next, each with a reason drawn from the collection itself: the kind of card, the artwork,
+ * the character or the event the collector already leans towards. The closest to complete comes first.
+ */
+function suggestions(cards: CardView[]): { card: CardView; why: string }[] {
   const ids = new Set(cards.map(c => c.id))
-  const out: { text: string; card?: CardView }[] = FACTS.filter(f => f.cardId && ids.has(f.cardId)).map(f => ({ text: f.text, card: BY_ID.get(f.cardId!) }))
-  const rarest = cards.find(c => rarity(c) !== Infinity)
-  if (rarest) {
-    const rarer = RANKED.filter(c => rarity(c) < rarity(rarest)).length
-    const pct = Math.floor((1 - (rarer + 1) / RANKED.length) * 100)
-    if (pct >= 50) out.push({ text: `Your ${rarest.name} ${rarest.cardNumber} ${rarest.variant} is rarer than ${pct}% of the ${RANKED.length.toLocaleString()} prize cards counted on OPGrails.`, card: rarest })
+  const findable = (c: CardView) => !ids.has(c.id) && rarity(c) !== Infinity
+  const easiest = (a: CardView, b: CardView) => rarity(b) - rarity(a)
+  // Each group: what the collector has of it, what's left, and how to say why.
+  const groups: { have: number; total: number; left: CardView[]; why: (c: CardView, left: number) => string }[] = []
+  const add = (pool: CardView[], why: (c: CardView, left: number) => string, minHave = 1) => {
+    const have = pool.filter(c => ids.has(c.id)).length
+    const left = pool.filter(findable).sort(easiest)
+    if (have >= minHave && left.length) groups.push({ have, total: pool.length, left, why })
   }
-  const groups = groupByArt(ALL_CARDS).filter(g => g.length > 1)
-  for (const g of groups) {
-    const n = g.filter(c => ids.has(c.id)).length
-    if (n > 0) out.push({ text: `You have ${n} of the ${g.length} versions with the ${g[0].name} ${g[0].cardNumber} artwork${n === g.length ? ': the full set!' : '.'}`, card: g[0] })
+  for (const g of groupByArt(ALL_CARDS)) {
+    if (g.length < 2) continue
+    const art = `${g[0].name} ${g[0].cardNumber}`
+    add(g, (c, n) => {
+      const have = g.length - n
+      return n === 1 ? `The last version of the ${art} artwork you need: you have the other ${plural(have, 'one')}.`
+        : `You have ${have} of the ${g.length} ${art} versions. This ${KIND_NAME(c.variant)} is the easiest of the ${n} left.`
+    })
   }
-  const events = new Set(cards.flatMap(c => c.obtain.map(o => o.event.id)))
-  if (events.size > 1) out.push({ text: `Your cards were given out at ${events.size} different events.` })
+  for (const v of VARIANTS) {
+    const pool = ALL_CARDS.filter(c => c.variant === v)
+    add(pool, (_, n) => {
+      const have = pool.length - n
+      return n === 1 ? `The only ${KIND_NAME(v)} card you're missing. You have the other ${have}!`
+        : `You have ${have} of the ${pool.length} ${KIND_NAME(v)} cards. This is the most common of the ${n} you're missing.`
+    }, 2)
+  }
+  const chars = new Map<string, CardView[]>()
+  for (const c of ALL_CARDS) chars.set(c.name, [...(chars.get(c.name) ?? []), c])
+  for (const [name, pool] of chars) {
+    add(pool, (_, n) => {
+      const have = pool.length - n
+      return n === 1 ? `The one ${name} card you don't have yet. You have the other ${have}.`
+        : `You have ${plural(have, `${name} card`)}. This is the easiest of the ${n} ${name} cards you don't have.`
+    }, 2)
+  }
+  const byEvent = new Map<string, { name: string; pool: CardView[] }>()
+  for (const c of ALL_CARDS) for (const e of new Set(c.obtain.map(o => o.event))) {
+    const x = byEvent.get(e.id) ?? { name: e.name, pool: [] }
+    x.pool.push(c); byEvent.set(e.id, x)
+  }
+  for (const { name, pool } of byEvent.values()) {
+    if (pool.length < 3) continue
+    add(pool, (_, n) => {
+      const have = pool.length - n
+      return n === 1 ? `The last prize card from ${name} you need. You have the other ${have}.`
+        : `You have ${have} of the ${pool.length} prize cards from ${name}. This is the most common one you're missing.`
+    }, 2)
+  }
+  // Closest to complete first; ties go to the bigger group, since finishing it says more.
+  groups.sort((a, b) => b.have / b.total - a.have / a.total || b.total - a.total)
+  const out: { card: CardView; why: string }[] = []
+  const seen = new Set<string>()
+  // One card from each group, then a second round, so "Another" shows a new reason before repeating one.
+  for (let round = 0; round < 3 && out.length < 15; round++) {
+    for (const g of groups) {
+      const c = g.left.find(c => !seen.has(c.id))
+      if (!c) continue
+      seen.add(c.id)
+      out.push({ card: c, why: round === 0 ? g.why(c, g.left.length) : g.why(c, g.left.length).replace(/This is the (most common|easiest)[^.]*\./, 'Another one to look for.').replace(/This (\S+) is the easiest of the (\d+) left\./, 'Another of the $2 left.') })
+      if (out.length >= 15) break
+    }
+  }
+  if (!out.length) {
+    const c = ALL_CARDS.filter(c => c.variant === 'Top 8 alt art' && findable(c)).sort(easiest)[0]
+    if (c) out.push({ card: c, why: 'Starting on Top 8 cards? This is the most common one.' })
+  }
   return out
 }
 
-/** Cards to look for next: other versions of artworks you have, then your favourite character, then the most common Top 8. */
-function suggestions(cards: CardView[]): { card: CardView; why: string }[] {
-  const ids = new Set(cards.map(c => c.id))
-  const seen = new Set<string>()
-  const out: { card: CardView; why: string }[] = []
-  const add = (c: CardView, why: string) => { if (!ids.has(c.id) && !seen.has(c.id)) { seen.add(c.id); out.push({ card: c, why }) } }
-  const easiest = (a: CardView, b: CardView) => rarity(b) - rarity(a)
-  for (const g of groupByArt(ALL_CARDS)) {
-    if (g.length > 1 && g.some(c => ids.has(c.id))) for (const c of [...g].sort(easiest)) add(c, `Completes your ${c.name} ${c.cardNumber} artwork`)
-  }
-  const chars = new Map<string, number>()
-  for (const c of cards) chars.set(c.name, (chars.get(c.name) ?? 0) + 1)
-  const fav = [...chars].sort((a, b) => b[1] - a[1])[0]?.[0]
-  if (fav) for (const c of ALL_CARDS.filter(c => c.name === fav).sort(easiest)) add(c, `More ${fav}, your most collected character`)
-  for (const c of ALL_CARDS.filter(c => c.variant === 'Top 8 alt art').sort(easiest)) add(c, 'One of the easier Top 8 cards to find')
-  return out.filter(x => rarity(x.card) !== Infinity).slice(0, 12)
-}
-
-/** A fact about the collection and a card to look for next, each with a button for another. */
+/** A card to look for next, with a personal reason and a button for another. */
 function Insights({ cards, mine, onOpen }: { cards: CardView[]; mine: boolean; onOpen: (c: CardView) => void }) {
-  const facts = collectionFacts(cards)
   const tips = mine ? suggestions(cards) : []
-  const [fi, setFi] = useState(0)
   const [ti, setTi] = useState(0)
-  if (!facts.length && !tips.length) return null
-  const fact = facts[fi % Math.max(facts.length, 1)]
+  if (!tips.length) return null
   const tip = tips[ti % Math.max(tips.length, 1)]
   return (
     <div className="insights">
-      {fact && (
-        <section className="ins">
-          <h3>Did you know?</h3>
-          <p>{fact.text}</p>
-          <div className="ins-foot">
-            {fact.card && <a href={cardHref(fact.card)} onClick={pickHandler(fact.card, onOpen)}>See the card</a>}
-            {facts.length > 1 && <button className="link" onClick={() => setFi(i => i + 1)}>Another fact</button>}
-          </div>
-        </section>
-      )}
       {tip && (
         <section className="ins ins-tip">
           <h3>Missing from your collection</h3>
