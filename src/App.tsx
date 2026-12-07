@@ -1100,7 +1100,7 @@ export default function App() {
   }, [])
   useEffect(() => {
     const who = page !== 'home' ? readShared(location.hash, BY_CODE)?.name : ''
-    document.title = open ? cardTitle(LABELS.get(open.id)!)
+    document.title = open ? cardTitle(LABELS.get(open.id)!, gradedFor(open.id).length > 0)
       : page === 'collection' ? (who ? `${LIST_TEXT.collection.shareTitle(who)} | OPGrails` : 'My Personal Collection | OPGrails')
       : page === 'wishlist' ? (who ? `${LIST_TEXT.wishlist.shareTitle(who)} | OPGrails` : 'My Wishlist | OPGrails')
       : SITE_TITLE
@@ -1367,7 +1367,7 @@ export default function App() {
         )}
         {limit < groups.length && <div ref={more} className="more"><button className="link" onClick={() => setLimit(n => n + BATCH)}>Show more cards ({groups.length - limit} left)</button></div>}
         <footer className="foot">
-          <nav className="foot-links"><a href={ROOT + 'browse/'}>Browse by set, character or artist</a><a href={ROOT + 'guides/how-rare-are-one-piece-prize-cards/'}>How rare are prize cards?</a><a href={ROOT + 'about/'}>About OPGrails</a></nav>
+          <nav className="foot-links"><a href={ROOT + 'one-piece-card-population/'}>One Piece card population</a><a href={ROOT + 'one-piece-psa-population/'}>PSA population</a><a href={ROOT + 'browse/'}>Browse by set, character or artist</a><a href={ROOT + 'guides/how-rare-are-one-piece-prize-cards/'}>How rare are prize cards?</a><a href={ROOT + 'about/'}>About OPGrails</a></nav>
           Card names and images belong to their rights holders; images load from the official site. <button className="link" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="footer">How the counts work</button>
         </footer>
         </div>
