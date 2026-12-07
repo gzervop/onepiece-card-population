@@ -724,21 +724,28 @@ for (const c of ALL_CARDS) VARIANT_TOTALS.set(c.variant, (VARIANT_TOTALS.get(c.v
 function Progress({ cards }: { cards: CardView[] }) {
   const have = new Map<Variant, number>()
   for (const c of cards) have.set(c.variant, (have.get(c.variant) ?? 0) + 1)
-  const rows = VARIANTS.filter(v => PROGRESS_ALWAYS.includes(v) || have.has(v))
-    .sort((a, b) => Number(PROGRESS_ALWAYS.includes(b)) - Number(PROGRESS_ALWAYS.includes(a)))
+  const row = (v: Variant) => {
+    const n = have.get(v) ?? 0, total = VARIANT_TOTALS.get(v) ?? 0
+    return (
+      <li key={v} className={n === total && total > 0 ? 'done' : ''}>
+        <span className="pg-label">{SHORT_VARIANT[v] ?? v}</span>
+        <span className="pg-n"><b>{n}</b>/{total}</span>
+        <span className="pg-bar" aria-hidden="true"><span style={{ width: `${total ? (n / total) * 100 : 0}%` }} /></span>
+      </li>
+    )
+  }
+  const main = VARIANTS.filter(v => PROGRESS_ALWAYS.includes(v))
+  const others = VARIANTS.filter(v => !PROGRESS_ALWAYS.includes(v) && have.has(v))
   return (
-    <ul className="progress" aria-label="Collection progress">
-      {rows.map(v => {
-        const n = have.get(v) ?? 0, total = VARIANT_TOTALS.get(v) ?? 0
-        return (
-          <li key={v} className={n === total && total > 0 ? 'done' : ''}>
-            <span className="pg-label">{SHORT_VARIANT[v] ?? v}</span>
-            <span className="pg-n"><b>{n}</b>/{total}</span>
-            <span className="pg-bar" aria-hidden="true"><span style={{ width: `${total ? (n / total) * 100 : 0}%` }} /></span>
-          </li>
-        )
-      })}
-    </ul>
+    <>
+      <ul className="progress" aria-label="Top cut progress">{main.map(row)}</ul>
+      {others.length > 0 && (
+        <details className="pg-more">
+          <summary>Other kinds ({others.length})</summary>
+          <ul className="progress">{others.map(row)}</ul>
+        </details>
+      )}
+    </>
   )
 }
 
@@ -753,7 +760,7 @@ function collectionFacts(cards: CardView[]): { text: string; card?: CardView }[]
   if (rarest) {
     const rarer = RANKED.filter(c => rarity(c) < rarity(rarest)).length
     const pct = Math.floor((1 - (rarer + 1) / RANKED.length) * 100)
-    if (pct > 0) out.push({ text: `Your ${rarest.name} ${rarest.cardNumber} ${rarest.variant} is rarer than ${pct}% of the ${RANKED.length.toLocaleString()} prize cards counted on OPGrails.`, card: rarest })
+    if (pct >= 50) out.push({ text: `Your ${rarest.name} ${rarest.cardNumber} ${rarest.variant} is rarer than ${pct}% of the ${RANKED.length.toLocaleString()} prize cards counted on OPGrails.`, card: rarest })
   }
   const groups = groupByArt(ALL_CARDS).filter(g => g.length > 1)
   for (const g of groups) {
@@ -862,8 +869,8 @@ function ListPage({ kind, f, onOpen }: { kind: ListKind; f: Filters; onOpen: (c:
   const who = l.name.trim()
   const copiesOf = (c: CardView) => c.population !== null ? `${fmt(c.population)}${c.partial ? '+' : ''} ${c.population === 1 ? 'copy' : 'copies'}` : c.estimate ? `≈${c.estimate.mid.toLocaleString()} copies` : 'count unknown'
   const message = kind === 'collection'
-    ? `Check out my One Piece prize card collection on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}${rarest ? `, including ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${copiesOf(rarest)} given out)` : ''}.`
-    : `Check out my One Piece prize card wishlist on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'} I'm hunting${rarest ? `, rarest ${rarest.name} ${rarest.cardNumber} (${copiesOf(rarest)})` : ''}.`
+    ? `Check out ${who ? `${who}'s` : 'my'} One Piece prize card collection on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}${rarest ? `, including ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${copiesOf(rarest)} given out)` : ''}.`
+    : `Check out ${who ? `${who}'s` : 'my'} One Piece prize card wishlist on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted${rarest ? `, rarest ${rarest.name} ${rarest.cardNumber} (${copiesOf(rarest)})` : ''}.`
   /** A picture of the three rarest cards, for the share sheet and for download. */
   const picture = () => {
     const have = (v: Variant) => cards.filter(c => c.variant === v).length
@@ -912,87 +919,85 @@ function ListPage({ kind, f, onOpen }: { kind: ListKind; f: Filters; onOpen: (c:
         <a href={ROOT}>← All cards</a>
         {mine && <a href={LIST_HREF[other]}>{other === 'wishlist' ? `♡ Wishlist (${l.wishlist.ids.size})` : `★ My collection (${l.collection.ids.size})`}</a>}
       </nav>
-      <header className="col-top">
-        <div className="col-title">
-          <p className="col-kicker">{kind === 'collection' ? (mine ? 'Your collection' : 'Shared collection') : (mine ? 'Your wishlist' : 'Shared wishlist')}</p>
-          <h2>{shared ? text.theirs(shared.name || 'A collector') : text.mine}</h2>
-          {mine && cards.length > 0 && (
-            <label className="col-name">Shared as
-              <input type="text" maxLength={40} placeholder="add your name" value={l.name} onChange={e => l.setName(e.target.value)} aria-label="Your name on the shared page" />
-            </label>
+      <div className="col-layout">
+        <div className="col-main">
+          <header className="col-top">
+            <p className="col-kicker">{kind === 'collection' ? (mine ? 'Your collection' : 'Shared collection') : (mine ? 'Your wishlist' : 'Shared wishlist')}</p>
+            <h2>{shared ? text.theirs(shared.name || 'A collector') : text.mine}</h2>
+            {cards.length > 0 && (
+              <p className="col-sum">
+                <b>{cards.length}</b> {cards.length === 1 ? 'card' : 'cards'}
+                {rarest && <> · rarest <b>{fmt(rarest.population ?? rarest.estimate?.mid ?? null)}</b> {rarity(rarest) === 1 ? 'copy' : 'copies'} <span className="col-sum-card">({rarest.name} {rarest.cardNumber})</span></>}
+                {kind === 'collection' && <> · Top 8 <b>{top8}</b>/{top8Total}</>}
+                {topChar && topChar[1] > 1 && <span className="col-sum-card"> · most {topChar[0]}</span>}
+              </p>
+            )}
+          </header>
+          {cards.length === 0 ? (
+            <div className="col-empty">
+              <p className="empty">{shared ? 'This link has no cards in it.' : text.empty}</p>
+              {mine && <a className="own-wide" href={ROOT}>Browse all cards</a>}
+            </div>
+          ) : (
+            <>
+              <div className="col-tools">
+                <div className="col-kinds" role="group" aria-label="Show">
+                  <button className="chip" aria-pressed={kindFilter === ''} onClick={() => setKindFilter('')}>All <span className="n">{cards.length}</span></button>
+                  {kinds.map(v => <button key={v} className="chip" aria-pressed={kindFilter === v} onClick={() => setKindFilter(kindFilter === v ? '' : v)}>{SHORT_VARIANT[v] ?? v} <span className="n">{cards.filter(c => c.variant === v).length}</span></button>)}
+                </div>
+                <label className="sort"><span className="lbl-t">Sort</span>
+                  <select value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)}>
+                    <option value="rarest">Rarest first</option>
+                    <option value="common">Most common first</option>
+                    <option value="number">Card number</option>
+                    {mine && <option value="added">Recently added</option>}
+                  </select>
+                </label>
+              </div>
+              <ul className={`grid col-grid phone-cols-${f.perRowPhone}`} style={{ '--cols': Math.min(f.perRow, 5), '--pcols': f.perRowPhone } as React.CSSProperties}>
+                {shownCards.map(c => <li key={c.id}><CardTile c={c} f={EMPTY} onOpen={onOpen} /></li>)}
+              </ul>
+            </>
           )}
         </div>
-        {mine && cards.length > 0 && (
-          <div className="col-share-bar">
-            <button className="own-wide" onClick={share}><span aria-hidden="true">↗</span> Share</button>
-            <button className="chip" onClick={copy}>Copy link</button>
-            <button className="chip" onClick={download}>Picture</button>
-            <span className="col-note" role="status">{note}</span>
-          </div>
-        )}
-        {shared && (
-          <div className="col-share-bar">
-            {missing > 0 && <button className="own-wide" onClick={() => list.addAll(cards.map(c => c.id))}>+ Add {missing === cards.length ? 'all' : `the ${missing} I don't have`} {text.add}</button>}
-            <a className="chip" href={LIST_HREF[kind]} onClick={() => setHash('')}>{kind === 'collection' ? `My collection (${list.ids.size})` : `My wishlist (${list.ids.size})`}</a>
-          </div>
-        )}
-      </header>
-      {cards.length > 0 && (
-        <dl className="col-kpis">
-          <div><dt>Cards</dt><dd>{cards.length}</dd></div>
-          {rarest && <div><dt>Rarest</dt><dd>{fmt(rarest.population ?? rarest.estimate?.mid ?? null)}<small> {rarity(rarest) === 1 ? 'copy' : 'copies'}</small></dd><dd className="kpi-sub">{rarest.name} {rarest.cardNumber}</dd></div>}
-          {kind === 'collection' && <div><dt>Top 8</dt><dd>{top8}<small>/{top8Total}</small></dd><dd className="kpi-bar" aria-hidden="true"><span style={{ width: `${top8Total ? (top8 / top8Total) * 100 : 0}%` }} /></dd></div>}
-          {topChar && <div><dt>Favourite</dt><dd className="kpi-text">{topChar[0]}</dd><dd className="kpi-sub">{topChar[1]} {topChar[1] === 1 ? 'card' : 'cards'}</dd></div>}
-        </dl>
-      )}
-      {mine && cards.length > 0 && (
-        <details className="col-more">
-          <summary>Share link and message</summary>
-          <p className="col-msg">“{message}”</p>
-          <div className="col-more-row">
-            <input className="col-link" readOnly value={link} aria-label="Share link" onFocus={e => e.currentTarget.select()} />
-            <button className="chip" onClick={copyMessage}>Copy message</button>
-          </div>
-          <p className="col-help">On phones, Share sends the message with a picture of your three rarest cards. {kind === 'collection' ? 'Your collection' : 'Your wishlist'} is saved in this browser; the link shows it as it is now, so share again after adding cards.</p>
-        </details>
-      )}
-      {cards.length === 0 ? (
-        <div className="col-empty">
-          <p className="empty">{shared ? 'This link has no cards in it.' : text.empty}</p>
-          {mine && <a className="own-wide" href={ROOT}>Browse all cards</a>}
-        </div>
-      ) : (
-        <div className="col-body">
-          <section className="col-cards" aria-label="Cards">
-            <div className="col-tools">
-              <div className="col-kinds" role="group" aria-label="Show">
-                <button className="chip" aria-pressed={kindFilter === ''} onClick={() => setKindFilter('')}>All <span className="n">{cards.length}</span></button>
-                {kinds.map(v => <button key={v} className="chip" aria-pressed={kindFilter === v} onClick={() => setKindFilter(kindFilter === v ? '' : v)}>{SHORT_VARIANT[v] ?? v} <span className="n">{cards.filter(c => c.variant === v).length}</span></button>)}
-              </div>
-              <label className="sort"><span className="lbl-t">Sort</span>
-                <select value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)}>
-                  <option value="rarest">Rarest first</option>
-                  <option value="common">Most common first</option>
-                  <option value="number">Card number</option>
-                  {mine && <option value="added">Recently added</option>}
-                </select>
-              </label>
-            </div>
-            <ul className={`grid phone-cols-${f.perRowPhone}`} style={{ '--cols': Math.min(f.perRow, 5), '--pcols': f.perRowPhone } as React.CSSProperties}>
-              {shownCards.map(c => <li key={c.id}><CardTile c={c} f={EMPTY} onOpen={onOpen} /></li>)}
-            </ul>
-          </section>
-          {kind === 'collection' && (
-            <aside className="col-side">
-              <section className="ins">
+        {(cards.length > 0 || shared) && (
+          <aside className="col-side">
+            {mine && cards.length > 0 && (
+              <section className="ins side-share">
+                <label className="col-name">Shared as
+                  <input type="text" maxLength={40} placeholder="your name" value={l.name} onChange={e => l.setName(e.target.value)} aria-label="Your name on the shared page" />
+                </label>
+                <div className="col-share-bar">
+                  <button className="own-wide" onClick={share}><span aria-hidden="true">↗</span> Share</button>
+                  <button className="chip" onClick={copy}>Copy link</button>
+                  <button className="chip" onClick={download}>Picture</button>
+                </div>
+                <span className="col-note" role="status">{note}</span>
+                <details className="col-more">
+                  <summary>Link and message</summary>
+                  <p className="col-msg">“{message}”</p>
+                  <input className="col-link" readOnly value={link} aria-label="Share link" onFocus={e => e.currentTarget.select()} />
+                  <button className="link" onClick={copyMessage}>Copy message</button>
+                  <p className="col-help">On phones, Share sends this message with a picture of your three rarest cards. Saved in this browser; share again after adding cards.</p>
+                </details>
+              </section>
+            )}
+            {shared && (
+              <section className="ins side-share">
+                {missing > 0 && <button className="own-wide" onClick={() => list.addAll(cards.map(c => c.id))}>+ Add {missing === cards.length ? 'all' : `the ${missing} I don't have`} {text.add}</button>}
+                <a className="chip" href={LIST_HREF[kind]} onClick={() => setHash('')}>{kind === 'collection' ? `My collection (${list.ids.size})` : `My wishlist (${list.ids.size})`}</a>
+              </section>
+            )}
+            {kind === 'collection' && cards.length > 0 && (
+              <section className="ins side-progress">
                 <h3>Progress</h3>
                 <Progress cards={cards} />
               </section>
-              <Insights cards={cards} mine={mine} onOpen={onOpen} />
-            </aside>
-          )}
-        </div>
-      )}
+            )}
+            {kind === 'collection' && cards.length > 0 && <Insights cards={cards} mine={mine} onOpen={onOpen} />}
+          </aside>
+        )}
+      </div>
     </main>
   )
 }
@@ -1026,7 +1031,13 @@ export default function App() {
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
-  useEffect(() => { document.title = open ? cardTitle(LABELS.get(open.id)!) : page === 'collection' ? 'My Personal Collection | OPGrails' : page === 'wishlist' ? 'My Wishlist | OPGrails' : SITE_TITLE }, [open, page])
+  useEffect(() => {
+    const who = page !== 'home' ? readShared(location.hash, BY_CODE)?.name : ''
+    document.title = open ? cardTitle(LABELS.get(open.id)!)
+      : page === 'collection' ? (who ? `${who}'s One Piece prize card collection | OPGrails` : 'My Personal Collection | OPGrails')
+      : page === 'wishlist' ? (who ? `${who}'s One Piece prize card wishlist | OPGrails` : 'My Wishlist | OPGrails')
+      : SITE_TITLE
+  }, [open, page])
   const openCard = useCallback((c: CardView) => {
     // A card picked from inside the panel replaces the open one, so Back still returns to the list.
     if (history.state?.card) history.replaceState({ card: true }, '', cardHref(c))

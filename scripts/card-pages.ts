@@ -139,8 +139,8 @@ export function cardPages(): Plugin {
       }
       // "My Personal Collection" and "My Wishlist": the app draws them; these pages give them their own address and title.
       for (const [path, title, ogTitle, desc] of [
-        [COLLECTION_PATH, 'My Personal Collection | OPGrails', 'A One Piece prize card collection on OPGrails', 'The One Piece prize cards in this collection, with how many copies of each were given out.'],
-        [WISHLIST_PATH, 'My Wishlist | OPGrails', 'A One Piece prize card wishlist on OPGrails', 'The One Piece prize cards on this wishlist, with how many copies of each were given out.'],
+        [COLLECTION_PATH, 'My Personal Collection | OPGrails', 'Check out this One Piece prize card collection', 'The One Piece prize cards in this collection, with how many copies of each were given out.'],
+        [WISHLIST_PATH, 'My Wishlist | OPGrails', 'Check out this One Piece prize card wishlist', 'The One Piece prize cards on this wishlist, with how many copies of each were given out.'],
       ]) {
         let html = base.replace(/(href|src)="\.\//g, '$1="../')
         html = setOnce(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`, 'title')
