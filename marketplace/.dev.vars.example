@@ -1,0 +1,3 @@
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+IP_SALT=local-test-salt
+# RESEND_API_KEY=  (leave out to print emails to the console instead of sending)

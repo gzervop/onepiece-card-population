@@ -39,6 +39,12 @@ jobs:
       - name: Make link-preview images
         run: node --experimental-strip-types scripts/og-images.ts
       - run: npm run build
+        env:
+          # "Available for sale" on card pages (src/Market.tsx). Empty = the section stays hidden.
+          VITE_MARKET_API: ${{ vars.MARKET_API_URL }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          # 1 = everyone can list a card; otherwise only browsers that opened the site with ?market=1.
+          VITE_MARKET_OPEN: ${{ vars.MARKET_OPEN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
