@@ -279,7 +279,10 @@ events.push({
 })
 
 // Extra Grand Battle
-const at2 = (r: Region, d: string, c: string, k: string) => ({ ...loc(d, c, k, r), sourceNote: 'BCG Fest side event' })
+// Store EGB May 2026: Greece had 8 events. Scaled worldwide (NA, EU, OC, LATAM) from the Regionals share,
+// the Store Championship estimate and the PSA population, then raised by 100 on the owner's judgement.
+const egbStoreEstimate = { events: 550, low: 350, high: 850, note: 'Estimate: about 550 stores ran it (range 350-850). Greece had 8. Scaled from Greece\'s share of Regionals and Store Championships and checked against the PSA population, then set 100 higher on the owner\'s judgement.' }
+const at2 =(r: Region, d: string, c: string, k: string) => ({ ...loc(d, c, k, r), sourceNote: 'BCG Fest side event' })
 events.push(
   {
     id: 'egb-l-2026', name: 'Large Scale Extra Grand Battle 2026', kind: 'Extra Grand Battle',
@@ -304,7 +307,8 @@ events.push(
   {
     id: 'egb-store-may-2026', name: 'Extra Grand Battle for Stores 2026 May', kind: 'Extra Grand Battle',
     url: 'https://en.onepiece-cardgame.com/events/2026/extra-grand-battle-may/', collectedOn: '2026-12-03',
-    notes: ['Held at stores, May 15–31, 2026 (32-player events). The official site doesn\'t say how many stores ran it, so the count is unknown.'],
+    notes: ['Held at stores, May 15–31, 2026 (32-player events). The official site doesn\'t say how many stores ran it, so the count is unknown.', egbStoreEstimate.note],
+    estimate: egbStoreEstimate,
     locations: [], storeEventPeriod: { from: '2026-05-15', to: '2026-05-31' },
     prizeTiers: [
       { label: 'Top 4', playersPerEvent: 4, items: one('OP14-033_egb-store') },
