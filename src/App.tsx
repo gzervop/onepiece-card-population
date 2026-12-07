@@ -9,7 +9,7 @@ import { buildCards, eventMonths, rarityCount, type CardView, type ObtainLine } 
 import { gradedFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
-import { shareImage } from './lib/share-image'
+import { shareImage, type ShareStat } from './lib/share-image'
 import { COLLECTION_PATH, WISHLIST_PATH, ListsContext, cardCode, readShared, shareHash, useLists, useListsState, type ListKind } from './lib/collection'
 
 const MIRROR = mirrored as Record<string, string>
@@ -913,11 +913,13 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
   /** A picture of the three rarest cards, for the share sheet and for download. */
   const picture = () => {
     const have = (v: Variant) => cards.filter(c => c.variant === v).length
-    const sub = kind === 'collection'
-      ? [`${cards.length} prize ${cards.length === 1 ? 'card' : 'cards'}`, `Top 8: ${have('Top 8 alt art')}/${VARIANT_TOTALS.get('Top 8 alt art') ?? 0} · Top 16: ${have('Top 16 alt art')}/${VARIANT_TOTALS.get('Top 16 alt art') ?? 0}`]
-      : [`${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted`]
+    // The card count, then up to two Top cut counts the collector has started on (a 0 says nothing worth sharing).
+    const stats: ShareStat[] = kind === 'collection'
+      ? [{ value: String(cards.length), label: cards.length === 1 ? 'Prize card' : 'Prize cards' },
+        ...PROGRESS_ALWAYS.filter(v => have(v) > 0).slice(0, 2).map(v => ({ value: `${have(v)}/${VARIANT_TOTALS.get(v) ?? 0}`, label: SHORT_VARIANT[v] ?? v }))]
+      : [{ value: String(cards.length), label: cards.length === 1 ? 'Card wanted' : 'Cards wanted' }]
     const title = kind === 'collection' ? (who ? listTitle(who, 'collection') : 'My collection') : (who ? listTitle(who, 'wishlist') : 'My wishlist')
-    return shareImage(title, sub.join('\n'), kind === 'collection' ? 'rarest' : 'wanted', cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })))
+    return shareImage(title, stats, kind === 'collection' ? 'rarest' : 'wanted', cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })))
   }
   const fileName = `opgrails-${kind}.png`
   // A live preview of the share picture, redrawn shortly after the cards or the name change.

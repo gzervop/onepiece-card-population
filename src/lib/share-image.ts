@@ -1,6 +1,7 @@
 // Draws a 1200×630 share picture of a list's three rarest cards, for the phone share sheet
 // and for download. The grid thumbnails are served from this site, so the canvas can be exported.
 
+export interface ShareStat { value: string; label: string }
 export interface ShareCard { name: string; cardNumber: string; variant: string; copies: string; img: string | null }
 
 const W = 1200, H = 630
@@ -41,7 +42,7 @@ function wheel(g: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
 }
 
 /** Returns a PNG of the picture, or null where the browser can't draw or export it. */
-export async function shareImage(title: string, subtitle: string, label: 'rarest' | 'wanted', cards: ShareCard[]): Promise<Blob | null> {
+export async function shareImage(title: string, stats: ShareStat[], label: 'rarest' | 'wanted', cards: ShareCard[]): Promise<Blob | null> {
   const canvas = document.createElement('canvas')
   canvas.width = W; canvas.height = H
   const g = canvas.getContext('2d')
@@ -69,8 +70,23 @@ export async function shareImage(title: string, subtitle: string, label: 'rarest
     else lines.push(word)
   }
   lines.slice(0, 3).forEach((ln, i) => g.fillText(fit(g, ln, 440), left, 160 + i * 66))
-  g.fillStyle = '#fdf3dc'; g.font = '500 26px Inter, system-ui, sans-serif'
-  subtitle.split('\n').slice(0, 3).forEach((ln, i) => g.fillText(fit(g, ln, 440), left, 160 + Math.min(lines.length, 3) * 66 + 20 + i * 36))
+  // Stats: big numbers with small gold labels, split by thin gold rules
+  let sx = left
+  const sy = 160 + Math.min(lines.length, 3) * 66 + 50
+  stats.slice(0, 3).forEach((st, i) => {
+    if (i) { g.fillStyle = 'rgba(242,182,90,.45)'; g.fillRect(sx, sy - 44, 2, 72); sx += 26 }
+    g.font = "400 54px Anton, Impact, sans-serif"
+    const [num, of] = st.value.split('/')
+    g.fillStyle = '#fff8e8'; g.fillText(num, sx, sy)
+    let w = g.measureText(num).width
+    if (of) { g.font = "400 30px Anton, Impact, sans-serif"; g.fillStyle = 'rgba(255,248,232,.6)'; g.fillText('/' + of, sx + w + 2, sy); w += 2 + g.measureText('/' + of).width }
+    g.font = '700 15px Inter, system-ui, sans-serif'; g.fillStyle = '#ffd98a'
+    if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '2px'
+    g.fillText(st.label.toUpperCase(), sx, sy + 28)
+    w = Math.max(w, g.measureText(st.label.toUpperCase()).width)
+    if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px'
+    sx += w + 26
+  })
   // Logo, bottom left
   wheel(g, left + 24, H - 62, 26)
   g.font = "400 44px 'Pirata One', Georgia, serif"
