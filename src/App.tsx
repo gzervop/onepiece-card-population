@@ -862,8 +862,8 @@ function ListPage({ kind, f, onOpen }: { kind: ListKind; f: Filters; onOpen: (c:
   const who = l.name.trim()
   const copiesOf = (c: CardView) => c.population !== null ? `${fmt(c.population)}${c.partial ? '+' : ''} ${c.population === 1 ? 'copy' : 'copies'}` : c.estimate ? `≈${c.estimate.mid.toLocaleString()} copies` : 'count unknown'
   const message = kind === 'collection'
-    ? `Check out my One Piece prize card collection on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}${rarest ? `, including ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${copiesOf(rarest)} given out)` : ''}.`
-    : `Check out my One Piece prize card wishlist on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'} I'm hunting${rarest ? `, rarest ${rarest.name} ${rarest.cardNumber} (${copiesOf(rarest)})` : ''}.`
+    ? `Check out ${who ? `${who}'s` : 'my'} One Piece prize card collection on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}${rarest ? `, including ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${copiesOf(rarest)} given out)` : ''}.`
+    : `Check out ${who ? `${who}'s` : 'my'} One Piece prize card wishlist on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted${rarest ? `, rarest ${rarest.name} ${rarest.cardNumber} (${copiesOf(rarest)})` : ''}.`
   /** A picture of the three rarest cards, for the share sheet and for download. */
   const picture = () => {
     const have = (v: Variant) => cards.filter(c => c.variant === v).length
@@ -1026,7 +1026,13 @@ export default function App() {
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
-  useEffect(() => { document.title = open ? cardTitle(LABELS.get(open.id)!) : page === 'collection' ? 'My Personal Collection | OPGrails' : page === 'wishlist' ? 'My Wishlist | OPGrails' : SITE_TITLE }, [open, page])
+  useEffect(() => {
+    const who = page !== 'home' ? readShared(location.hash, BY_CODE)?.name : ''
+    document.title = open ? cardTitle(LABELS.get(open.id)!)
+      : page === 'collection' ? (who ? `${who}'s One Piece prize card collection | OPGrails` : 'My Personal Collection | OPGrails')
+      : page === 'wishlist' ? (who ? `${who}'s One Piece prize card wishlist | OPGrails` : 'My Wishlist | OPGrails')
+      : SITE_TITLE
+  }, [open, page])
   const openCard = useCallback((c: CardView) => {
     // A card picked from inside the panel replaces the open one, so Back still returns to the list.
     if (history.state?.card) history.replaceState({ card: true }, '', cardHref(c))
