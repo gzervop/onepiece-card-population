@@ -842,8 +842,20 @@ const LIST_TEXT: Record<ListKind, { mine: string; theirs: (n: string) => string;
   },
 }
 
+function Wheel({ className = 'wheel' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
+        <circle cx="50" cy="50" r="30" /><circle cx="50" cy="50" r="9" />
+        {[0, 45, 90, 135, 180, 225, 270, 315].map(a => <line key={a} x1="50" y1="41" x2="50" y2="4" transform={`rotate(${a} 50 50)`} />)}
+      </g>
+      <g fill="currentColor">{[0, 45, 90, 135, 180, 225, 270, 315].map(a => <circle key={a} cx="50" cy="4" r="5" transform={`rotate(${a} 50 50)`} />)}</g>
+    </svg>
+  )
+}
+
 /** The visitor's collection or wishlist, or one someone shared by link. */
-function ListPage({ kind, f, onOpen }: { kind: ListKind; f: Filters; onOpen: (c: CardView) => void }) {
+function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onOpen: (c: CardView) => void; topRef: React.RefObject<HTMLElement | null> }) {
   const l = useLists()
   const list = l[kind]
   const text = LIST_TEXT[kind]
@@ -914,14 +926,12 @@ function ListPage({ kind, f, onOpen }: { kind: ListKind; f: Filters; onOpen: (c:
   const top8Total = VARIANT_TOTALS.get('Top 8 alt art') ?? 0
   const mine = !shared
   return (
-    <main className="wrap collection">
-      <nav className="col-crumbs">
-        <a href={ROOT}>← All cards</a>
-        {mine && <a href={LIST_HREF[other]}>{other === 'wishlist' ? `♡ Wishlist (${l.wishlist.ids.size})` : `★ My collection (${l.collection.ids.size})`}</a>}
-      </nav>
-      <div className="col-layout">
-        <div className="col-main">
-          <header className="col-top">
+    <>
+    <header className="top top-list" ref={topRef}>
+      <div className="hero" aria-hidden="true" />
+      <div className="wrap tl-in">
+        <a className="tl-brand" href={ROOT} aria-label="OPGrails home"><Wheel className="wheel tl-wheel" /><span><span className="brand-op">OP</span>Grails</span></a>
+        <div className="tl-title">
             <p className="col-kicker">{kind === 'collection' ? (mine ? 'Your collection' : 'Shared collection') : (mine ? 'Your wishlist' : 'Shared wishlist')}</p>
             <h2>{shared ? text.theirs(shared.name || 'A collector') : text.mine}</h2>
             {cards.length > 0 && (
@@ -932,7 +942,16 @@ function ListPage({ kind, f, onOpen }: { kind: ListKind; f: Filters; onOpen: (c:
                 {topChar && topChar[1] > 1 && <span className="col-sum-card"> · most {topChar[0]}</span>}
               </p>
             )}
-          </header>
+        </div>
+        <nav className="col-crumbs tl-links">
+          <a href={ROOT}>← All cards</a>
+          {mine && <a href={LIST_HREF[other]}>{other === 'wishlist' ? `♡ Wishlist (${l.wishlist.ids.size})` : `★ My collection (${l.collection.ids.size})`}</a>}
+        </nav>
+      </div>
+    </header>
+    <main className="wrap collection">
+      <div className="col-layout">
+        <div className="col-main">
           {cards.length === 0 ? (
             <div className="col-empty">
               <p className="empty">{shared ? 'This link has no cards in it.' : text.empty}</p>
@@ -999,6 +1018,7 @@ function ListPage({ kind, f, onOpen }: { kind: ListKind; f: Filters; onOpen: (c:
         )}
       </div>
     </main>
+    </>
   )
 }
 
@@ -1112,26 +1132,20 @@ export default function App() {
 
   return (
     <ListsContext.Provider value={lists}>
-      <header className="top" ref={topRef}>
+      {page === 'home' && <header className="top" ref={topRef}>
         <div className="hero" aria-hidden="true" />
         <div className="wrap head">
-          <svg className="wheel" viewBox="0 0 100 100" aria-hidden="true">
-            <g fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
-              <circle cx="50" cy="50" r="30" /><circle cx="50" cy="50" r="9" />
-              {[0, 45, 90, 135, 180, 225, 270, 315].map(a => <line key={a} x1="50" y1="41" x2="50" y2="4" transform={`rotate(${a} 50 50)`} />)}
-            </g>
-            <g fill="currentColor">{[0, 45, 90, 135, 180, 225, 270, 315].map(a => <circle key={a} cx="50" cy="4" r="5" transform={`rotate(${a} 50 50)`} />)}</g>
-          </svg>
+          <Wheel />
           <div>
             <p className="kicker">Prize card log of the Grand Line</p>
             <h1 className="brand"><a href={ROOT}><span className="brand-op">OP</span>Grails</a></h1>
             <p className="lede">How many copies of each One Piece prize card were given out, counted from the official event pages.</p>
           </div>
           <nav className="head-lists" aria-label="My lists">
-            <a className="head-col" href={COLLECTION_HREF} aria-current={page === 'collection' ? 'page' : undefined}>
+            <a className="head-col" href={COLLECTION_HREF}>
               <span aria-hidden="true">★</span> My collection{lists.collection.ids.size > 0 && <b> {lists.collection.ids.size}</b>}
             </a>
-            <a className="head-col" href={WISHLIST_HREF} aria-current={page === 'wishlist' ? 'page' : undefined}>
+            <a className="head-col" href={WISHLIST_HREF}>
               <span aria-hidden="true">♡</span> Wishlist{lists.wishlist.ids.size > 0 && <b> {lists.wishlist.ids.size}</b>}
             </a>
           </nav>
@@ -1140,7 +1154,7 @@ export default function App() {
           <path className="w1" d="M0 40c120 25 240 25 360 0s240-25 360 0 240 25 360 0 240-25 360 0v50H0z" />
           <path className="w2" d="M0 60c120-20 240-20 360 0s240 20 360 0 240-20 360 0 240 20 360 0v30H0z" />
         </svg>
-      </header>
+      </header>}
       <div className={`stickbar${stuck ? ' show' : ''}`} aria-hidden={!stuck} inert={!stuck}>
         <div className="wrap sb-in">
           <a className="sb-brand" href={ROOT} onClick={e => { if (page === 'home') { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) } }}>
@@ -1170,7 +1184,7 @@ export default function App() {
         </div>
       </div>
 
-      {page !== 'home' ? <ListPage kind={page} f={f} onOpen={openCard} /> : (
+      {page !== 'home' ? <ListPage kind={page} f={f} onOpen={openCard} topRef={topRef} /> : (
       <main className="wrap layout">
         <aside id="filters" className={`filters${showFilters ? ' open' : ''}`} aria-label="Filters">
           <div className="side-head">
