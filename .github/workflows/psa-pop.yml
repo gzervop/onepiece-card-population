@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       certs:
-        description: PSA cert numbers to look up, or spec:ID to check a spec (space separated). Leave empty to refresh populations.
+        description: PSA cert numbers to look up (space separated). Leave empty to refresh populations.
         required: false
         default: ''
 permissions:

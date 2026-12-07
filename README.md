@@ -35,8 +35,10 @@ npm run dev
 `public/CNAME` holds the domain. The site deploys through GitHub Actions, so GitHub Pages takes the domain from the repo's Pages settings, not from that file; the file is kept as a record. The Vite base is `./` (relative), so the same build works at `opgrails.com/` and at `gzervop.github.io/onepiece-card-population/`.
 
 ## PSA graded population
-Cards show how many copies PSA has graded (total, PSA 10 and PSA 9) when the card is mapped to PSA's population report.
-- `src/data/psa-specs.ts`: which PSA spec ID(s) each printing is. Filled by hand, because PSA's API can't search by card name.
+Cards show how many copies PSA has graded (total, PSA 10 and PSA 9), from PSA's API or entered by hand.
+- PSA's API (developer.collectors.com, "PSA Cert API") only looks up by cert number. Each lookup returns the slab's card and that card's population, so one cert per card is enough.
+- `src/data/psa-certs.ts`: one PSA cert number per printing (any slab of that card). Filled by hand.
 - `src/data/psa-pop.json`: the counts, written by `scripts/psa-pop.mjs`. Don't edit by hand.
-- `.github/workflows/psa-pop.yml`: runs daily with the `PSA_API_TOKEN` repo secret, commits the new counts and redeploys. PSA's new platform allows 25 free calls a day, so each run refreshes at most 20 specs (repo variable `PSA_LIMIT`), oldest first. The base URL and key header are repo variables too (`PSA_API_BASE`, `PSA_AUTH_HEADER`).
-- To find spec IDs, run the "PSA population" workflow by hand with PSA cert numbers (from slab photos). Its run summary lists each cert's spec ID and the printings with that card number.
+- `src/data/graded-manual.ts`: counts entered by hand from PSA's pop report. API data replaces these for the same grader.
+- `.github/workflows/psa-pop.yml`: runs daily with the `PSA_API_TOKEN` repo secret (the app's key), commits new counts and redeploys. The free plan allows 25 calls a day, so each run makes at most 20 (repo variable `PSA_LIMIT`), oldest first. `PSA_API_BASE` and `PSA_AUTH_HEADER` override the defaults (`https://api.collectors.com`, `x-api-key`).
+- To map a card, run the "PSA population" workflow by hand with cert numbers from slab photos. Its summary shows each cert's card, population and the site's printings with that card number.
