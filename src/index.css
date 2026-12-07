@@ -680,3 +680,57 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
   .col-name input{min-height:40px}
   .col-more{margin-top:8px}
 }
+/* ---------- Collection page: one compact side column ---------- */
+.col-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start;margin-top:6px}
+.col-main{min-width:0}
+.col-top{display:block;margin:0 0 12px}
+.col-top h2{margin:2px 0 6px;font:400 clamp(30px,4vw,46px)/1 'Pirata One',Anton,serif}
+.col-sum{margin:0;font-size:14px;color:var(--mute);line-height:1.5}
+.col-sum b{color:var(--ink)}
+.col-grid{margin-top:14px}
+.col-side{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin}
+.col-side .ins{padding:12px 14px;gap:8px;border-width:1.5px}
+.col-side .ins h3{font-size:14px;letter-spacing:.04em}
+.col-side .ins p{font-size:13px;line-height:1.45}
+.side-share .col-name{display:flex;gap:8px;font-size:13px}
+.side-share .col-name input{flex:1;width:auto;min-width:0;min-height:36px}
+.side-share .col-share-bar{gap:6px}
+.side-share .col-share-bar .own-wide{flex:1 1 100%;justify-content:center;min-height:40px}
+.side-share .col-share-bar .chip{flex:1;justify-content:center;min-height:36px;font-size:13px}
+.side-share .col-note:empty{display:none}
+.side-share .col-more{margin:0;padding:6px 10px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.side-share .col-more .col-link{width:100%;margin:0}
+.side-share .col-more .col-msg{margin:0;font-size:13px}
+.side-share .col-more .col-help{margin:0;font-size:12px}
+.side-share>.chip{align-self:flex-start;display:inline-flex;align-items:center;text-decoration:none}
+.side-share>.own-wide{justify-content:center}
+.col-side .progress{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:0}
+.col-side .progress li{padding:0;border:0;background:none;gap:2px 8px}
+.col-side .pg-label{font-size:13px}
+.col-side .pg-n b{font-size:18px}
+.pg-more{font-size:13px}
+.pg-more summary{cursor:pointer;color:var(--sea);font-weight:600;min-height:28px;display:flex;align-items:center}
+.pg-more .progress{margin-top:6px}
+.col-side .insights{display:flex;flex-direction:column;gap:10px;margin:0;max-width:none}
+.col-side .tip-img{width:64px}
+@media(max-width:1000px){
+  .col-layout{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+  .col-main,.col-side{display:contents}
+  .col-top{order:1;margin:0}
+  .side-share{order:2}
+  .col-empty{order:3}
+  .col-tools{order:4}
+  .col-grid{order:5;margin-top:0}
+  .side-progress{order:6}
+  .col-side .insights{order:7;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .side-share .col-share-bar .own-wide{flex:1 1 auto}
+}
+@media(max-width:600px){
+  .side-share{padding:10px 12px}
+  .side-share .col-share-bar{flex-wrap:nowrap}
+  .side-share .col-share-bar>*{white-space:nowrap;padding:0 12px}
+  .side-share .col-more{border:0;padding:0;background:none}
+  .side-share .col-more[open]{background:none}
+  .col-tools .sort{display:flex;align-items:center;gap:8px;min-width:0}
+  .col-tools .sort select{flex:1;min-width:0;width:auto}
+}
