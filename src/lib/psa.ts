@@ -1,9 +1,9 @@
 import psaPop from '../data/psa-pop.json'
-import { psaSpecs } from '../data/psa-specs.ts'
+import { psaCerts } from '../data/psa-certs.ts'
 import { gradedManual } from '../data/graded-manual.ts'
 
-interface SpecPop { description: string; total: number; grades: Record<string, number>; checked: string }
-const DATA = psaPop as { updated: string | null; specs: Record<string, SpecPop> }
+interface CertPop { spec: number | null; description: string; total: number; grades: Record<string, number>; checked: string }
+const DATA = psaPop as { updated: string | null; certs: Record<string, CertPop> }
 
 export interface GradedPop {
   grader: 'PSA' | 'BGS' | 'CGC'
@@ -19,9 +19,12 @@ export interface GradedPop {
 }
 
 function psaFromApi(printingId: string): GradedPop | null {
-  const m = psaSpecs[printingId]
+  const m = psaCerts[printingId]
   if (!m) return null
-  const rows = m.specs.map(s => DATA.specs[s]).filter(Boolean)
+  // One row per PSA spec: two certs of the same card would otherwise count it twice.
+  const bySpec = new Map<string, CertPop>()
+  for (const c of m.certs) { const r = DATA.certs[c]; if (r) bySpec.set(String(r.spec ?? c), r) }
+  const rows = [...bySpec.values()]
   if (!rows.length) return null
   const grades: Record<string, number> = {}
   for (const r of rows) for (const [g, n] of Object.entries(r.grades)) grades[g] = (grades[g] ?? 0) + n
