@@ -178,6 +178,8 @@ export function cardPages(): Plugin {
 ${urls.map(u => `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n  </url>`).join('\n')}
 </urlset>
 `)
+      // Card list for the marketplace control panel and API: checks a listing's card and shows its official image.
+      writeFileSync(join(out, 'market-cards.json'), JSON.stringify(cards.map(c => ({ id: c.id, label: labels.get(c.id), image: absImage(c), url: SITE_URL + cardPath(c) }))))
       // Unknown addresses: send people to the home page (the site may also be served from a sub-folder).
       writeFileSync(join(out, '404.html'), `<!doctype html>
 <html lang="en"><head><meta charset="UTF-8" /><meta name="robots" content="noindex" /><title>Page not found · OPGrails</title>

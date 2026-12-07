@@ -1,0 +1,62 @@
+name: Deploy marketplace API
+# Deploys marketplace/ (the "Available for sale" API and control panel) to Cloudflare Workers.
+# Needs repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Optional secrets: TURNSTILE_SECRET,
+# RESEND_API_KEY, IP_SALT. Optional repo variables: ACCESS_TEAM_DOMAIN, ACCESS_AUD (control panel login).
+# Creates the database and photo bucket on the first run.
+on:
+  push:
+    branches: [main]
+    paths: ['marketplace/**', '.github/workflows/marketplace.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: marketplace
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: marketplace
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: marketplace/package-lock.json
+      - name: Check the Cloudflare secrets are set
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repo secrets first"; exit 1; }
+      - run: npm ci
+      - run: npx tsc -p .
+      - name: Create the database if needed and use its id
+        run: |
+          id=$(npx wrangler d1 list --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));const d=l.find(x=>x.name==='opgrails-market');process.stdout.write(d?d.uuid:'')")
+          if [ -z "$id" ]; then
+            npx wrangler d1 create opgrails-market
+            id=$(npx wrangler d1 list --json | node -e "const l=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write(l.find(x=>x.name==='opgrails-market').uuid)")
+          fi
+          sed -i "s/^database_id = .*/database_id = \"$id\"/" wrangler.toml
+      - name: Create the photo bucket if needed
+        run: npx wrangler r2 bucket list | grep -q 'opgrails-market-photos' || npx wrangler r2 bucket create opgrails-market-photos
+      - name: Update the database tables
+        run: npx wrangler d1 migrations apply opgrails-market --remote
+      - name: Deploy
+        env:
+          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
+        run: npx wrangler deploy --var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN" --var "ACCESS_AUD:$ACCESS_AUD"
+      - name: Set secrets
+        env:
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          IP_SALT: ${{ secrets.IP_SALT }}
+        run: |
+          for k in TURNSTILE_SECRET RESEND_API_KEY IP_SALT; do
+            v="${!k}"
+            if [ -n "$v" ]; then printf '%s' "$v" | npx wrangler secret put "$k"; else echo "$k not set, skipped"; fi
+          done

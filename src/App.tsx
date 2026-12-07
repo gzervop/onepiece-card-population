@@ -10,6 +10,7 @@ import { gradedFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
 import { shareImage, type ShareStat } from './lib/share-image'
+import { ForSale } from './Market'
 import { COLLECTION_PATH, WISHLIST_PATH, ListsContext, cardCode, readShared, shareHash, useLists, useListsState, type ListKind } from './lib/collection'
 
 const MIRROR = mirrored as Record<string, string>
@@ -363,6 +364,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
               </div>
               <p className="shop-q">{SHOPS.some(sh => sh.url('', card.id).direct) ? 'Buttons marked “card page” open this exact card; the others search' : 'Searches'} for “{searchQuery(card)}”. Listings vary; check the stamp and language before buying.</p>
             </section>
+            <ForSale cardId={card.id} cardLabel={LABELS.get(card.id) ?? card.name} />
             <section className="d-sec">
               <h3>How to get it</h3>
               <ul className="obtain">

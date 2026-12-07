@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Control panel · OPGrails market</title>
+<style>
+  :root { --ink:#1d2330; --quiet:#5f6675; --line:#e2e4ea; --bg:#f6f7f9; --gold:#b8860b; --ok:#1f7a4d; --bad:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: #12151c; color: #fff; position: sticky; top: 0; z-index: 2; }
+  header b { font-size: 16px; } header b span { color: #e6b422; }
+  header .who { margin-left: auto; color: #aab; font-size: 13px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: #fff; }
+  nav button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; }
+  nav button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  nav button .n { color: var(--quiet); margin-left: 4px; } nav button.on .n { color: #ccd; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  .empty { color: var(--quiet); padding: 40px 0; text-align: center; }
+  .item { display: grid; grid-template-columns: 220px 1fr; gap: 20px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+  .pics figure { margin: 0; } .pics img { width: 100%; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); }
+  .pics figcaption { font-size: 11px; color: var(--quiet); text-align: center; }
+  .pics a.seller-photo { grid-column: 1 / -1; }
+  h2 { margin: 0 0 4px; font-size: 17px; } h2 a { color: inherit; }
+  .meta { color: var(--quiet); font-size: 12.5px; margin-bottom: 10px; }
+  .badge { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); margin-right: 4px; }
+  .badge.live { background: #e7f5ee; border-color: #bfe3cf; color: var(--ok); } .badge.pending { background: #fff6e0; border-color: #f0d9a0; }
+  .price { font-size: 18px; font-weight: 600; }
+  .desc { white-space: pre-wrap; background: var(--bg); padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
+  .private { border: 1px dashed #d9b44a; background: #fffaf0; border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+  .private h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #8a6a10; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; } dt { color: var(--quiet); } dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .actions button, .dlg button { font: inherit; border-radius: 6px; padding: 6px 12px; cursor: pointer; border: 1px solid var(--line); background: #fff; }
+  button.primary { background: var(--ok); border-color: var(--ok); color: #fff; } button.danger { color: var(--bad); border-color: #e7b7b3; }
+  textarea, input, select { font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; }
+  .notes { margin-top: 10px; } .notes textarea { min-height: 44px; }
+  .dlg { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: grid; place-items: center; z-index: 5; }
+  .dlg > div { background: #fff; border-radius: 10px; padding: 20px; width: min(480px, 92vw); display: grid; gap: 10px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 8px; z-index: 6; }
+  table.log { width: 100%; border-collapse: collapse; background: #fff; } table.log td, table.log th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><b><span>OP</span>Grails market</b><span>Control panel</span><span class="who" id="who"></span></header>
+<nav id="tabs"></nav>
+<main id="main"><p class="empty">Loading…</p></main>
+<script>
+const TABS = [['pending', 'Review queue'], ['live', 'Live'], ['sold', 'Sold'], ['expired', 'Expired'], ['rejected', 'Rejected'], ['removed', 'Taken down'], ['unverified', 'Email not confirmed'], ['all', 'All'], ['log', 'Activity log']]
+const REASONS = [
+  'The photo doesn’t show the card clearly. Please send a sharp photo of the front.',
+  'The photo doesn’t match this exact version of the card (stamp, set or variant).',
+  'The photo looks like a stock or official image. Please send a photo of your own copy.',
+  'The price looks far off for this card. Please check it and list again.',
+  'The description contained contact details or links.',
+]
+let tab = location.hash.slice(1) || 'pending', cards = new Map(), counts = {}
+const $ = (s, el = document) => el.querySelector(s)
+const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v) } for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : String(k)); return e }
+const date = s => s ? new Date(s).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'
+const money = r => r.price_cents === null ? 'Price on request' : `${(r.price_cents / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })} ${r.currency}`
+function toast(t) { const e = h('div', { class: 'toast' }, t); document.body.append(e); setTimeout(() => e.remove(), 2500) }
+
+async function api(path, body) {
+  const r = await fetch('/admin/api/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})
+  const out = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(out.error || `Error ${r.status}`)
+  return out
+}
+async function act(path, body, done) { try { await api(path, body); toast(done); load() } catch (e) { alert(e.message) } }
+
+function ask(title, fields, onOk) {
+  const box = h('div', {}, h('b', {}, title), ...fields, h('div', { class: 'actions' }, h('button', { class: 'primary', on: { click: () => { onOk(); d.remove() } } }, 'Save'), h('button', { on: { click: () => d.remove() } }, 'Cancel')))
+  const d = h('div', { class: 'dlg', on: { click: e => { if (e.target === d) d.remove() } } }, box)
+  document.body.append(d)
+}
+
+function rejectDialog(r) {
+  const sel = h('select', {}, h('option', { value: '' }, 'Pick a reason…'), REASONS.map(t => h('option', { value: t }, t)))
+  const txt = h('textarea', { rows: 4, placeholder: 'Reason sent to the seller' })
+  sel.addEventListener('change', () => { txt.value = sel.value })
+  const notify = h('input', { type: 'checkbox', checked: true, style: 'width:auto' })
+  ask('Reject this listing', [sel, txt, h('label', {}, notify, ' Email the seller')], () => act(`listings/${r.id}/reject`, { reason: txt.value, notify: notify.checked }, 'Rejected'))
+}
+function editDialog(r) {
+  const d = h('textarea', { rows: 4, maxlength: 280 }); d.value = r.description
+  const n = h('input', { maxlength: 40 }); n.value = r.seller_name
+  const p = h('input', { inputmode: 'decimal', placeholder: 'Empty = price on request' }); p.value = r.price_cents === null ? '' : r.price_cents / 100
+  const c = h('select', {}, ['EUR', 'USD', 'GBP'].map(x => h('option', { value: x, selected: x === r.currency }, x)))
+  ask('Edit public details', [h('label', {}, 'Description', d), h('label', {}, 'Seller name', n), h('label', {}, 'Price', p), h('label', {}, 'Currency', c)],
+    () => act(`listings/${r.id}/update`, { description: d.value, seller_name: n.value, price: p.value.trim() === '' ? null : p.value.replace(',', '.'), currency: c.value }, 'Saved'))
+}
+
+function item(r) {
+  const card = cards.get(r.card_id)
+  const label = card ? card.label : r.card_id
+  const btn = (text, cls, fn) => h('button', { class: cls, on: { click: fn } }, text)
+  const set = (status, done) => () => act(`listings/${r.id}/update`, { status }, done)
+  const actions = []
+  if (r.status === 'pending') actions.push(btn('Approve', 'primary', () => act(`listings/${r.id}/approve`, {}, 'Approved, now live')), btn('Reject…', 'danger', () => rejectDialog(r)))
+  if (r.status === 'live') actions.push(btn('Mark sold', 'primary', set('sold', 'Marked sold')), btn('Extend 30 days', '', () => act(`listings/${r.id}/update`, { extend_days: 30 }, 'Extended')), btn('Take down', 'danger', set('removed', 'Taken down')))
+  if (['rejected', 'removed', 'expired'].includes(r.status)) actions.push(btn('Put live again', '', () => act(`listings/${r.id}/approve`, {}, 'Live again')))
+  if (r.status === 'sold') actions.push(btn('Undo sold', '', set('live', 'Live again')))
+  if (r.status !== 'unverified') actions.push(btn('Edit…', '', () => editDialog(r)))
+  if (r.seller_email !== 'deleted') actions.push(btn('Block this email', 'danger', () => { if (confirm(`Block ${r.seller_email} from listing?`)) act('block', { value: r.seller_email, reason: `listing ${r.id}` }, 'Blocked') }))
+  const notes = h('textarea', { rows: 2, placeholder: 'Internal notes (only admins see these)' }); notes.value = r.admin_notes || ''
+  notes.addEventListener('change', () => act(`listings/${r.id}/update`, { admin_notes: notes.value }, 'Notes saved'))
+  return h('article', { class: 'item' },
+    h('div', { class: 'pics' },
+      h('a', { class: 'seller-photo', href: `/admin/photos/${r.photo_key}`, target: '_blank' }, h('figure', {}, h('img', { src: `/admin/photos/${r.photo_key}`, alt: 'Seller photo', loading: 'lazy' }), h('figcaption', {}, 'Seller’s photo (click for full size)'))),
+      card && card.image ? h('figure', {}, h('img', { src: card.image, alt: 'Official image', loading: 'lazy', referrerpolicy: 'no-referrer' }), h('figcaption', {}, 'Official image')) : null),
+    h('div', {},
+      h('h2', {}, card ? h('a', { href: card.url, target: '_blank' }, label) : label),
+      h('div', { class: 'meta' }, h('span', { class: `badge ${r.status}` }, r.status), h('span', { class: 'badge' }, r.condition === 'graded' ? `${r.grader} ${r.grade}` : 'Raw'),
+        ` Submitted ${date(r.created_at)} · confirmed ${date(r.confirmed_at)}`, r.approved_at ? ` · live since ${date(r.approved_at)}` : '', r.expires_at ? ` · ends ${date(r.expires_at)}` : ''),
+      h('div', { class: 'price' }, money(r)),
+      h('div', { class: 'desc' }, r.description),
+      h('div', {}, 'Shown as: ', h('b', {}, r.seller_name)),
+      h('div', { class: 'private' }, h('h3', {}, 'Private, only for us'),
+        h('dl', {},
+          h('dt', {}, 'Email'), h('dd', {}, r.seller_email === 'deleted' ? 'deleted (older than 6 months)' : h('a', { href: `mailto:${r.seller_email}` }, r.seller_email)),
+          h('dt', {}, 'Phone'), h('dd', {}, r.seller_phone || '—'),
+          h('dt', {}, 'Comments'), h('dd', {}, r.private_comments || '—'),
+          h('dt', {}, 'Other listings'), h('dd', {}, String(r.other_listings ?? 0)),
+          r.reject_reason ? [h('dt', {}, 'Rejected'), h('dd', {}, r.reject_reason)] : null)),
+      h('div', { class: 'notes' }, notes),
+      h('div', { class: 'actions' }, actions)))
+}
+
+function drawTabs() {
+  $('#tabs').replaceChildren(...TABS.map(([k, t]) => {
+    const n = k === 'all' ? Object.values(counts).reduce((a, b) => a + b, 0) : counts[k]
+    return h('button', { class: k === tab ? 'on' : '', on: { click: () => { tab = k; location.hash = k; load() } } }, t, n !== undefined && k !== 'log' ? h('span', { class: 'n' }, n) : null)
+  }))
+}
+
+async function load() {
+  drawTabs()
+  const main = $('#main')
+  try {
+    if (tab === 'log') {
+      const { log } = await api('log')
+      main.replaceChildren(log.length ? h('table', { class: 'log' }, h('tr', {}, h('th', {}, 'When'), h('th', {}, 'Who'), h('th', {}, 'What'), h('th', {}, 'Listing'), h('th', {}, 'Detail')),
+        log.map(l => h('tr', {}, h('td', {}, date(l.created_at)), h('td', {}, l.admin_email), h('td', {}, l.action), h('td', {}, l.target), h('td', {}, l.detail || '')))) : h('p', { class: 'empty' }, 'Nothing yet.'))
+      return
+    }
+    const out = await api(`listings?status=${tab}`)
+    counts = out.counts; $('#who').textContent = out.admin; drawTabs()
+    main.replaceChildren(...(out.listings.length ? out.listings.map(item) : [h('p', { class: 'empty' }, tab === 'pending' ? 'Nothing to review. 🎉' : 'Nothing here.')]))
+  } catch (e) { main.replaceChildren(h('p', { class: 'empty' }, e.message)) }
+}
+
+fetch('https://opgrails.com/market-cards.json').then(r => r.ok ? r.json() : []).then(list => { cards = new Map(list.map(c => [c.id, c])); load() }).catch(() => load())
+load()
+</script>
+</body>
+</html>

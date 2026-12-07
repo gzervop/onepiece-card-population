@@ -1,0 +1,44 @@
+# OPGrails marketplace API: listings, review and (later) Get Quote.
+# The public site stays on GitHub Pages; this Worker runs at market.opgrails.com.
+name = "opgrails-market"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Uncomment once opgrails.com's DNS is on Cloudflare.
+# routes = [{ pattern = "market.opgrails.com", custom_domain = true }]
+
+[vars]
+SITE_URL = "https://opgrails.com"
+# Pages that may call the API from a browser (comma separated).
+ALLOWED_ORIGINS = "https://opgrails.com,https://gzervop.github.io,http://localhost:5173"
+# Emails allowed into the control panel (Cloudflare Access also checks this).
+ADMIN_EMAILS = "info@opgrails.com"
+ALERT_EMAIL = "info@opgrails.com"
+MAIL_FROM = "OPGrails <market@send.opgrails.com>"
+# Cloudflare Access team domain, e.g. opgrails.cloudflareaccess.com, and the app's audience tag.
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+# Days a listing stays up after approval.
+LISTING_DAYS = "60"
+# Secrets (set by the deploy workflow from GitHub secrets): TURNSTILE_SECRET, IP_SALT, RESEND_API_KEY.
+# For local testing, copy .dev.vars.example to .dev.vars.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "opgrails-market"
+database_id = "local" # the deploy workflow fills in the real id
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "opgrails-market-photos"
+
+# Daily clean-up: expire old listings, delete unconfirmed ones, wipe old contact details.
+[triggers]
+crons = ["0 3 * * *"]
+
+# The control panel page is bundled as text.
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
