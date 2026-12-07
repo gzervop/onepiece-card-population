@@ -853,16 +853,19 @@ function Insights({ cards, mine, onOpen }: { cards: CardView[]; mine: boolean; o
   )
 }
 
+/** "Motzo" → "Motzo's collection", but a name that already says it ("MotzoCollection") stays as it is. */
+const listTitle = (name: string, noun: string) => new RegExp(`${noun}$`, 'i').test(name.trim()) ? name.trim() : `${name.trim()}'s ${noun}`
+
 const LIST_TEXT: Record<ListKind, { mine: string; theirs: (n: string) => string; add: string; empty: string; shareTitle: (n: string) => string }> = {
   collection: {
-    mine: 'My Personal Collection', theirs: n => `${n}'s collection`, add: 'to my collection',
+    mine: 'My Personal Collection', theirs: n => listTitle(n, 'collection'), add: 'to my collection',
     empty: 'No cards yet. Tap + on any card, or “Add to my collection” in a card’s panel, to start your collection.',
-    shareTitle: n => n ? `${n}'s One Piece prize card collection` : 'My One Piece prize card collection',
+    shareTitle: n => n ? (/collection$/i.test(n) ? `${n}: a One Piece prize card collection` : `${n}'s One Piece prize card collection`) : 'My One Piece prize card collection',
   },
   wishlist: {
-    mine: 'My Wishlist', theirs: n => `${n}'s wishlist`, add: 'to my wishlist',
+    mine: 'My Wishlist', theirs: n => listTitle(n, 'wishlist'), add: 'to my wishlist',
     empty: 'Your wishlist is empty. Tap ♡ on any card you want, or “Add to wishlist” in a card’s panel.',
-    shareTitle: n => n ? `${n}'s One Piece prize card wishlist` : 'My One Piece prize card wishlist',
+    shareTitle: n => n ? (/wishlist$/i.test(n) ? `${n}: a One Piece prize card wishlist` : `${n}'s One Piece prize card wishlist`) : 'My One Piece prize card wishlist',
   },
 }
 
@@ -905,18 +908,33 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
   const who = l.name.trim()
   const copiesOf = (c: CardView) => c.population !== null ? `${fmt(c.population)}${c.partial ? '+' : ''} ${c.population === 1 ? 'copy' : 'copies'}` : c.estimate ? `≈${c.estimate.mid.toLocaleString()} copies` : 'count unknown'
   const message = kind === 'collection'
-    ? `Check out ${who ? `${who}'s` : 'my'} One Piece prize card collection on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}${rarest ? `, including ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${copiesOf(rarest)} given out)` : ''}.`
-    : `Check out ${who ? `${who}'s` : 'my'} One Piece prize card wishlist on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted${rarest ? `, rarest ${rarest.name} ${rarest.cardNumber} (${copiesOf(rarest)})` : ''}.`
+    ? `Check out ${!who ? 'my One Piece prize card collection' : /collection$/i.test(who) ? `${who}, my One Piece prize card collection,` : `${who}'s One Piece prize card collection`} on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}${rarest ? `, including ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${copiesOf(rarest)} given out)` : ''}.`
+    : `Check out ${!who ? 'my One Piece prize card wishlist' : /wishlist$/i.test(who) ? `${who}, my One Piece prize card wishlist,` : `${who}'s One Piece prize card wishlist`} on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted${rarest ? `, rarest ${rarest.name} ${rarest.cardNumber} (${copiesOf(rarest)})` : ''}.`
   /** A picture of the three rarest cards, for the share sheet and for download. */
   const picture = () => {
     const have = (v: Variant) => cards.filter(c => c.variant === v).length
     const sub = kind === 'collection'
-      ? [`${cards.length} prize ${cards.length === 1 ? 'card' : 'cards'}`, `Top 8: ${have('Top 8 alt art')}/${VARIANT_TOTALS.get('Top 8 alt art') ?? 0} · Top 16: ${have('Top 16 alt art')}/${VARIANT_TOTALS.get('Top 16 alt art') ?? 0}`, 'Three rarest shown']
-      : [`${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted`, 'Three rarest shown']
-    const title = kind === 'collection' ? (who ? `${who}'s collection` : 'My collection') : (who ? `${who}'s wishlist` : 'My wishlist')
-    return shareImage(title, sub.join('\n'), cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })))
+      ? [`${cards.length} prize ${cards.length === 1 ? 'card' : 'cards'}`, `Top 8: ${have('Top 8 alt art')}/${VARIANT_TOTALS.get('Top 8 alt art') ?? 0} · Top 16: ${have('Top 16 alt art')}/${VARIANT_TOTALS.get('Top 16 alt art') ?? 0}`]
+      : [`${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted`]
+    const title = kind === 'collection' ? (who ? listTitle(who, 'collection') : 'My collection') : (who ? listTitle(who, 'wishlist') : 'My wishlist')
+    return shareImage(title, sub.join('\n'), kind === 'collection' ? 'rarest' : 'wanted', cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })))
   }
   const fileName = `opgrails-${kind}.png`
+  // A live preview of the share picture, redrawn shortly after the cards or the name change.
+  const [preview, setPreview] = useState('')
+  const previewKey = shared || !cards.length ? '' : `${who}|${cards.slice(0, 3).map(c => c.id).join(',')}|${cards.length}`
+  useEffect(() => {
+    if (!previewKey) return
+    let url = '', stale = false
+    const t = setTimeout(async () => {
+      const blob = await picture()
+      if (stale || !blob) return
+      url = URL.createObjectURL(blob)
+      setPreview(url)
+    }, 300)
+    return () => { stale = true; clearTimeout(t); if (url) URL.revokeObjectURL(url) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- previewKey covers everything the picture shows
+  }, [previewKey])
   const share = async () => {
     if (!navigator.share) { copy(); return }
     const blob = await picture()
@@ -1007,13 +1025,19 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
           <aside className="col-side">
             {mine && cards.length > 0 && (
               <section className="ins side-share">
+                <h3>Share your {kind}</h3>
+                {preview && (
+                  <button className="share-preview" onClick={'share' in navigator ? share : download} aria-label="Share this picture">
+                    <img src={preview} alt={`Share picture: ${text.mine} with ${kind === 'collection' ? 'your three rarest cards' : 'your three most wanted cards'}`} width={1200} height={630} />
+                  </button>
+                )}
                 <label className="col-name">Shared as
                   <input type="text" maxLength={40} placeholder="your name" value={l.name} onChange={e => l.setName(e.target.value)} aria-label="Your name on the shared page" />
                 </label>
                 <div className="col-share-bar">
                   <button className="own-wide" onClick={share}><span aria-hidden="true">↗</span> Share</button>
                   <button className="chip" onClick={copy}>Copy link</button>
-                  <button className="chip" onClick={download}>Picture</button>
+                  <button className="chip" onClick={download}>Save picture</button>
                 </div>
                 <span className="col-note" role="status">{note}</span>
                 <details className="col-more">
@@ -1077,8 +1101,8 @@ export default function App() {
   useEffect(() => {
     const who = page !== 'home' ? readShared(location.hash, BY_CODE)?.name : ''
     document.title = open ? cardTitle(LABELS.get(open.id)!)
-      : page === 'collection' ? (who ? `${who}'s One Piece prize card collection | OPGrails` : 'My Personal Collection | OPGrails')
-      : page === 'wishlist' ? (who ? `${who}'s One Piece prize card wishlist | OPGrails` : 'My Wishlist | OPGrails')
+      : page === 'collection' ? (who ? `${LIST_TEXT.collection.shareTitle(who)} | OPGrails` : 'My Personal Collection | OPGrails')
+      : page === 'wishlist' ? (who ? `${LIST_TEXT.wishlist.shareTitle(who)} | OPGrails` : 'My Wishlist | OPGrails')
       : SITE_TITLE
   }, [open, page])
   const openCard = useCallback((c: CardView) => {

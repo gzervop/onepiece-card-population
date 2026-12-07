@@ -796,3 +796,7 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
   .collection{padding-top:10px}
 }
 .tl-links a{text-shadow:0 1px 4px rgb(0 0 0/.8)}
+/* Share picture preview in the side column */
+.share-preview{display:block;width:100%;padding:0;border:0;border-radius:10px;overflow:hidden;background:#0d2a4a;cursor:pointer;box-shadow:0 6px 18px -8px rgb(0 0 0/.5);transition:transform .15s}
+.share-preview:hover{transform:translateY(-2px)}
+.share-preview img{display:block;width:100%;height:auto}
