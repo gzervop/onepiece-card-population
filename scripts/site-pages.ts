@@ -10,7 +10,7 @@ import mirrored from '../src/data/mirrored.json' with { type: 'json' }
 import { facts } from '../src/data/facts.ts'
 import type { EventKind } from '../src/data/types.ts'
 import { type Hub, type HubKind, hubsForCard } from '../src/lib/hubs.ts'
-import type { CardView } from '../src/lib/population.ts'
+import { type CardView, fullyCounted, rarityCount } from '../src/lib/population.ts'
 import { type GradedPop, gradedFor } from '../src/lib/psa.ts'
 import { SITE_URL, cardPath, populationPhrase } from '../src/lib/seo.ts'
 
@@ -31,10 +31,12 @@ export const PSA_PATH = 'one-piece-psa-population/'
 
 export interface SitePage { path: string; html: string; lastmod: string }
 
-/** Sort key: counted population, then estimate; unknown last. */
-const rarity = (c: CardView) => c.population ?? c.estimate?.mid ?? Infinity
+/** Sort key shared with the app: counted copies, with estimates where part of the count is estimated; unknown last. */
+const rarity = rarityCount
 const byRarity = (a: CardView, b: CardView) => rarity(a) - rarity(b) || a.cardNumber.localeCompare(b.cardNumber)
 const popText = (c: CardView) => populationPhrase(c) ?? 'count unknown'
+/** popText, plus the estimate range when part of the count is estimated. */
+const popTextEst = (c: CardView) => c.population !== null && c.estimate && !c.populationOverride ? `${popText(c)}, about ${n(c.estimate.low)}–${n(c.estimate.high)} with estimates` : popText(c)
 const lastRead = (cards: CardView[]) => cards.flatMap(c => c.obtain.map(o => o.event.collectedOn)).filter(Boolean).sort().pop()
 
 const KIND_NAME: Record<EventKind, string> = {
@@ -151,7 +153,7 @@ function hubIntro(h: Hub, up: string, labels: Map<string, string>) {
     : `${h.key} is credited as the illustrator on ${n(cards.length)} of the prize cards OPGrails tracks`
   const out = [`${esc(what)}: ${esc(vs)}.`]
   if (kinds.length) out.push(`They come from ${plural(events, 'event page', 'event pages')}, covering ${esc(list(kinds))}.`)
-  if (rarest && rarity(rarest) !== Infinity) out.push(`The rarest is <a href="${up}${cardPath(rarest)}">${esc(labels.get(rarest.id)!)}</a>, with ${esc(popText(rarest))}.`)
+  if (rarest && rarity(rarest) !== Infinity) out.push(`The rarest is <a href="${up}${cardPath(rarest)}">${esc(labels.get(rarest.id)!)}</a>, with ${esc(popTextEst(rarest))}.`)
   if (counted.length > 1) out.push(`The ${n(counted.length)} with a counted population add up to ${plural(total, 'copy', 'copies')}.`)
   const graded = cards.map(psaOf).filter((g): g is GradedPop => !!g)
   if (graded.length) out.push(`PSA has graded ${plural(graded.reduce((s, g) => s + g.total, 0), 'copy', 'copies')} of ${graded.length === 1 ? 'one of them' : `${n(graded.length)} of them`} (<a href="${up}${PSA_PATH}">PSA population</a>).`)
@@ -314,7 +316,7 @@ function guidePage(cards: CardView[], labels: Map<string, string>): SitePage {
         <tbody>${rows.map(r => `<tr><th scope="row">${esc(r.v)}${VARIANT_NOTE[r.v] ? `<small>${esc(VARIANT_NOTE[r.v]!)}</small>` : ''}</th><td>${n(r.xs.length)}</td><td>${n(r.med)}</td><td>${link(r.xs[0])}<small>${esc(popText(r.xs[0]))}</small></td><td>${link(r.xs[r.xs.length - 1])}<small>${esc(popText(r.xs[r.xs.length - 1]))}</small></td></tr>`).join('\n')}</tbody>
       </table></div>`
 
-  const rarest = [...counted].sort(byRarity).slice(0, 15)
+  const rarest = counted.filter(fullyCounted).sort(byRarity).slice(0, 15)
   const serials = cards.filter(c => c.variant === 'Serial number' && c.printRun).sort((a, b) => a.printRun! - b.printRun!)
   const sales = facts.filter(f => f.text.startsWith('Big sale:') && f.source)
   const cardById = new Map(cards.map(c => [c.id, c]))
@@ -347,7 +349,7 @@ function guidePage(cards: CardView[], labels: Map<string, string>): SitePage {
 
       <h2>The rarest prize cards</h2>
       <p>The ${rarest.length} prize cards with the lowest counted population:</p>
-      <ol class="rank">${rarest.map(c => `<li>${link(c)}: ${esc(popText(c))}${c.obtain[0] ? ` <small>(${esc(c.obtain[0].event.name)})</small>` : ''}</li>`).join('')}</ol>
+      <ol class="rank">${rarest.map(c => `<li>${link(c)}: ${esc(popTextEst(c))}${c.obtain[0] ? ` <small>(${esc(c.obtain[0].event.name)})</small>` : ''}</li>`).join('')}</ol>
       ${commonest ? `<p>At the other end, the most handed-out counted prize card is ${link(commonest)}, with ${esc(popText(commonest))}.</p>` : ''}
 
       ${serials.length ? `<h2>Serial-numbered cards</h2>
@@ -390,7 +392,7 @@ function populationPage(cards: CardView[], hubs: Hub[], labels: Map<string, stri
   const total = counted.reduce((s, c) => s + c.population!, 0)
   const events = new Set(cards.flatMap(c => c.obtain.map(o => o.event.id))).size
   const singles = counted.filter(c => c.population === 1 && !c.partial)
-  const rarest = [...counted].filter(c => !c.partial).sort(byRarity).slice(0, 25)
+  const rarest = cards.filter(c => fullyCounted(c) && rarity(c) !== Infinity).sort(byRarity).slice(0, 25)
   const serials = cards.filter(c => c.printRun).sort((a, b) => a.printRun! - b.printRun! || a.cardNumber.localeCompare(b.cardNumber))
   const graded = cards.filter(c => psaOf(c))
   const gradedTotal = graded.reduce((s, c) => s + psaOf(c)!.total, 0)
@@ -401,14 +403,14 @@ function populationPage(cards: CardView[], hubs: Hub[], labels: Map<string, stri
 
   const rarestTable = `<div class="table"><table>
         <thead><tr><th>Card</th><th>How it was given out</th><th>Copies given out</th><th>PSA graded</th></tr></thead>
-        <tbody>${rarest.map(c => { const g = psaOf(c); return `<tr><td>${link(c)}</td><td>${esc(c.obtain[0] ? `${c.obtain[0].event.name}: ${c.obtain[0].tier.label}` : c.description ?? '')}</td><td>${esc(popText(c))}</td><td>${g ? `${n(g.total)}<small>${n(g.grades['10'] ?? 0)} PSA 10</small>` : '–'}</td></tr>` }).join('\n')}</tbody>
+        <tbody>${rarest.map(c => { const g = psaOf(c); return `<tr><td>${link(c)}</td><td>${esc(c.obtain[0] ? `${c.obtain[0].event.name}: ${c.obtain[0].tier.label}` : c.description ?? '')}</td><td>${esc(popTextEst(c))}</td><td>${g ? `${n(g.total)}<small>${n(g.grades['10'] ?? 0)} PSA 10</small>` : '–'}</td></tr>` }).join('\n')}</tbody>
       </table></div>`
 
   const setRows = sets.map(h => {
     const cs = h.cards.filter(c => c.population !== null)
     const r = [...h.cards].sort(byRarity)[0]
     const g = h.cards.map(psaOf).filter((x): x is GradedPop => !!x)
-    return `<tr><th scope="row"><a href="${up}${h.path}">${esc(h.name)}</a></th><td>${n(h.cards.length)}</td><td>${cs.length ? n(cs.reduce((s, c) => s + c.population!, 0)) : '–'}</td><td>${r && rarity(r) !== Infinity ? `${link(r)}<small>${esc(popText(r))}</small>` : '–'}</td><td>${g.length ? n(g.reduce((s, x) => s + x.total, 0)) : '–'}</td></tr>`
+    return `<tr><th scope="row"><a href="${up}${h.path}">${esc(h.name)}</a></th><td>${n(h.cards.length)}</td><td>${cs.length ? n(cs.reduce((s, c) => s + c.population!, 0)) : '–'}</td><td>${r && rarity(r) !== Infinity ? `${link(r)}<small>${esc(popTextEst(r))}</small>` : '–'}</td><td>${g.length ? n(g.reduce((s, x) => s + x.total, 0)) : '–'}</td></tr>`
   })
   const setTable = `<div class="table"><table>
         <thead><tr><th>Set</th><th>Prize cards</th><th>Copies given out</th><th>Rarest</th><th>PSA graded</th></tr></thead>
@@ -457,7 +459,7 @@ function populationPage(cards: CardView[], hubs: Hub[], labels: Map<string, stri
       </ul>
 
       <h2 id="rarest">The rarest One Piece prize cards</h2>
-      <p>The ${rarest.length} cards with the fewest copies given out, among cards where every way to get them can be counted:</p>
+      <p>The ${rarest.length} cards with the fewest copies given out, among cards where every way to get them can be counted or estimated. Where part of a count is an estimate, the card is ranked by the low end of the estimate.</p>
       ${rarestTable}
       <p class="note">More on rarity by prize type in <a href="${up}${GUIDE_PATH}">How rare are One Piece prize cards?</a></p>
 

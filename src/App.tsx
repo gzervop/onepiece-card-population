@@ -5,7 +5,7 @@ import mirrored from './data/mirrored.json'
 import thumbs from './data/thumbs.json'
 import { facts as STATIC_FACTS, type Fact } from './data/facts'
 import { marketLinks } from './data/links'
-import { buildCards, eventMonths, type CardView, type ObtainLine } from './lib/population'
+import { buildCards, eventMonths, rarityCount, type CardView, type ObtainLine } from './lib/population'
 import { gradedFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
@@ -148,7 +148,8 @@ function applyFilters(cards: CardView[], f: Filters) {
     return true
   })
   const dated = (c: CardView, dir: 1 | -1) => { const d = firstGiven(c); return d ? d : dir === 1 ? '9999' : '0000' }
-  const pop = (c: CardView, dir: 1 | -1) => (c.population === null ? Infinity : c.population * dir)
+  // Rarest / most common: by rarityCount (estimates included); cards with no count go last either way.
+  const pop = (c: CardView, dir: 1 | -1) => { const r = rarityCount(c); return r === Infinity ? Infinity : r * dir }
   out.sort((a, b) =>
     f.sort === 'rarest' ? pop(a, 1) - pop(b, 1)
     : f.sort === 'common' ? pop(a, -1) - pop(b, -1)
@@ -164,8 +165,7 @@ function groupByArt(cards: CardView[]): CardView[][] {
   const groups = new Map<string, CardView[]>()
   for (const c of cards) { const k = artKey(c); const g = groups.get(k); if (g) g.push(c); else groups.set(k, [c]) }
   // Within a tile the rarest version comes first (and gives the picture); unknown counts go last.
-  const rank = (c: CardView) => c.population ?? c.estimate?.mid ?? Infinity
-  return [...groups.values()].map(g => g.sort((a, b) => rank(a) - rank(b)))
+  return [...groups.values()].map(g => g.sort((a, b) => rarityCount(a) - rarityCount(b)))
 }
 
 function CardImage({ card, withLink = false, full = false }: { card: CardView; withLink?: boolean; full?: boolean }) {
@@ -715,7 +715,7 @@ function useBackCloses(name: string, isOpen: boolean, close: () => void) {
 }
 
 /** Rarest first: counted copies, else the estimate; unknown last. */
-const rarity = (c: CardView) => c.population ?? c.estimate?.mid ?? Infinity
+const rarity = rarityCount
 
 /** Collection progress: how many of each kind of prize card are in a list, out of all there are. */
 const PROGRESS_ALWAYS: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art']
