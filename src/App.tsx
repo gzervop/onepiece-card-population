@@ -749,68 +749,92 @@ function Progress({ cards }: { cards: CardView[] }) {
   )
 }
 
-/** Cards ranked rarest first across the site, for "rarer than X%" facts. */
-const RANKED = ALL_CARDS.filter(c => rarity(c) !== Infinity).sort((a, b) => rarity(a) - rarity(b))
+const KIND_NAME = (v: Variant) => SHORT_VARIANT[v] ?? v
+const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`
 
-/** Facts about cards in a collection: hand-written facts first, then ones worked out from the counts. */
-function collectionFacts(cards: CardView[]): { text: string; card?: CardView }[] {
+/**
+ * Cards to look for next, each with a reason drawn from the collection itself: the kind of card, the artwork,
+ * the character or the event the collector already leans towards. The closest to complete comes first.
+ */
+function suggestions(cards: CardView[]): { card: CardView; why: string }[] {
   const ids = new Set(cards.map(c => c.id))
-  const out: { text: string; card?: CardView }[] = FACTS.filter(f => f.cardId && ids.has(f.cardId)).map(f => ({ text: f.text, card: BY_ID.get(f.cardId!) }))
-  const rarest = cards.find(c => rarity(c) !== Infinity)
-  if (rarest) {
-    const rarer = RANKED.filter(c => rarity(c) < rarity(rarest)).length
-    const pct = Math.floor((1 - (rarer + 1) / RANKED.length) * 100)
-    if (pct >= 50) out.push({ text: `Your ${rarest.name} ${rarest.cardNumber} ${rarest.variant} is rarer than ${pct}% of the ${RANKED.length.toLocaleString()} prize cards counted on OPGrails.`, card: rarest })
+  const findable = (c: CardView) => !ids.has(c.id) && rarity(c) !== Infinity
+  const easiest = (a: CardView, b: CardView) => rarity(b) - rarity(a)
+  // Each group: what the collector has of it, what's left, and how to say why.
+  const groups: { have: number; total: number; left: CardView[]; why: (c: CardView, left: number) => string }[] = []
+  const add = (pool: CardView[], why: (c: CardView, left: number) => string, minHave = 1) => {
+    const have = pool.filter(c => ids.has(c.id)).length
+    const left = pool.filter(findable).sort(easiest)
+    if (have >= minHave && left.length) groups.push({ have, total: pool.length, left, why })
   }
-  const groups = groupByArt(ALL_CARDS).filter(g => g.length > 1)
-  for (const g of groups) {
-    const n = g.filter(c => ids.has(c.id)).length
-    if (n > 0) out.push({ text: `You have ${n} of the ${g.length} versions with the ${g[0].name} ${g[0].cardNumber} artwork${n === g.length ? ': the full set!' : '.'}`, card: g[0] })
+  for (const g of groupByArt(ALL_CARDS)) {
+    if (g.length < 2) continue
+    const art = `${g[0].name} ${g[0].cardNumber}`
+    add(g, (c, n) => {
+      const have = g.length - n
+      return n === 1 ? `The last version of the ${art} artwork you need: you have the other ${plural(have, 'one')}.`
+        : `You have ${have} of the ${g.length} ${art} versions. This ${KIND_NAME(c.variant)} is the easiest of the ${n} left.`
+    })
   }
-  const events = new Set(cards.flatMap(c => c.obtain.map(o => o.event.id)))
-  if (events.size > 1) out.push({ text: `Your cards were given out at ${events.size} different events.` })
+  for (const v of VARIANTS) {
+    const pool = ALL_CARDS.filter(c => c.variant === v)
+    add(pool, (_, n) => {
+      const have = pool.length - n
+      return n === 1 ? `The only ${KIND_NAME(v)} card you're missing. You have the other ${have}!`
+        : `You have ${have} of the ${pool.length} ${KIND_NAME(v)} cards. This is the most common of the ${n} you're missing.`
+    }, 2)
+  }
+  const chars = new Map<string, CardView[]>()
+  for (const c of ALL_CARDS) chars.set(c.name, [...(chars.get(c.name) ?? []), c])
+  for (const [name, pool] of chars) {
+    add(pool, (_, n) => {
+      const have = pool.length - n
+      return n === 1 ? `The one ${name} card you don't have yet. You have the other ${have}.`
+        : `You have ${plural(have, `${name} card`)}. This is the easiest of the ${n} ${name} cards you don't have.`
+    }, 2)
+  }
+  const byEvent = new Map<string, { name: string; pool: CardView[] }>()
+  for (const c of ALL_CARDS) for (const e of new Set(c.obtain.map(o => o.event))) {
+    const x = byEvent.get(e.id) ?? { name: e.name, pool: [] }
+    x.pool.push(c); byEvent.set(e.id, x)
+  }
+  for (const { name, pool } of byEvent.values()) {
+    if (pool.length < 3) continue
+    add(pool, (_, n) => {
+      const have = pool.length - n
+      return n === 1 ? `The last prize card from ${name} you need. You have the other ${have}.`
+        : `You have ${have} of the ${pool.length} prize cards from ${name}. This is the most common one you're missing.`
+    }, 2)
+  }
+  // Closest to complete first; ties go to the bigger group, since finishing it says more.
+  groups.sort((a, b) => b.have / b.total - a.have / a.total || b.total - a.total)
+  const out: { card: CardView; why: string }[] = []
+  const seen = new Set<string>()
+  // One card from each group, then a second round, so "Another" shows a new reason before repeating one.
+  for (let round = 0; round < 3 && out.length < 15; round++) {
+    for (const g of groups) {
+      const c = g.left.find(c => !seen.has(c.id))
+      if (!c) continue
+      seen.add(c.id)
+      out.push({ card: c, why: round === 0 ? g.why(c, g.left.length) : g.why(c, g.left.length).replace(/This is the (most common|easiest)[^.]*\./, 'Another one to look for.').replace(/This (\S+) is the easiest of the (\d+) left\./, 'Another of the $2 left.') })
+      if (out.length >= 15) break
+    }
+  }
+  if (!out.length) {
+    const c = ALL_CARDS.filter(c => c.variant === 'Top 8 alt art' && findable(c)).sort(easiest)[0]
+    if (c) out.push({ card: c, why: 'Starting on Top 8 cards? This is the most common one.' })
+  }
   return out
 }
 
-/** Cards to look for next: other versions of artworks you have, then your favourite character, then the most common Top 8. */
-function suggestions(cards: CardView[]): { card: CardView; why: string }[] {
-  const ids = new Set(cards.map(c => c.id))
-  const seen = new Set<string>()
-  const out: { card: CardView; why: string }[] = []
-  const add = (c: CardView, why: string) => { if (!ids.has(c.id) && !seen.has(c.id)) { seen.add(c.id); out.push({ card: c, why }) } }
-  const easiest = (a: CardView, b: CardView) => rarity(b) - rarity(a)
-  for (const g of groupByArt(ALL_CARDS)) {
-    if (g.length > 1 && g.some(c => ids.has(c.id))) for (const c of [...g].sort(easiest)) add(c, `Completes your ${c.name} ${c.cardNumber} artwork`)
-  }
-  const chars = new Map<string, number>()
-  for (const c of cards) chars.set(c.name, (chars.get(c.name) ?? 0) + 1)
-  const fav = [...chars].sort((a, b) => b[1] - a[1])[0]?.[0]
-  if (fav) for (const c of ALL_CARDS.filter(c => c.name === fav).sort(easiest)) add(c, `More ${fav}, your most collected character`)
-  for (const c of ALL_CARDS.filter(c => c.variant === 'Top 8 alt art').sort(easiest)) add(c, 'One of the easier Top 8 cards to find')
-  return out.filter(x => rarity(x.card) !== Infinity).slice(0, 12)
-}
-
-/** A fact about the collection and a card to look for next, each with a button for another. */
+/** A card to look for next, with a personal reason and a button for another. */
 function Insights({ cards, mine, onOpen }: { cards: CardView[]; mine: boolean; onOpen: (c: CardView) => void }) {
-  const facts = collectionFacts(cards)
   const tips = mine ? suggestions(cards) : []
-  const [fi, setFi] = useState(0)
   const [ti, setTi] = useState(0)
-  if (!facts.length && !tips.length) return null
-  const fact = facts[fi % Math.max(facts.length, 1)]
+  if (!tips.length) return null
   const tip = tips[ti % Math.max(tips.length, 1)]
   return (
     <div className="insights">
-      {fact && (
-        <section className="ins">
-          <h3>Did you know?</h3>
-          <p>{fact.text}</p>
-          <div className="ins-foot">
-            {fact.card && <a href={cardHref(fact.card)} onClick={pickHandler(fact.card, onOpen)}>See the card</a>}
-            {facts.length > 1 && <button className="link" onClick={() => setFi(i => i + 1)}>Another fact</button>}
-          </div>
-        </section>
-      )}
       {tip && (
         <section className="ins ins-tip">
           <h3>Missing from your collection</h3>
@@ -829,16 +853,19 @@ function Insights({ cards, mine, onOpen }: { cards: CardView[]; mine: boolean; o
   )
 }
 
+/** "Motzo" → "Motzo's collection", but a name that already says it ("MotzoCollection") stays as it is. */
+const listTitle = (name: string, noun: string) => new RegExp(`${noun}$`, 'i').test(name.trim()) ? name.trim() : `${name.trim()}'s ${noun}`
+
 const LIST_TEXT: Record<ListKind, { mine: string; theirs: (n: string) => string; add: string; empty: string; shareTitle: (n: string) => string }> = {
   collection: {
-    mine: 'My Personal Collection', theirs: n => `${n}'s collection`, add: 'to my collection',
+    mine: 'My Personal Collection', theirs: n => listTitle(n, 'collection'), add: 'to my collection',
     empty: 'No cards yet. Tap + on any card, or “Add to my collection” in a card’s panel, to start your collection.',
-    shareTitle: n => n ? `${n}'s One Piece prize card collection` : 'My One Piece prize card collection',
+    shareTitle: n => n ? (/collection$/i.test(n) ? `${n}: a One Piece prize card collection` : `${n}'s One Piece prize card collection`) : 'My One Piece prize card collection',
   },
   wishlist: {
-    mine: 'My Wishlist', theirs: n => `${n}'s wishlist`, add: 'to my wishlist',
+    mine: 'My Wishlist', theirs: n => listTitle(n, 'wishlist'), add: 'to my wishlist',
     empty: 'Your wishlist is empty. Tap ♡ on any card you want, or “Add to wishlist” in a card’s panel.',
-    shareTitle: n => n ? `${n}'s One Piece prize card wishlist` : 'My One Piece prize card wishlist',
+    shareTitle: n => n ? (/wishlist$/i.test(n) ? `${n}: a One Piece prize card wishlist` : `${n}'s One Piece prize card wishlist`) : 'My One Piece prize card wishlist',
   },
 }
 
@@ -881,18 +908,33 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
   const who = l.name.trim()
   const copiesOf = (c: CardView) => c.population !== null ? `${fmt(c.population)}${c.partial ? '+' : ''} ${c.population === 1 ? 'copy' : 'copies'}` : c.estimate ? `≈${c.estimate.mid.toLocaleString()} copies` : 'count unknown'
   const message = kind === 'collection'
-    ? `Check out ${who ? `${who}'s` : 'my'} One Piece prize card collection on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}${rarest ? `, including ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${copiesOf(rarest)} given out)` : ''}.`
-    : `Check out ${who ? `${who}'s` : 'my'} One Piece prize card wishlist on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted${rarest ? `, rarest ${rarest.name} ${rarest.cardNumber} (${copiesOf(rarest)})` : ''}.`
+    ? `Check out ${!who ? 'my One Piece prize card collection' : /collection$/i.test(who) ? `${who}, my One Piece prize card collection,` : `${who}'s One Piece prize card collection`} on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}${rarest ? `, including ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${copiesOf(rarest)} given out)` : ''}.`
+    : `Check out ${!who ? 'my One Piece prize card wishlist' : /wishlist$/i.test(who) ? `${who}, my One Piece prize card wishlist,` : `${who}'s One Piece prize card wishlist`} on OPGrails: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted${rarest ? `, rarest ${rarest.name} ${rarest.cardNumber} (${copiesOf(rarest)})` : ''}.`
   /** A picture of the three rarest cards, for the share sheet and for download. */
   const picture = () => {
     const have = (v: Variant) => cards.filter(c => c.variant === v).length
     const sub = kind === 'collection'
-      ? [`${cards.length} prize ${cards.length === 1 ? 'card' : 'cards'}`, `Top 8: ${have('Top 8 alt art')}/${VARIANT_TOTALS.get('Top 8 alt art') ?? 0} · Top 16: ${have('Top 16 alt art')}/${VARIANT_TOTALS.get('Top 16 alt art') ?? 0}`, 'Three rarest shown']
-      : [`${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted`, 'Three rarest shown']
-    const title = kind === 'collection' ? (who ? `${who}'s collection` : 'My collection') : (who ? `${who}'s wishlist` : 'My wishlist')
-    return shareImage(title, sub.join('\n'), cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })))
+      ? [`${cards.length} prize ${cards.length === 1 ? 'card' : 'cards'}`, `Top 8: ${have('Top 8 alt art')}/${VARIANT_TOTALS.get('Top 8 alt art') ?? 0} · Top 16: ${have('Top 16 alt art')}/${VARIANT_TOTALS.get('Top 16 alt art') ?? 0}`]
+      : [`${cards.length} ${cards.length === 1 ? 'card' : 'cards'} wanted`]
+    const title = kind === 'collection' ? (who ? listTitle(who, 'collection') : 'My collection') : (who ? listTitle(who, 'wishlist') : 'My wishlist')
+    return shareImage(title, sub.join('\n'), kind === 'collection' ? 'rarest' : 'wanted', cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })))
   }
   const fileName = `opgrails-${kind}.png`
+  // A live preview of the share picture, redrawn shortly after the cards or the name change.
+  const [preview, setPreview] = useState('')
+  const previewKey = shared || !cards.length ? '' : `${who}|${cards.slice(0, 3).map(c => c.id).join(',')}|${cards.length}`
+  useEffect(() => {
+    if (!previewKey) return
+    let url = '', stale = false
+    const t = setTimeout(async () => {
+      const blob = await picture()
+      if (stale || !blob) return
+      url = URL.createObjectURL(blob)
+      setPreview(url)
+    }, 300)
+    return () => { stale = true; clearTimeout(t); if (url) URL.revokeObjectURL(url) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- previewKey covers everything the picture shows
+  }, [previewKey])
   const share = async () => {
     if (!navigator.share) { copy(); return }
     const blob = await picture()
@@ -983,13 +1025,19 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
           <aside className="col-side">
             {mine && cards.length > 0 && (
               <section className="ins side-share">
+                <h3>Share your {kind}</h3>
+                {preview && (
+                  <button className="share-preview" onClick={'share' in navigator ? share : download} aria-label="Share this picture">
+                    <img src={preview} alt={`Share picture: ${text.mine} with ${kind === 'collection' ? 'your three rarest cards' : 'your three most wanted cards'}`} width={1200} height={630} />
+                  </button>
+                )}
                 <label className="col-name">Shared as
                   <input type="text" maxLength={40} placeholder="your name" value={l.name} onChange={e => l.setName(e.target.value)} aria-label="Your name on the shared page" />
                 </label>
                 <div className="col-share-bar">
                   <button className="own-wide" onClick={share}><span aria-hidden="true">↗</span> Share</button>
                   <button className="chip" onClick={copy}>Copy link</button>
-                  <button className="chip" onClick={download}>Picture</button>
+                  <button className="chip" onClick={download}>Save picture</button>
                 </div>
                 <span className="col-note" role="status">{note}</span>
                 <details className="col-more">
@@ -1053,8 +1101,8 @@ export default function App() {
   useEffect(() => {
     const who = page !== 'home' ? readShared(location.hash, BY_CODE)?.name : ''
     document.title = open ? cardTitle(LABELS.get(open.id)!)
-      : page === 'collection' ? (who ? `${who}'s One Piece prize card collection | OPGrails` : 'My Personal Collection | OPGrails')
-      : page === 'wishlist' ? (who ? `${who}'s One Piece prize card wishlist | OPGrails` : 'My Wishlist | OPGrails')
+      : page === 'collection' ? (who ? `${LIST_TEXT.collection.shareTitle(who)} | OPGrails` : 'My Personal Collection | OPGrails')
+      : page === 'wishlist' ? (who ? `${LIST_TEXT.wishlist.shareTitle(who)} | OPGrails` : 'My Wishlist | OPGrails')
       : SITE_TITLE
   }, [open, page])
   const openCard = useCallback((c: CardView) => {
