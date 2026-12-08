@@ -14,7 +14,9 @@ Photos of listings that aren't live are only served to admins. Every admin actio
 `POST /api/inquiries`, which stores the request in `inquiries` and emails `ALERT_EMAIL` (reply goes straight to the
 buyer) plus a copy to the buyer. They are handled in the control panel's "Quote requests" tab:
 `new` → `replied` → `closed`, or `spam`. "Email the buyer" and "Inform seller" send from the panel through Resend
-(reply-to info@opgrails.com) and are kept in `messages` under the request. Buyer contact details are wiped after 6 months.
+(reply-to info@opgrails.com) and are kept in `messages` under the request. Each one carries a private
+"Reply here" link (`/reply?t=…`, valid 90 days, 10 replies): replies are saved as `direction = 'in'`, shown under the
+request, emailed to info@opgrails.com, and put the request back to `new`. Buyer contact details are wiped after 6 months.
 
 ## Run locally
 ```
