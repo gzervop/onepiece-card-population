@@ -160,7 +160,7 @@ interface WantedRow {
   status: string; reject_reason: string | null; confirm_token: string | null; ip_hash: string | null; created_at: string; confirmed_at: string | null; approved_at: string | null; expires_at: string | null
 }
 const publicWanted = (r: WantedRow) => ({
-  id: r.id, condition: r.condition, grader: r.grader, minGrade: r.min_grade, maxPrice: r.max_price_cents === null ? null : r.max_price_cents / 100,
+  id: r.id, cardId: r.card_id, condition: r.condition, grader: r.grader, minGrade: r.min_grade, maxPrice: r.max_price_cents === null ? null : r.max_price_cents / 100,
   currency: r.currency, note: r.note, buyer: r.buyer_name, postedAt: r.approved_at,
 })
 /** "PSA 9 or better", "Raw", "Any condition". */
@@ -181,6 +181,14 @@ async function listForCard(req: Request, env: Env) {
   const { results } = await env.DB.prepare(`SELECT * FROM listings WHERE card_id = ? AND status = 'live' ORDER BY approved_at DESC LIMIT 50`).bind(card).all<ListingRow>()
   const { results: wanted } = await env.DB.prepare(`SELECT * FROM wanted WHERE card_id = ? AND status = 'live' ORDER BY approved_at DESC LIMIT 50`).bind(card).all<WantedRow>()
   return json({ listings: results.map(r => publicListing(r, url.origin)), wanted: wanted.map(publicWanted) }, 200, { ...cors(req, env), 'Cache-Control': 'public, max-age=60' })
+}
+
+/** Everything live, for the site-wide "For sale" and "Wanted" pages. */
+async function listAll(req: Request, env: Env) {
+  const base = new URL(req.url).origin
+  const { results } = await env.DB.prepare(`SELECT * FROM listings WHERE status = 'live' ORDER BY approved_at DESC LIMIT 500`).all<ListingRow>()
+  const { results: wanted } = await env.DB.prepare(`SELECT * FROM wanted WHERE status = 'live' ORDER BY approved_at DESC LIMIT 500`).all<WantedRow>()
+  return json({ listings: results.map(r => publicListing(r, base)), wanted: wanted.map(publicWanted) }, 200, { ...cors(req, env), 'Cache-Control': 'public, max-age=60' })
 }
 
 async function submitListing(req: Request, env: Env, ctx: ExecutionContext) {
@@ -719,6 +727,7 @@ export default {
     const path = url.pathname
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors(req, env), 'Access-Control-Max-Age': '86400' } })
     try {
+      if (path === '/api/market' && req.method === 'GET') return await listAll(req, env)
       if (path === '/api/listings' && req.method === 'GET') return await listForCard(req, env)
       if (path === '/api/listings' && req.method === 'POST') return await submitListing(req, env, ctx)
       if (path === '/api/inquiries' && req.method === 'POST') return await submitInquiry(req, env, ctx)
