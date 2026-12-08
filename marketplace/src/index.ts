@@ -4,6 +4,7 @@
 //          POST /api/listings             a seller submits a listing (multipart form, Turnstile checked)
 //          GET  /api/confirm?token=...    the link in the seller's email; moves the listing to review
 //          GET  /photos/<key>             photo of a live listing
+//          POST /api/inquiries            a buyer asks for a quote on a live listing (Turnstile checked)
 // Admin:   /admin/...                     control panel and its API, behind Cloudflare Access
 // Cron:    daily clean-up (expiry, unconfirmed listings, old contact details)
 import ADMIN_HTML from './admin.html'
@@ -32,6 +33,8 @@ const PHOTO_TYPES: Record<string, string> = { 'image/webp': 'webp', 'image/jpeg'
 const MAX_PHOTO = 5 * 1024 * 1024
 const OPEN_PER_EMAIL = 3
 const SUBMITS_PER_HOUR = 5
+const QUOTES_PER_HOUR = 8
+const INQUIRY_STATUSES = ['new', 'replied', 'closed', 'spam']
 /** Contact details are wiped this many days after a listing closes. */
 const KEEP_DAYS = 183
 
@@ -232,6 +235,57 @@ async function confirmListing(req: Request, env: Env, ctx: ExecutionContext) {
   return page('Thanks, your listing is waiting for review', `<p>We check every listing by hand, usually within a day, and email you when it goes live.</p><p><a href="${esc(env.SITE_URL)}">Back to OPGrails</a></p>`)
 }
 
+async function submitInquiry(req: Request, env: Env, ctx: ExecutionContext) {
+  const h = cors(req, env)
+  const bad = (error: string, status = 400) => json({ error }, status, h)
+  if (!h['Access-Control-Allow-Origin']) return bad('Not allowed from this site', 403)
+  let form: FormData
+  try { form = await req.formData() } catch { return bad('Could not read the form') }
+  if (!(await turnstileOk(clean(form.get('cf-turnstile-response'), 2048), req, env))) return bad('The spam check failed. Please try again.')
+
+  const ip = await ipHash(req, env)
+  const listingId = clean(form.get('listingId'), 16)
+  const name = clean(form.get('name'), 60)
+  const email = clean(form.get('email'), 120).toLowerCase()
+  const phone = clean(form.get('phone'), 30)
+  const message = cleanText(form.get('message'), 1500)
+  const offerRaw = clean(form.get('offer'), 12).replace(',', '.')
+
+  if (!/^[0-9a-f]{16}$/.test(listingId)) return bad('Unknown listing')
+  const row = await env.DB.prepare(`SELECT * FROM listings WHERE id = ?`).bind(listingId).first<ListingRow>()
+  if (!row || row.status !== 'live') return bad('This listing is no longer available.', 404)
+  if (name.length < 2) return bad('Please enter your name.')
+  if (!EMAIL_RE.test(email)) return bad('Please enter a valid email address.')
+  if (phone && !/^[+\d][\d\s().-]{5,28}$/.test(phone)) return bad('Please enter a valid phone number, or leave it empty.')
+  if (message.length < 5) return bad('Please write a short message.')
+  const offer = offerRaw ? Number(offerRaw) : null
+  if (offer !== null && (!Number.isFinite(offer) || offer <= 0 || offer > 10_000_000)) return bad('Please enter your offer as a number, or leave it empty.')
+
+  const blocked = await env.DB.prepare(`SELECT 1 FROM blocked WHERE value IN (?, ?)`).bind(email, ip).first()
+  if (blocked) return bad('We can’t take requests from this address. Contact info@opgrails.com if you think this is a mistake.', 403)
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString()
+  const recent = await env.DB.prepare(`SELECT COUNT(*) AS n FROM inquiries WHERE ip_hash = ? AND created_at > ?`).bind(ip, hourAgo).first<{ n: number }>()
+  if ((recent?.n ?? 0) >= QUOTES_PER_HOUR) return bad('Too many requests in a short time. Please try again in an hour.', 429)
+
+  const id = randomId(8)
+  await env.DB.prepare(`INSERT INTO inquiries (id, listing_id, buyer_name, buyer_email, buyer_phone, message, offer_cents, status, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)`)
+    .bind(id, listingId, name, email, phone || null, message, offer === null ? null : Math.round(offer * 100), ip, now()).run()
+
+  const card = (await cardList(env))?.get(row.card_id)
+  const label = card?.label ?? row.card_id
+  const price = row.price_cents === null ? 'Price on request' : `${(row.price_cents / 100).toLocaleString('en-GB')} ${row.currency}`
+  const offerText = offer === null ? '—' : `${offer.toLocaleString('en-GB')} ${row.currency}`
+  const origin = new URL(req.url).origin
+  ctx.waitUntil(sendMail(env, env.ALERT_EMAIL, `Quote request: ${label}`,
+    `<p><b>${esc(name)}</b> (${esc(email)}${phone ? `, ${esc(phone)}` : ''}) asks about <b>${esc(label)}</b>, listed at ${esc(price)}.</p>
+<p>Offer: ${esc(offerText)}</p><p style="white-space:pre-wrap;background:#f6f7f9;padding:8px 10px">${esc(message)}</p>
+<p>Seller: ${esc(row.seller_name)} (${esc(row.seller_email)}${row.seller_phone ? `, ${esc(row.seller_phone)}` : ''})</p>
+<p>Reply to this email to answer the buyer. <a href="${origin}/admin/#quotes">Open the quotes inbox</a></p>`, email))
+  ctx.waitUntil(sendMail(env, email, `We got your request about ${label}`,
+    `<p>Hi ${esc(name)},</p><p>Thanks for your interest in <b>${esc(label)}</b>${card ? ` (<a href="${esc(card.url)}">see the card</a>)` : ''}. We'll check with the seller and get back to you, usually within a day or two.</p><p>Your message:</p><p style="white-space:pre-wrap">${esc(message)}</p><p>OPGrails</p>`, env.ALERT_EMAIL))
+  return json({ ok: true }, 200, h)
+}
+
 async function servePhoto(key: string, env: Env, admin: boolean) {
   if (!/^[0-9a-f]{32}\.(webp|jpg|png)$/.test(key)) return new Response('Not found', { status: 404 })
   if (!admin) {
@@ -261,6 +315,15 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM listings GROUP BY status`).all<{ status: string; n: number }>()
     return json({ listings: results, counts: Object.fromEntries(counts.results.map(r => [r.status, r.n])), admin })
   }
+  if (req.method === 'GET' && path === 'inquiries') {
+    const status = url.searchParams.get('status') ?? 'open'
+    const where = status === 'all' ? '' : status === 'open' ? `WHERE i.status IN ('new', 'replied')` : 'WHERE i.status = ?'
+    const stmt = env.DB.prepare(`SELECT i.*, l.card_id, l.photo_key, l.price_cents, l.currency, l.condition, l.grader, l.grade, l.status AS listing_status,
+      l.seller_name, l.seller_email, l.seller_phone FROM inquiries i JOIN listings l ON l.id = i.listing_id ${where} ORDER BY i.created_at DESC LIMIT 200`)
+    const { results } = await (status === 'all' || status === 'open' ? stmt : stmt.bind(status)).all()
+    const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM inquiries GROUP BY status`).all<{ status: string; n: number }>()
+    return json({ inquiries: results, counts: Object.fromEntries(counts.results.map(r => [r.status, r.n])) })
+  }
   if (req.method === 'GET' && path === 'log') {
     const { results } = await env.DB.prepare(`SELECT * FROM admin_log ORDER BY id DESC LIMIT 200`).all()
     return json({ log: results })
@@ -275,6 +338,18 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     if (!value) return json({ error: 'Nothing to block' }, 400)
     await env.DB.prepare(`INSERT OR REPLACE INTO blocked (value, reason, created_at) VALUES (?, ?, ?)`).bind(value, String(body.reason ?? '').slice(0, 200), now()).run()
     await log(env, admin, 'block', value, { reason: body.reason })
+    return json({ ok: true })
+  }
+
+  const q = path.match(/^inquiries\/([0-9a-f]{16})\/update$/)
+  if (q) {
+    const sets: string[] = [], vals: unknown[] = [], changed: Record<string, unknown> = {}
+    if (typeof body.status === 'string') { if (!INQUIRY_STATUSES.includes(body.status)) return json({ error: 'Bad status' }, 400); sets.push('status = ?'); vals.push(body.status); changed.status = body.status }
+    if (typeof body.admin_notes === 'string') { sets.push('admin_notes = ?'); vals.push(body.admin_notes.slice(0, 2000)); changed.admin_notes = body.admin_notes }
+    if (!sets.length) return json({ error: 'Nothing to change' }, 400)
+    const r = await env.DB.prepare(`UPDATE inquiries SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, q[1]).run()
+    if (!r.meta.changes) return json({ error: 'Request not found' }, 404)
+    await log(env, admin, 'quote', q[1], changed)
     return json({ ok: true })
   }
 
@@ -338,6 +413,8 @@ async function cleanUp(env: Env) {
   // Closed for about 6 months: wipe contact details and private notes, keep the bare record.
   await env.DB.prepare(`UPDATE listings SET seller_email = 'deleted', seller_phone = NULL, private_comments = NULL, ip_hash = NULL, confirm_token = NULL
     WHERE status IN ('sold', 'expired', 'rejected', 'removed') AND seller_email != 'deleted' AND COALESCE(expires_at, created_at) < ?`).bind(addDays(t, -KEEP_DAYS)).run()
+  await env.DB.prepare(`UPDATE inquiries SET buyer_email = 'deleted', buyer_phone = NULL, ip_hash = NULL
+    WHERE buyer_email != 'deleted' AND created_at < ?`).bind(addDays(t, -KEEP_DAYS)).run()
 }
 
 // ---------- router ----------
@@ -350,6 +427,7 @@ export default {
     try {
       if (path === '/api/listings' && req.method === 'GET') return await listForCard(req, env)
       if (path === '/api/listings' && req.method === 'POST') return await submitListing(req, env, ctx)
+      if (path === '/api/inquiries' && req.method === 'POST') return await submitInquiry(req, env, ctx)
       if (path === '/api/confirm' && req.method === 'GET') return await confirmListing(req, env, ctx)
       if (path.startsWith('/photos/') && req.method === 'GET') return await servePhoto(path.slice(8), env, false)
       if (path === '/admin' || path.startsWith('/admin/')) {

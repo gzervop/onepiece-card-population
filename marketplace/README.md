@@ -9,6 +9,12 @@ The "Available for sale" listings on card pages: a Cloudflare Worker with a D1 d
 → `sold`, `expired` (after `LISTING_DAYS`) or `removed`. A pending listing can also be `rejected`.
 Photos of listings that aren't live are only served to admins. Every admin action goes in `admin_log`.
 
+## Quote requests
+"Get Quote" on a live listing opens a form (name, email, optional phone and offer, message, Turnstile). It posts to
+`POST /api/inquiries`, which stores the request in `inquiries` and emails `ALERT_EMAIL` (reply goes straight to the
+buyer) plus a copy to the buyer. They are handled in the control panel's "Quote requests" tab:
+`new` → `replied` → `closed`, or `spam`. Buyer contact details are wiped after 6 months.
+
 ## Run locally
 ```
 cd marketplace

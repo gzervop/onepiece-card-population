@@ -10,7 +10,7 @@ import { gradedFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
 import { shareImage, type ShareStat } from './lib/share-image'
-import { ForSale } from './Market'
+import { ForSale, useMarket } from './Market'
 import { COLLECTION_PATH, WISHLIST_PATH, ListsContext, cardCode, readShared, shareHash, useLists, useListsState, type ListKind } from './lib/collection'
 
 const MIRROR = mirrored as Record<string, string>
@@ -295,6 +295,10 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
     document.body.style.overflow = 'hidden'
     return () => { window.removeEventListener('keydown', k); document.body.style.overflow = '' }
   }, [onClose])
+  const market = useMarket(card.id)
+  const [tabFor, setTabFor] = useState<{ card: string; tab: 'info' | 'sale' }>({ card: card.id, tab: 'info' })
+  const tab = market.visible && tabFor.card === card.id ? tabFor.tab : 'info'
+  const forSale = market.listings?.length ?? 0
   const counted = card.obtain.filter(o => o.copies !== null)
   const sorted = [...card.obtain].sort((x, y) => (y.copies ?? y.est?.mid ?? -1) - (x.copies ?? x.est?.mid ?? -1))
   const popLabel = card.populationOverride
@@ -324,6 +328,15 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
             <div className="side-variants"><RelatedStrip title="Same artwork, other versions" cards={sameArt} onPick={onPick} /><RelatedStrip title={sameArt.length ? 'Other artworks of this card' : 'Other versions of this card'} cards={variants} onPick={onPick} /></div>
           </aside>
           <div className="d-main">
+            {market.visible && (
+              <div className="d-tabs" role="tablist">
+                <button role="tab" aria-selected={tab === 'info'} className={tab === 'info' ? 'on' : ''} onClick={() => setTabFor({ card: card.id, tab: 'info' })}>Card info</button>
+                <button role="tab" aria-selected={tab === 'sale'} className={tab === 'sale' ? 'on' : ''} data-umami-event="For sale tab" onClick={() => setTabFor({ card: card.id, tab: 'sale' })}>
+                  For sale{forSale > 0 && <span className="d-tab-n">{forSale}</span>}
+                </button>
+              </div>
+            )}
+            {tab === 'sale' ? <ForSale cardId={card.id} cardLabel={LABELS.get(card.id) ?? card.name} listings={market.listings} open={market.open} /> : <>
             {card.description && <p className="d-desc">{card.description}</p>}
             {card.artist && <p className="d-artist">Illustrated by <b>{card.artist}</b></p>}
             {(() => { const hs = hubsForCard(card, HUBS); return hs.length > 0 && <p className="d-hubs">{hs.map(h => <a key={h.path} href={ROOT + h.path}>{hubLabel(h)}</a>)}</p> })()}
@@ -364,7 +377,6 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
               </div>
               <p className="shop-q">{SHOPS.some(sh => sh.url('', card.id).direct) ? 'Buttons marked “card page” open this exact card; the others search' : 'Searches'} for “{searchQuery(card)}”. Listings vary; check the stamp and language before buying.</p>
             </section>
-            <ForSale cardId={card.id} cardLabel={LABELS.get(card.id) ?? card.name} />
             <section className="d-sec">
               <h3>How to get it</h3>
               <ul className="obtain">
@@ -384,6 +396,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
               </ul>
             </section>
             <RelatedStrip title="Given together in the same set" cards={sameSet} onPick={onPick} />
+            </>}
           </div>
         </div>
       </div>

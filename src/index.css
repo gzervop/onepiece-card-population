@@ -812,7 +812,11 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 .mk-desc{margin:0;font-size:14px;white-space:pre-wrap}
 .mk-meta,.mk-none{margin:0;font-size:12.5px;color:var(--mute)}
 .mk-none{margin-bottom:10px}
-.mk-quote{margin-top:4px}
+.mk-quote{margin-top:4px;cursor:pointer;font:inherit;font-weight:600}
+.mk-qcard{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;margin:8px 0 14px}
+.mk-qcard img{width:72px;aspect-ratio:5/7;object-fit:cover;border-radius:6px;background:var(--line)}
+.mk-qcard p{margin:0}.mk-qcard .mk-card{margin:0 0 4px}
+.mk-note{margin:0;font-size:13px;color:var(--mute)}
 .mk-add{cursor:pointer;font:inherit;font-weight:600;font-size:14px}
 .mk-overlay{z-index:40}
 .mk-sheet{position:relative;background:var(--bg);border-radius:14px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px 20px 24px}
@@ -824,7 +828,7 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 .mk-form label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .mk-form label small{font-weight:400;color:var(--mute)}
 .mk-form textarea{font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical}
-.mk-row{display:flex;gap:10px;flex-wrap:wrap}.mk-row>label{flex:1 1 140px}
+.mk-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.mk-row>label{flex:1 1 140px}
 .mk-private{border-style:dashed!important;border-color:var(--gold)!important}
 .mk-file{position:relative;display:grid!important;place-items:center;min-height:140px;border:2px dashed var(--line);border-radius:10px;background:var(--card);cursor:pointer;text-align:center;padding:10px}
 .mk-file span{display:grid;gap:2px;color:var(--sea)}.mk-file small{color:var(--mute);font-weight:400}
@@ -836,3 +840,9 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 .mk-submit{justify-self:start;cursor:pointer;font:inherit;font-weight:600;min-height:44px}
 .mk-submit[disabled]{opacity:.6;cursor:wait}
 .mk-done p{margin:0 0 10px}
+
+/* Card panel tabs: card info / for sale */
+.d-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px}
+.d-tabs button{font:inherit;font-weight:600;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px 9px;margin-bottom:-1px;color:var(--mute);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.d-tabs button.on{color:var(--ink);border-bottom-color:var(--red)}
+.d-tab-n{font-size:12px;line-height:1;padding:3px 7px;border-radius:999px;background:var(--red);color:#fff}
