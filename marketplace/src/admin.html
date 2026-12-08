@@ -27,6 +27,9 @@
   .meta { color: var(--quiet); font-size: 12.5px; margin-bottom: 10px; }
   .badge { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); margin-right: 4px; }
   .badge.new { background: #fff6e0; border-color: #f0d9a0; } .badge.replied { background: #e8f0fe; border-color: #c4d4f5; }
+  .thread { margin: 10px 0; } .thread h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--quiet); }
+  .thread details { border-left: 3px solid var(--ok); padding: 2px 10px; margin: 4px 0; } .thread details.failed { border-color: var(--bad); }
+  .thread summary { cursor: pointer; font-size: 13px; } .dlg label { display: grid; gap: 4px; }
   .sub { display: flex; gap: 6px; margin-bottom: 14px; } .sub button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; } .sub button.on { background: var(--ink); color: #fff; }
   .badge.live { background: #e7f5ee; border-color: #bfe3cf; color: var(--ok); } .badge.pending { background: #fff6e0; border-color: #f0d9a0; }
   .price { font-size: 18px; font-weight: 600; }
@@ -137,8 +140,9 @@ function quote(q) {
   const label = card ? card.label : q.card_id
   const btn = (text, cls, status, done) => h('button', { class: cls, on: { click: () => act(`inquiries/${q.id}/update`, { status }, done) } }, text)
   const listed = q.price_cents === null ? 'Price on request' : `${(q.price_cents / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })} ${q.currency}`
-  const subject = encodeURIComponent(`Your request about ${label}`)
-  const actions = [h('a', { href: `mailto:${q.buyer_email}?subject=${subject}`, class: 'primary', style: 'padding:6px 12px;border-radius:6px;background:var(--ok);color:#fff;text-decoration:none' }, 'Email the buyer')]
+  const actions = []
+  if (q.buyer_email !== 'deleted') actions.push(h('button', { class: 'primary', on: { click: () => emailDialog(q, 'buyer', label) } }, 'Email the buyer…'))
+  if (q.seller_email !== 'deleted') actions.push(h('button', { on: { click: () => emailDialog(q, 'seller', label) } }, 'Inform seller…'))
   if (q.status === 'new') actions.push(btn('Mark replied', '', 'replied', 'Marked replied'))
   if (q.status === 'new' || q.status === 'replied') actions.push(btn('Close', '', 'closed', 'Closed'), btn('Spam', 'danger', 'spam', 'Marked spam'))
   else actions.push(btn('Reopen', '', 'replied', 'Reopened'))
@@ -163,8 +167,33 @@ function quote(q) {
           h('dt', {}, 'Name'), h('dd', {}, q.seller_name),
           h('dt', {}, 'Email'), h('dd', {}, q.seller_email === 'deleted' ? 'deleted' : h('a', { href: `mailto:${q.seller_email}` }, q.seller_email)),
           h('dt', {}, 'Phone'), h('dd', {}, q.seller_phone || '—'))),
+      q.messages && q.messages.length ? h('div', { class: 'thread' }, h('h3', {}, 'Sent from here'),
+        q.messages.map(m => h('details', { class: m.ok ? '' : 'failed' }, h('summary', {}, `${date(m.created_at)} · to the ${m.to_role}${m.ok ? '' : ' · NOT SENT'} · ${m.subject}`), h('div', { class: 'desc' }, m.body), h('small', {}, `by ${m.admin_email}`)))) : null,
       h('div', { class: 'notes' }, notes),
       h('div', { class: 'actions' }, actions)))
+}
+
+function emailDialog(q, to, label) {
+  const name = to === 'buyer' ? q.buyer_name : q.seller_name
+  const offer = q.offer_cents === null ? '' : ` They offered ${(q.offer_cents / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })} ${q.currency}.`
+  const subj = h('input', { maxlength: 200 })
+  subj.value = to === 'buyer' ? `Your request about ${label}` : `A buyer is interested in your ${label}`
+  const body = h('textarea', { rows: 10, maxlength: 5000 })
+  body.value = to === 'buyer'
+    ? `Hi ${name},\n\nThanks for your interest in the ${label}.\n\n\n\nBest,\nOPGrails\n\n---\nYour message:\n${q.message}`
+    : `Hi ${name},\n\nA buyer is interested in your ${label} listed on OPGrails.${offer}\n\nTheir message:\n"${q.message}"\n\nIs the card still available? Just reply to this email and we'll take it from there.\n\nBest,\nOPGrails`
+  const box = h('div', { style: 'width:min(640px,94vw)' }, h('b', {}, `${to === 'buyer' ? 'Email the buyer' : 'Inform the seller'}: ${name} <${to === 'buyer' ? q.buyer_email : q.seller_email}>`),
+    h('label', {}, 'Subject', subj), h('label', {}, 'Message', body),
+    h('small', { style: 'color:var(--quiet)' }, to === 'seller' ? 'The buyer’s name and contact details are not included. Their reply goes to info@opgrails.com.' : 'Sent from OPGrails. Their reply goes to info@opgrails.com.'),
+    h('div', { class: 'actions' },
+      h('button', { class: 'primary', on: { click: async e => {
+        e.target.disabled = true; e.target.textContent = 'Sending…'
+        try { await api(`inquiries/${q.id}/email`, { to, subject: subj.value, body: body.value }); d.remove(); toast('Email sent'); load() }
+        catch (err) { alert(err.message); e.target.disabled = false; e.target.textContent = 'Send' }
+      } } }, 'Send'),
+      h('button', { on: { click: () => d.remove() } }, 'Cancel')))
+  const d = h('div', { class: 'dlg', on: { click: e => { if (e.target === d) d.remove() } } }, box)
+  document.body.append(d); body.focus(); body.setSelectionRange(body.value.indexOf('\n\n\n') + 2, body.value.indexOf('\n\n\n') + 2)
 }
 
 function drawTabs() {
