@@ -18,6 +18,14 @@ buyer) plus a copy to the buyer. They are handled in the control panel's "Quote 
 "Reply here" link (`/reply?t=…`, valid 90 days, 10 replies): replies are saved as `direction = 'in'`, shown under the
 request, emailed to info@opgrails.com, and put the request back to `new`. Buyer contact details are wiped after 6 months.
 
+## Card requests ("Wanted")
+
+A collector can ask for a card from the For sale tab ("Request this card"): condition, lowest grade, the most they'd pay, and a short public note. Like a listing, the request goes unverified → pending (email confirmed) → live (approved in the control panel's **Wanted** tab), and ends after `LISTING_DAYS`. Each email can have 3 open requests.
+
+A seller who has the card clicks "I have one" (`POST /api/offers`). That is stored as an inquiry of kind `offer` and shows in **Quote requests**, with "Email the seller…" and "Inform buyer…" in place of the quote buttons. Reply links work the same way.
+
+Migration 0004 rebuilds `inquiries` (and `messages`, which points at it) so an inquiry can belong to a listing or a request.
+
 ## Run locally
 ```
 cd marketplace
