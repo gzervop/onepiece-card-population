@@ -82,14 +82,15 @@ async function turnstileOk(token: string, req: Request, env: Env) {
 }
 
 /** Sends an email through Resend; without an API key (local testing) it only logs it. */
-async function sendMail(env: Env, to: string, subject: string, html: string, replyTo?: string) {
-  if (!env.RESEND_API_KEY) { console.log(`[mail] to=${to} subject=${subject}\n${html}`); return }
+async function sendMail(env: Env, to: string, subject: string, html: string, replyTo?: string): Promise<boolean> {
+  if (!env.RESEND_API_KEY) { console.log(`[mail] to=${to} subject=${subject}\n${html}`); return true }
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
   })
   if (!r.ok) console.error(`[mail] failed ${r.status}: ${await r.text()}`)
+  return r.ok
 }
 
 interface CardInfo { id: string; label: string; image: string; url: string }
@@ -321,6 +322,9 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     const stmt = env.DB.prepare(`SELECT i.*, l.card_id, l.photo_key, l.price_cents, l.currency, l.condition, l.grader, l.grade, l.status AS listing_status,
       l.seller_name, l.seller_email, l.seller_phone FROM inquiries i JOIN listings l ON l.id = i.listing_id ${where} ORDER BY i.created_at DESC LIMIT 200`)
     const { results } = await (status === 'all' || status === 'open' ? stmt : stmt.bind(status)).all()
+    const ids = results.map(r => (r as { id: string }).id)
+    const msgs = ids.length ? (await env.DB.prepare(`SELECT * FROM messages WHERE inquiry_id IN (${ids.map(() => '?').join(',')}) ORDER BY created_at`).bind(...ids).all()).results : []
+    for (const r of results as Record<string, unknown>[]) r.messages = msgs.filter(m => (m as { inquiry_id: string }).inquiry_id === r.id)
     const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM inquiries GROUP BY status`).all<{ status: string; n: number }>()
     return json({ inquiries: results, counts: Object.fromEntries(counts.results.map(r => [r.status, r.n])) })
   }
@@ -338,6 +342,27 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     if (!value) return json({ error: 'Nothing to block' }, 400)
     await env.DB.prepare(`INSERT OR REPLACE INTO blocked (value, reason, created_at) VALUES (?, ?, ?)`).bind(value, String(body.reason ?? '').slice(0, 200), now()).run()
     await log(env, admin, 'block', value, { reason: body.reason })
+    return json({ ok: true })
+  }
+
+  const e = path.match(/^inquiries\/([0-9a-f]{16})\/email$/)
+  if (e) {
+    const to = body.to === 'seller' ? 'seller' : 'buyer'
+    const subject = String(body.subject ?? '').replace(/\s+/g, ' ').trim().slice(0, 200)
+    const text = String(body.body ?? '').replace(/\r/g, '').trim().slice(0, 5000)
+    if (!subject || text.length < 2) return json({ error: 'Please write a subject and a message' }, 400)
+    const q = await env.DB.prepare(`SELECT i.*, l.seller_email, l.seller_name FROM inquiries i JOIN listings l ON l.id = i.listing_id WHERE i.id = ?`).bind(e[1])
+      .first<{ status: string; buyer_email: string; seller_email: string }>()
+    if (!q) return json({ error: 'Request not found' }, 404)
+    const address = to === 'seller' ? q.seller_email : q.buyer_email
+    if (!EMAIL_RE.test(address)) return json({ error: 'That email address was deleted' }, 400)
+    const html = `<div style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">${esc(text)}</div>`
+    const ok = await sendMail(env, address, subject, html, env.ALERT_EMAIL)
+    await env.DB.prepare(`INSERT INTO messages (inquiry_id, to_role, to_email, subject, body, admin_email, ok, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(e[1], to, address, subject, text, admin, ok ? 1 : 0, now()).run()
+    if (!ok) return json({ error: 'The mail service refused this email. Please try again in a minute.' }, 502)
+    if (to === 'buyer' && q.status === 'new') await env.DB.prepare(`UPDATE inquiries SET status = 'replied' WHERE id = ?`).bind(e[1]).run()
+    await log(env, admin, `email ${to}`, e[1], { subject })
     return json({ ok: true })
   }
 
@@ -415,6 +440,7 @@ async function cleanUp(env: Env) {
     WHERE status IN ('sold', 'expired', 'rejected', 'removed') AND seller_email != 'deleted' AND COALESCE(expires_at, created_at) < ?`).bind(addDays(t, -KEEP_DAYS)).run()
   await env.DB.prepare(`UPDATE inquiries SET buyer_email = 'deleted', buyer_phone = NULL, ip_hash = NULL
     WHERE buyer_email != 'deleted' AND created_at < ?`).bind(addDays(t, -KEEP_DAYS)).run()
+  await env.DB.prepare(`UPDATE messages SET to_email = 'deleted' WHERE to_email != 'deleted' AND created_at < ?`).bind(addDays(t, -KEEP_DAYS)).run()
 }
 
 // ---------- router ----------
