@@ -36,6 +36,14 @@
   .desc { white-space: pre-wrap; background: var(--bg); padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
   .private { border: 1px dashed #d9b44a; background: #fffaf0; border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
   .private h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #8a6a10; }
+  /* Buyer blue, seller green: the boxes, the emails to them and their replies. */
+  .private.buyer { border: 1px solid #9dbbef; border-left: 5px solid #2a62c9; background: #f2f6fe; } .private.buyer h3 { color: #2a62c9; }
+  .private.seller { border: 1px solid #9fd5ae; border-left: 5px solid #1f8a46; background: #f0f9f2; } .private.seller h3 { color: #1f8a46; }
+  .thread details.buyer { border-color: #2a62c9; } .thread details.seller { border-color: #1f8a46; }
+  .thread details.in.buyer { background: #f2f6fe; } .thread details.in.seller { background: #f0f9f2; }
+  .thread details.failed { border-color: var(--bad); background: #fdf0f0; }
+  button.to-buyer { border-color: #2a62c9; color: #2a62c9; } button.to-seller { border-color: #1f8a46; color: #1f8a46; }
+  button.primary.to-buyer { background: #2a62c9; color: #fff; } button.primary.to-seller { background: #1f8a46; color: #fff; }
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; } dt { color: var(--quiet); } dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
   .actions button, .dlg button { font: inherit; border-radius: 6px; padding: 6px 12px; cursor: pointer; border: 1px solid var(--line); background: #fff; }
@@ -144,8 +152,8 @@ function quote(q) {
   // Whoever wrote in: the buyer for a quote, the seller for an offer on a wanted request.
   const [sender, other] = offer ? ['seller', 'buyer'] : ['buyer', 'seller']
   const actions = []
-  if (q[`${sender}_email`] !== 'deleted') actions.push(h('button', { class: 'primary', on: { click: () => emailDialog(q, sender, label) } }, `Email the ${sender}…`))
-  if (q[`${other}_email`] !== 'deleted') actions.push(h('button', { on: { click: () => emailDialog(q, other, label) } }, `Inform ${other}…`))
+  if (q[`${sender}_email`] !== 'deleted') actions.push(h('button', { class: `primary to-${sender}`, on: { click: () => emailDialog(q, sender, label) } }, `Email the ${sender}…`))
+  if (q[`${other}_email`] !== 'deleted') actions.push(h('button', { class: `to-${other}`, on: { click: () => emailDialog(q, other, label) } }, `Inform ${other}…`))
   if (q.status === 'new') actions.push(btn('Mark replied', '', 'replied', 'Marked replied'))
   if (q.status === 'new' || q.status === 'replied') actions.push(btn('Close', '', 'closed', 'Closed'), btn('Spam', 'danger', 'spam', 'Marked spam'))
   else actions.push(btn('Reopen', '', 'replied', 'Reopened'))
@@ -164,20 +172,20 @@ function quote(q) {
           : [h('span', { class: `badge ${q.listing_status}` }, `listing ${q.listing_status}`), ` Asked ${date(q.created_at)} · listed at ${cents(q.price_cents, q.currency, 'Price on request')}`]),
       h('div', { class: 'price' }, offer ? `Seller's price: ${cents(q.offer_cents, q.currency, 'not given')}` : q.offer_cents === null ? 'No offer given' : `Offer: ${cents(q.offer_cents, q.currency)}`),
       h('div', { class: 'desc' }, q.message),
-      h('div', { class: 'private' }, h('h3', {}, 'Buyer'),
+      h('div', { class: 'private buyer' }, h('h3', {}, 'Buyer'),
         h('dl', {},
           h('dt', {}, 'Name'), h('dd', {}, q.buyer_name),
           h('dt', {}, 'Email'), h('dd', {}, q.buyer_email === 'deleted' ? 'deleted (older than 6 months)' : h('a', { href: `mailto:${q.buyer_email}` }, q.buyer_email)),
           h('dt', {}, 'Phone'), h('dd', {}, q.buyer_phone || '—'))),
-      h('div', { class: 'private' }, h('h3', {}, 'Seller'),
+      h('div', { class: 'private seller' }, h('h3', {}, 'Seller'),
         h('dl', {},
           h('dt', {}, 'Name'), h('dd', {}, q.seller_name),
           h('dt', {}, 'Email'), h('dd', {}, q.seller_email === 'deleted' ? 'deleted' : h('a', { href: `mailto:${q.seller_email}` }, q.seller_email)),
           h('dt', {}, 'Phone'), h('dd', {}, q.seller_phone || '—'))),
       q.messages && q.messages.length ? h('div', { class: 'thread' }, h('h3', {}, 'Messages'),
         q.messages.map(m => m.direction === 'in'
-          ? h('details', { class: 'in', open: true }, h('summary', {}, `${date(m.created_at)} · reply from the ${m.to_role}`), h('div', { class: 'desc' }, m.body))
-          : h('details', { class: m.ok ? '' : 'failed' }, h('summary', {}, `${date(m.created_at)} · to the ${m.to_role}${m.ok ? '' : ' · NOT SENT'} · ${m.subject}`), h('div', { class: 'desc' }, m.body), h('small', {}, `by ${m.admin_email}`)))) : null,
+          ? h('details', { class: `in ${m.to_role}`, open: true }, h('summary', {}, `${date(m.created_at)} · ↩ reply from the ${m.to_role}`), h('div', { class: 'desc' }, m.body))
+          : h('details', { class: `${m.to_role}${m.ok ? '' : ' failed'}` }, h('summary', {}, `${date(m.created_at)} · → to the ${m.to_role}${m.ok ? '' : ' · NOT SENT'} · ${m.subject}`), h('div', { class: 'desc' }, m.body), h('small', {}, `by ${m.admin_email}`)))) : null,
       h('div', { class: 'notes' }, notes),
       h('div', { class: 'actions' }, actions)))
 }

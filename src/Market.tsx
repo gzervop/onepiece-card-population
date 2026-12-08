@@ -59,13 +59,70 @@ export function useMarket(cardId: string): { listings: Listing[] | null; wanted:
   return { listings, wanted, open, visible: !!API && (open || !!listings?.length || wanted.length > 0) }
 }
 
-export function ForSale({ cardId, cardLabel, listings, wanted, open }: { cardId: string; cardLabel: string; listings: Listing[] | null; wanted: Wanted[]; open: boolean }) {
+/** How many live listings and requests each card has, for the badges on the card tiles. Loaded once per visit. */
+export type MarketCounts = Map<string, { sale: number; wanted: number }>
+let countsLoad: Promise<MarketCounts> | null = null
+export function useMarketCounts(): MarketCounts | null {
+  const [counts, setCounts] = useState<MarketCounts | null>(null)
+  useEffect(() => {
+    if (!API) return
+    let live = true
+    countsLoad ??= fetch(`${API}/api/market`).then(r => r.ok ? r.json() : { listings: [], wanted: [] })
+      .then((d: { listings: { cardId: string }[]; wanted: { cardId: string }[] }) => {
+        const m: MarketCounts = new Map()
+        const at = (id: string) => { let e = m.get(id); if (!e) m.set(id, e = { sale: 0, wanted: 0 }); return e }
+        for (const l of d.listings) at(l.cardId).sale++
+        for (const w of d.wanted) at(w.cardId).wanted++
+        return m
+      }).catch(() => { countsLoad = null; return new Map() })
+    countsLoad.then(m => { if (live) setCounts(m) })
+    return () => { live = false }
+  }, [])
+  return counts
+}
+
+/** "2 for sale", "1 wanted" under a card tile. */
+export function MarketBadges({ n }: { n?: { sale: number; wanted: number } }) {
+  if (!n || (!n.sale && !n.wanted)) return null
+  return (
+    <span className="mk-badges">
+      {n.sale > 0 && <span className="mk-b mk-b-sale">{n.sale} for sale</span>}
+      {n.wanted > 0 && <span className="mk-b mk-b-want">{n.wanted} wanted</span>}
+    </span>
+  )
+}
+
+/** The Marketplace menu in the site header: the two list pages and How it works. */
+export function MarketMenu({ className = '' }: { className?: string }) {
+  const ref = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    const close = (e: Event) => { if (ref.current?.open && !ref.current.contains(e.target as Node)) ref.current.open = false }
+    document.addEventListener('click', close)
+    return () => document.removeEventListener('click', close)
+  }, [])
+  if (!API) return null
+  return (
+    <details className={`mk-menu ${className}`} ref={ref}>
+      <summary data-umami-event="Marketplace menu">Marketplace <span aria-hidden="true">▾</span></summary>
+      <div className="mk-menu-pop">
+        <a href={SALE_URL}>Cards for sale</a>
+        <a href={WANTED_URL}>Cards wanted</a>
+        <a href={HOW_URL}>How it works</a>
+      </div>
+    </details>
+  )
+}
+
+const FOOT = <>OPGrails takes no fee. <a href={HOW_URL} data-umami-event="Marketplace how it works">How it works</a></>
+
+/** The card panel's "Buy" tab: copies collectors listed, plus anything passed as children (the shop links). */
+export function BuyTab({ cardId, cardLabel, listings, open, children }: { cardId: string; cardLabel: string; listings: Listing[] | null; open: boolean; children?: React.ReactNode }) {
   const [form, setForm] = useState(false)
   const [quote, setQuote] = useState<Listing | null>(null)
-  const [request, setRequest] = useState(false)
-  const [offer, setOffer] = useState<Wanted | null>(null)
   return (
+    <>
     <section className="d-sec market">
+      <h3>Listed by collectors</h3>
       {listings?.length ? (
         <ul className="mk-list">
           {listings.map(l => (
@@ -84,35 +141,42 @@ export function ForSale({ cardId, cardLabel, listings, wanted, open }: { cardId:
           ))}
         </ul>
       ) : listings ? <p className="mk-none">No copies listed right now.</p> : <p className="mk-none">Loading…</p>}
-      {open && (
-        <div className="mk-actions">
-          <button className="shop mk-add" onClick={() => setForm(true)}>List your copy</button>
-          <button className="shop mk-add" data-umami-event="Request this card" data-umami-event-card={cardLabel} onClick={() => setRequest(true)}>Request this card</button>
-        </div>
-      )}
-      {wanted.length > 0 && (
-        <>
-          <h3 className="mk-h">Wanted by collectors</h3>
-          <ul className="mk-list">
-            {wanted.map(w => (
-              <li key={w.id} className="mk-item mk-want">
-                <div className="mk-body">
-                  <div className="mk-top">
-                    <span className="mk-price">{w.maxPrice === null ? 'Open to offers' : `Up to ${money(w.maxPrice, w.currency)}`}</span>
-                    <span className="mk-cond">{wantedCond(w)}</span>
-                  </div>
-                  {w.note && <p className="mk-desc">{w.note}</p>}
-                  <p className="mk-meta">Wanted by {w.buyer} · {day(w.postedAt)}</p>
-                  <button className="shop shop-direct mk-quote" data-umami-event="I have one" data-umami-event-card={cardLabel} onClick={() => setOffer(w)}>I have one</button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <p className="shop-q">Listed by collectors and checked by us before they appear. Buyers contact OPGrails, never the seller directly. OPGrails takes no fee. <a href={HOW_URL} data-umami-event="Marketplace how it works">How it works</a> · <a href={SALE_URL}>All cards for sale</a> · <a href={WANTED_URL}>All cards wanted</a></p>
+      {open && <div className="mk-actions"><button className="shop mk-add" onClick={() => setForm(true)}>List your copy</button></div>}
+      <p className="shop-q">Checked by us before they appear. Buyers contact OPGrails, never the seller directly. {FOOT} · <a href={SALE_URL}>All cards for sale</a></p>
       {form && <ListingForm cardId={cardId} cardLabel={cardLabel} onClose={() => setForm(false)} />}
       {quote && <QuoteForm listing={quote} cardLabel={cardLabel} onClose={() => setQuote(null)} />}
+    </section>
+    {children}
+    </>
+  )
+}
+
+/** The card panel's "Wanted" tab: what collectors are looking for, and the button to ask for this card. */
+export function WantedTab({ cardId, cardLabel, wanted, open }: { cardId: string; cardLabel: string; wanted: Wanted[]; open: boolean }) {
+  const [request, setRequest] = useState(false)
+  const [offer, setOffer] = useState<Wanted | null>(null)
+  return (
+    <section className="d-sec market">
+      <h3>Wanted by collectors</h3>
+      {wanted.length ? (
+        <ul className="mk-list">
+          {wanted.map(w => (
+            <li key={w.id} className="mk-item mk-want">
+              <div className="mk-body">
+                <div className="mk-top">
+                  <span className="mk-price">{w.maxPrice === null ? 'Open to offers' : `Up to ${money(w.maxPrice, w.currency)}`}</span>
+                  <span className="mk-cond">{wantedCond(w)}</span>
+                </div>
+                {w.note && <p className="mk-desc">{w.note}</p>}
+                <p className="mk-meta">Wanted by {w.buyer} · {day(w.postedAt)}</p>
+                <button className="shop shop-direct mk-quote" data-umami-event="I have one" data-umami-event-card={cardLabel} onClick={() => setOffer(w)}>I have one</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="mk-none">Nobody has asked for this card yet.</p>}
+      {open && <div className="mk-actions"><button className="shop mk-add" data-umami-event="Request this card" data-umami-event-card={cardLabel} onClick={() => setRequest(true)}>Request this card</button></div>}
+      <p className="shop-q">Looking for this card? Say what you want and what you'd pay, and sellers can answer through OPGrails. {FOOT} · <a href={WANTED_URL}>All cards wanted</a></p>
       {request && <WantedForm cardId={cardId} cardLabel={cardLabel} onClose={() => setRequest(false)} />}
       {offer && <OfferForm wanted={offer} cardLabel={cardLabel} onClose={() => setOffer(null)} />}
     </section>
