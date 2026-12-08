@@ -298,7 +298,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
   const market = useMarket(card.id)
   const [tabFor, setTabFor] = useState<{ card: string; tab: 'info' | 'sale' }>({ card: card.id, tab: 'info' })
   const tab = market.visible && tabFor.card === card.id ? tabFor.tab : 'info'
-  const forSale = market.listings?.length ?? 0
+  const forSale = (market.listings?.length ?? 0) + market.wanted.length
   const counted = card.obtain.filter(o => o.copies !== null)
   const sorted = [...card.obtain].sort((x, y) => (y.copies ?? y.est?.mid ?? -1) - (x.copies ?? x.est?.mid ?? -1))
   const popLabel = card.populationOverride
@@ -336,7 +336,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
                 </button>
               </div>
             )}
-            {tab === 'sale' ? <ForSale cardId={card.id} cardLabel={LABELS.get(card.id) ?? card.name} listings={market.listings} open={market.open} /> : <>
+            {tab === 'sale' ? <ForSale cardId={card.id} cardLabel={LABELS.get(card.id) ?? card.name} listings={market.listings} wanted={market.wanted} open={market.open} /> : <>
             {card.description && <p className="d-desc">{card.description}</p>}
             {card.artist && <p className="d-artist">Illustrated by <b>{card.artist}</b></p>}
             {(() => { const hs = hubsForCard(card, HUBS); return hs.length > 0 && <p className="d-hubs">{hs.map(h => <a key={h.path} href={ROOT + h.path}>{hubLabel(h)}</a>)}</p> })()}

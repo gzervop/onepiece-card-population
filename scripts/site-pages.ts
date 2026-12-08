@@ -311,14 +311,27 @@ function marketPage(): SitePage {
         <li><strong>If you both agree</strong>, we put you in touch, and you arrange payment and shipping directly with the seller.</li>
       </ol>
 
+      <h2 id="request">Requesting a card nobody is selling</h2>
+      <ol>
+        <li><strong>Open the card</strong>, go to the <strong>For sale</strong> tab and click <strong>“Request this card”</strong>.</li>
+        <li><strong>Say what you want</strong>: any condition, raw, or graded (with the lowest grade you'd take), and the most you'd pay, or leave it open to offers.</li>
+        <li><strong>Confirm your email.</strong> We check your request by hand and email you when it's live. Only your nickname, condition, budget and note are shown.</li>
+        <li><strong>A collector who has one clicks “I have one”</strong> and sends us their price. We pass it on to you, and if you both agree, we put you in touch.</li>
+      </ol>
+
+      <h2 id="events">Best: meet at a big event</h2>
+      <p>We recommend doing the deal in person at a big event, such as a Regionals, a Treasure Cup or another large tournament. You can check the card with your own eyes before any money changes hands. If you can't meet, pay with a method that protects buyers and ship with tracking.</p>
+
       <h2>Good to know</h2>
       <ul>
         <li>Every listing is checked by a person before it goes live, but we don't hold or inspect the cards. Look closely at the photo, and ask for more photos if you need them.</li>
-        <li>Pay with a method that protects buyers, and ship with tracking.</li>
         <li>Listings can't contain links, emails or phone numbers. Buyers and sellers reach each other through OPGrails until they agree.</li>
         <li>Contact details are only used for the listing or request, and are deleted 6 months after it ends.</li>
-        <li>Each seller can have up to 3 open listings at a time.</li>
+        <li>Each person can have up to 3 open listings and 3 open requests at a time. Requests stay up for 60 days.</li>
       </ul>
+      <h2 id="responsibility">Our responsibility</h2>
+      <p>OPGrails only puts buyers and sellers in touch. We are not part of any sale, and we take no responsibility for deals made between users. That covers the price, payment, shipping and delivery, the condition or authenticity of a card, and any dispute, loss or damage. Listings and requests are written by users: we check them before they go live, but we can't guarantee they are accurate. Buyers and sellers deal with each other at their own risk.</p>
+
       <p>Questions? Write to <a href="mailto:info@opgrails.com">info@opgrails.com</a>.</p>
       <p><a href="${up}">Browse all prize cards</a></p>
       </article>`,

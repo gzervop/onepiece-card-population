@@ -5,6 +5,8 @@
 //          GET  /api/confirm?token=...    the link in the seller's email; moves the listing to review
 //          GET  /photos/<key>             photo of a live listing
 //          POST /api/inquiries            a buyer asks for a quote on a live listing (Turnstile checked)
+//          POST /api/wanted               a buyer asks for a card ("wanted" request; email confirm + review, like listings)
+//          POST /api/offers               a seller answers a live wanted request ("I have one")
 //          GET|POST /reply?t=...          private reply page linked from emails sent in the control panel
 // Admin:   /admin/...                     control panel and its API, behind Cloudflare Access
 // Cron:    daily clean-up (expiry, unconfirmed listings, old contact details)
@@ -35,6 +37,8 @@ const MAX_PHOTO = 5 * 1024 * 1024
 const OPEN_PER_EMAIL = 3
 const SUBMITS_PER_HOUR = 5
 const QUOTES_PER_HOUR = 8
+const OPEN_WANTED_PER_EMAIL = 3
+const WANTED_STATUSES = ['unverified', 'pending', 'live', 'found', 'expired', 'rejected', 'removed']
 const INQUIRY_STATUSES = ['new', 'replied', 'closed', 'spam']
 /** Contact details are wiped this many days after a listing closes. */
 const KEEP_DAYS = 183
@@ -150,6 +154,20 @@ interface ListingRow {
   private_comments: string | null; admin_notes: string | null; status: Status; created_at: string; confirmed_at: string | null
   approved_at: string | null; expires_at: string | null; reject_reason: string | null; ip_hash: string | null; confirm_token: string | null
 }
+interface WantedRow {
+  id: string; card_id: string; condition: 'any' | 'raw' | 'graded'; grader: string | null; min_grade: string | null; max_price_cents: number | null; currency: string
+  note: string | null; buyer_name: string; buyer_email: string; buyer_phone: string | null; private_comments: string | null; admin_notes: string | null
+  status: string; reject_reason: string | null; confirm_token: string | null; ip_hash: string | null; created_at: string; confirmed_at: string | null; approved_at: string | null; expires_at: string | null
+}
+const publicWanted = (r: WantedRow) => ({
+  id: r.id, condition: r.condition, grader: r.grader, minGrade: r.min_grade, maxPrice: r.max_price_cents === null ? null : r.max_price_cents / 100,
+  currency: r.currency, note: r.note, buyer: r.buyer_name, postedAt: r.approved_at,
+})
+/** "PSA 9 or better", "Raw", "Any condition". */
+const wantedCondition = (r: Pick<WantedRow, 'condition' | 'grader' | 'min_grade'>) =>
+  r.condition === 'raw' ? 'Raw' : r.condition === 'graded' ? `${r.grader ?? 'Graded'}${r.min_grade ? ` ${r.min_grade} or better` : ''}` : 'Any condition'
+const centsText = (c: number | null, cur: string, none = 'Make an offer') => c === null ? none : `${(c / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })} ${cur}`
+
 const publicListing = (r: ListingRow, base: string) => ({
   id: r.id, cardId: r.card_id, photo: `${base}/photos/${r.photo_key}`, description: r.description, condition: r.condition,
   grader: r.grader, grade: r.grade, price: r.price_cents === null ? null : r.price_cents / 100, currency: r.currency,
@@ -161,7 +179,8 @@ async function listForCard(req: Request, env: Env) {
   const card = url.searchParams.get('card') ?? ''
   if (!/^[\w.-]{1,80}$/.test(card)) return json({ error: 'Unknown card' }, 400, cors(req, env))
   const { results } = await env.DB.prepare(`SELECT * FROM listings WHERE card_id = ? AND status = 'live' ORDER BY approved_at DESC LIMIT 50`).bind(card).all<ListingRow>()
-  return json({ listings: results.map(r => publicListing(r, url.origin)) }, 200, { ...cors(req, env), 'Cache-Control': 'public, max-age=60' })
+  const { results: wanted } = await env.DB.prepare(`SELECT * FROM wanted WHERE card_id = ? AND status = 'live' ORDER BY approved_at DESC LIMIT 50`).bind(card).all<WantedRow>()
+  return json({ listings: results.map(r => publicListing(r, url.origin)), wanted: wanted.map(publicWanted) }, 200, { ...cors(req, env), 'Cache-Control': 'public, max-age=60' })
 }
 
 async function submitListing(req: Request, env: Env, ctx: ExecutionContext) {
@@ -229,6 +248,18 @@ async function confirmListing(req: Request, env: Env, ctx: ExecutionContext) {
   const token = new URL(req.url).searchParams.get('token') ?? ''
   if (!/^[0-9a-f]{48}$/.test(token)) return page('Link not valid', '<p>This confirmation link is not valid.</p>', 400)
   const row = await env.DB.prepare(`SELECT * FROM listings WHERE confirm_token = ?`).bind(token).first<ListingRow>()
+  if (!row) {
+    const w = await env.DB.prepare(`SELECT * FROM wanted WHERE confirm_token = ?`).bind(token).first<WantedRow>()
+    if (w) {
+      if (w.status === 'unverified') {
+        await env.DB.prepare(`UPDATE wanted SET status = 'pending', confirmed_at = ? WHERE id = ?`).bind(now(), w.id).run()
+        const label = (await cardList(env))?.get(w.card_id)?.label ?? w.card_id
+        ctx.waitUntil(sendMail(env, env.ALERT_EMAIL, `New card request to review: ${label}`,
+          `<p><b>${esc(w.buyer_name)}</b> (${esc(w.buyer_email)}) wants <b>${esc(label)}</b>: ${esc(wantedCondition(w))}, ${esc(centsText(w.max_price_cents, w.currency, 'no price given'))}.</p>${w.note ? `<p>${esc(w.note)}</p>` : ''}<p><a href="${new URL(req.url).origin}/admin/#wanted">Open the wanted requests</a></p>`))
+      }
+      return page('Thanks, your request is waiting for review', `<p>We check every request by hand, usually within a day, and email you when it's live. When a seller has one, we'll get in touch.</p><p><a href="${esc(env.SITE_URL)}">Back to OPGrails</a></p>`)
+    }
+  }
   if (!row) return page('Link not valid', '<p>This link has expired or was already used. You can list your card again from its page on OPGrails.</p>', 404)
   if (row.status === 'unverified') {
     await env.DB.prepare(`UPDATE listings SET status = 'pending', confirmed_at = ? WHERE id = ?`).bind(now(), row.id).run()
@@ -273,8 +304,8 @@ async function submitInquiry(req: Request, env: Env, ctx: ExecutionContext) {
   if ((recent?.n ?? 0) >= QUOTES_PER_HOUR) return bad('Too many requests in a short time. Please try again in an hour.', 429)
 
   const id = randomId(8)
-  await env.DB.prepare(`INSERT INTO inquiries (id, listing_id, buyer_name, buyer_email, buyer_phone, message, offer_cents, status, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)`)
-    .bind(id, listingId, name, email, phone || null, message, offer === null ? null : Math.round(offer * 100), ip, now()).run()
+  await env.DB.prepare(`INSERT INTO inquiries (id, kind, listing_id, buyer_name, buyer_email, buyer_phone, message, offer_cents, currency, status, ip_hash, created_at) VALUES (?, 'quote', ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)`)
+    .bind(id, listingId, name, email, phone || null, message, offer === null ? null : Math.round(offer * 100), row.currency, ip, now()).run()
 
   const card = (await cardList(env))?.get(row.card_id)
   const label = card?.label ?? row.card_id
@@ -291,6 +322,142 @@ async function submitInquiry(req: Request, env: Env, ctx: ExecutionContext) {
   return json({ ok: true }, 200, h)
 }
 
+/** Shared checks for the public forms: origin, Turnstile, block list. Returns the parsed form or an error response. */
+async function publicForm(req: Request, env: Env): Promise<{ form: FormData; ip: string; h: Record<string, string> } | Response> {
+  const h = cors(req, env)
+  if (!h['Access-Control-Allow-Origin']) return json({ error: 'Not allowed from this site' }, 403, h)
+  let form: FormData
+  try { form = await req.formData() } catch { return json({ error: 'Could not read the form' }, 400, h) }
+  if (!(await turnstileOk(clean(form.get('cf-turnstile-response'), 2048), req, env))) return json({ error: 'The spam check failed. Please try again.' }, 400, h)
+  return { form, ip: await ipHash(req, env), h }
+}
+
+async function submitWanted(req: Request, env: Env, ctx: ExecutionContext) {
+  const pf = await publicForm(req, env)
+  if (pf instanceof Response) return pf
+  const { form, ip, h } = pf
+  const bad = (error: string, status = 400) => json({ error }, status, h)
+  const cardId = clean(form.get('cardId'), 80)
+  const condition = (['any', 'raw', 'graded'] as const).find(c => c === clean(form.get('condition'), 10)) ?? 'any'
+  const graderRaw = condition === 'graded' ? clean(form.get('grader'), 20) : ''
+  const grader = graderRaw && graderRaw !== 'Any' ? graderRaw : ''
+  const minGrade = condition === 'graded' ? clean(form.get('minGrade'), 10) : ''
+  const priceRaw = clean(form.get('maxPrice'), 12).replace(',', '.')
+  const currency = clean(form.get('currency'), 3).toUpperCase() || 'EUR'
+  const note = cleanText(form.get('note'), 200)
+  const name = clean(form.get('name'), 40)
+  const email = clean(form.get('email'), 120).toLowerCase()
+  const phone = clean(form.get('phone'), 30)
+  const comments = cleanText(form.get('comments'), 1000)
+
+  if (!/^[\w.-]{1,80}$/.test(cardId)) return bad('Unknown card')
+  const cards = await cardList(env)
+  if (cards && !cards.has(cardId)) return bad('Unknown card')
+  if (grader && !GRADERS.includes(grader)) return bad('Please pick the grading company.')
+  if (minGrade && !/^[\w. +-]{1,10}$/.test(minGrade)) return bad('Please enter a grade like 9 or 10.')
+  const price = priceRaw ? Number(priceRaw) : null
+  if (price !== null && (!Number.isFinite(price) || price <= 0 || price > 10_000_000)) return bad('Please enter your budget as a number, or leave it empty.')
+  if (!CURRENCIES.includes(currency)) return bad('Unknown currency')
+  if (hasContact(note) || hasContact(name)) return bad('Please leave links, emails and phone numbers out of the public text. Put them in the private fields instead.')
+  if (name.length < 2) return bad('Please enter a name or nickname to show on the request.')
+  if (!EMAIL_RE.test(email)) return bad('Please enter a valid email address.')
+  if (phone && !/^[+\d][\d\s().-]{5,28}$/.test(phone)) return bad('Please enter a valid phone number, or leave it empty.')
+  if (form.get('consent') !== 'yes') return bad('Please accept the terms to post your request.')
+
+  const blocked = await env.DB.prepare(`SELECT 1 FROM blocked WHERE value IN (?, ?)`).bind(email, ip).first()
+  if (blocked) return bad('We can’t take requests from this address. Contact info@opgrails.com if you think this is a mistake.', 403)
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString()
+  const recent = await env.DB.prepare(`SELECT COUNT(*) AS n FROM wanted WHERE ip_hash = ? AND created_at > ?`).bind(ip, hourAgo).first<{ n: number }>()
+  if ((recent?.n ?? 0) >= SUBMITS_PER_HOUR) return bad('Too many requests in a short time. Please try again in an hour.', 429)
+  const open = await env.DB.prepare(`SELECT COUNT(*) AS n FROM wanted WHERE buyer_email = ? AND status IN ('unverified', 'pending', 'live')`).bind(email).first<{ n: number }>()
+  if ((open?.n ?? 0) >= OPEN_WANTED_PER_EMAIL) return bad(`You already have ${OPEN_WANTED_PER_EMAIL} open requests. Wait until one is found or ends, or contact info@opgrails.com.`, 429)
+
+  const id = randomId(8)
+  const token = randomId(24)
+  await env.DB.prepare(`INSERT INTO wanted (id, card_id, condition, grader, min_grade, max_price_cents, currency, note, buyer_name, buyer_email, buyer_phone, private_comments, status, confirm_token, ip_hash, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'unverified', ?, ?, ?)`)
+    .bind(id, cardId, condition, grader || null, minGrade || null, price === null ? null : Math.round(price * 100), currency, note || null, name, email, phone || null, comments || null, token, ip, now()).run()
+  const label = cards?.get(cardId)?.label ?? cardId
+  const link = `${new URL(req.url).origin}/api/confirm?token=${token}`
+  ctx.waitUntil(sendMail(env, email, 'Confirm your OPGrails card request',
+    `<p>Hi ${esc(name)},</p><p>Thanks for asking for <b>${esc(label)}</b> on OPGrails. Please confirm your email so we can review your request:</p><p><a href="${link}">Confirm my request</a></p><p>We check every request by hand and email you when it's live. If you didn't do this, ignore this email and the request is deleted in 2 days.</p><p>OPGrails</p>`))
+  return json({ ok: true }, 200, h)
+}
+
+async function submitOffer(req: Request, env: Env, ctx: ExecutionContext) {
+  const pf = await publicForm(req, env)
+  if (pf instanceof Response) return pf
+  const { form, ip, h } = pf
+  const bad = (error: string, status = 400) => json({ error }, status, h)
+  const wantedId = clean(form.get('wantedId'), 16)
+  const name = clean(form.get('name'), 60)
+  const email = clean(form.get('email'), 120).toLowerCase()
+  const phone = clean(form.get('phone'), 30)
+  const message = cleanText(form.get('message'), 1500)
+  const priceRaw = clean(form.get('price'), 12).replace(',', '.')
+
+  if (!/^[0-9a-f]{16}$/.test(wantedId)) return bad('Unknown request')
+  const w = await env.DB.prepare(`SELECT * FROM wanted WHERE id = ?`).bind(wantedId).first<WantedRow>()
+  if (!w || w.status !== 'live') return bad('This request is no longer open.', 404)
+  if (name.length < 2) return bad('Please enter your name.')
+  if (!EMAIL_RE.test(email)) return bad('Please enter a valid email address.')
+  if (phone && !/^[+\d][\d\s().-]{5,28}$/.test(phone)) return bad('Please enter a valid phone number, or leave it empty.')
+  if (message.length < 5) return bad('Please describe your copy in a few words.')
+  const price = priceRaw ? Number(priceRaw) : null
+  if (price !== null && (!Number.isFinite(price) || price <= 0 || price > 10_000_000)) return bad('Please enter your price as a number, or leave it empty.')
+
+  const blocked = await env.DB.prepare(`SELECT 1 FROM blocked WHERE value IN (?, ?)`).bind(email, ip).first()
+  if (blocked) return bad('We can’t take messages from this address. Contact info@opgrails.com if you think this is a mistake.', 403)
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString()
+  const recent = await env.DB.prepare(`SELECT COUNT(*) AS n FROM inquiries WHERE ip_hash = ? AND created_at > ?`).bind(ip, hourAgo).first<{ n: number }>()
+  if ((recent?.n ?? 0) >= QUOTES_PER_HOUR) return bad('Too many messages in a short time. Please try again in an hour.', 429)
+
+  const id = randomId(8)
+  await env.DB.prepare(`INSERT INTO inquiries (id, kind, wanted_id, buyer_name, buyer_email, buyer_phone, message, offer_cents, currency, status, ip_hash, created_at) VALUES (?, 'offer', ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)`)
+    .bind(id, wantedId, name, email, phone || null, message, price === null ? null : Math.round(price * 100), w.currency, ip, now()).run()
+  const card = (await cardList(env))?.get(w.card_id)
+  const label = card?.label ?? w.card_id
+  const origin = new URL(req.url).origin
+  ctx.waitUntil(sendMail(env, env.ALERT_EMAIL, `A seller has one: ${label}`,
+    `<p><b>${esc(name)}</b> (${esc(email)}${phone ? `, ${esc(phone)}` : ''}) has <b>${esc(label)}</b> for the request from ${esc(w.buyer_name)} (${esc(wantedCondition(w))}, ${esc(centsText(w.max_price_cents, w.currency, 'no budget given'))}).</p>
+<p>Their price: ${esc(centsText(price === null ? null : Math.round(price * 100), w.currency, '—'))}</p><p style="white-space:pre-wrap;background:#f6f7f9;padding:8px 10px">${esc(message)}</p>
+<p>Buyer: ${esc(w.buyer_name)} (${esc(w.buyer_email)}${w.buyer_phone ? `, ${esc(w.buyer_phone)}` : ''})</p>
+<p>Reply to this email to answer the seller. <a href="${origin}/admin/#quotes">Open the inbox</a></p>`, email))
+  ctx.waitUntil(sendMail(env, email, `We got your message about ${label}`,
+    `<p>Hi ${esc(name)},</p><p>Thanks for answering the request for <b>${esc(label)}</b>${card ? ` (<a href="${esc(card.url)}">see the card</a>)` : ''}. We'll pass it on to the buyer and get back to you, usually within a day or two.</p><p>Your message:</p><p style="white-space:pre-wrap">${esc(message)}</p><p>OPGrails</p>`, env.ALERT_EMAIL))
+  return json({ ok: true }, 200, h)
+}
+
+/**
+ * One inquiry with both sides resolved. For a quote the sender is the buyer and the seller comes from the listing;
+ * for an offer the sender is the seller and the buyer comes from the wanted request.
+ */
+const INQ_SELECT = `SELECT i.*, l.card_id AS l_card, l.photo_key, l.price_cents AS l_price, l.status AS listing_status, l.seller_name AS l_name, l.seller_email AS l_email, l.seller_phone AS l_phone,
+  w.card_id AS w_card, w.status AS wanted_status, w.max_price_cents AS w_price, w.condition AS w_condition, w.grader AS w_grader, w.min_grade AS w_min_grade, w.note AS w_note,
+  w.buyer_name AS w_name, w.buyer_email AS w_email, w.buyer_phone AS w_phone
+  FROM inquiries i LEFT JOIN listings l ON l.id = i.listing_id LEFT JOIN wanted w ON w.id = i.wanted_id`
+type Party = { name: string; email: string; phone: string | null }
+function sides(r: Record<string, unknown>) {
+  const sender: Party = { name: r.buyer_name as string, email: r.buyer_email as string, phone: r.buyer_phone as string | null }
+  const offer = r.kind === 'offer'
+  const other: Party = offer ? { name: r.w_name as string, email: r.w_email as string, phone: r.w_phone as string | null } : { name: r.l_name as string, email: r.l_email as string, phone: r.l_phone as string | null }
+  const buyer = offer ? other : sender, seller = offer ? sender : other
+  return {
+    id: r.id as string, kind: (offer ? 'offer' : 'quote') as 'offer' | 'quote', status: r.status as string, card_id: (offer ? r.w_card : r.l_card) as string,
+    message: r.message as string, offer_cents: r.offer_cents as number | null, currency: (r.currency as string | null) ?? 'EUR', admin_notes: r.admin_notes as string | null, created_at: r.created_at as string,
+    listing_id: r.listing_id as string | null, photo_key: r.photo_key as string | null, listing_status: r.listing_status as string | null,
+    wanted_id: r.wanted_id as string | null, wanted_status: r.wanted_status as string | null,
+    wanted_text: offer ? `${wantedCondition({ condition: r.w_condition as WantedRow['condition'], grader: r.w_grader as string | null, min_grade: r.w_min_grade as string | null })}, ${centsText(r.w_price as number | null, (r.currency as string) ?? 'EUR', 'no budget given')}` : null,
+    price_cents: (offer ? r.w_price : r.l_price) as number | null,
+    buyer_name: buyer.name, buyer_email: buyer.email, buyer_phone: buyer.phone, seller_name: seller.name, seller_email: seller.email, seller_phone: seller.phone,
+  }
+}
+type Sides = ReturnType<typeof sides>
+async function inquiry(env: Env, id: string): Promise<Sides | null> {
+  const r = await env.DB.prepare(`${INQ_SELECT} WHERE i.id = ?`).bind(id).first<Record<string, unknown>>()
+  return r ? sides(r) : null
+}
+
 interface MessageRow { id: number; inquiry_id: string; to_role: string; to_email: string; subject: string; body: string; created_at: string; reply_token: string | null }
 
 /** The private reply page behind the "Reply here" link in emails sent from the control panel. */
@@ -302,7 +469,7 @@ async function replyPage(req: Request, env: Env, ctx: ExecutionContext) {
   if (!/^[0-9a-f]{48}$/.test(token)) return gone()
   const m = await env.DB.prepare(`SELECT * FROM messages WHERE reply_token = ? AND direction = 'out'`).bind(token).first<MessageRow>()
   if (!m || m.created_at < addDays(now(), -REPLY_DAYS)) return gone()
-  const inq = await env.DB.prepare(`SELECT i.status, l.card_id FROM inquiries i JOIN listings l ON l.id = i.listing_id WHERE i.id = ?`).bind(m.inquiry_id).first<{ status: string; card_id: string }>()
+  const inq = await inquiry(env, m.inquiry_id)
   if (!inq) return gone()
   const label = (await cardList(env))?.get(inq.card_id)?.label ?? inq.card_id
   const quote = `<div style="background:#f6f7f9;border-left:3px solid #b8860b;padding:8px 12px;margin:12px 0;white-space:pre-wrap;font-size:14px">${esc(m.body)}</div>`
@@ -359,14 +526,23 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
   if (req.method === 'GET' && path === 'inquiries') {
     const status = url.searchParams.get('status') ?? 'open'
     const where = status === 'all' ? '' : status === 'open' ? `WHERE i.status IN ('new', 'replied')` : 'WHERE i.status = ?'
-    const stmt = env.DB.prepare(`SELECT i.*, l.card_id, l.photo_key, l.price_cents, l.currency, l.condition, l.grader, l.grade, l.status AS listing_status,
-      l.seller_name, l.seller_email, l.seller_phone FROM inquiries i JOIN listings l ON l.id = i.listing_id ${where} ORDER BY i.created_at DESC LIMIT 200`)
-    const { results } = await (status === 'all' || status === 'open' ? stmt : stmt.bind(status)).all()
-    const ids = results.map(r => (r as { id: string }).id)
+    const stmt = env.DB.prepare(`${INQ_SELECT} ${where} ORDER BY i.created_at DESC LIMIT 200`)
+    const results: (Sides & { messages?: unknown[] })[] = (await (status === 'all' || status === 'open' ? stmt : stmt.bind(status)).all<Record<string, unknown>>()).results.map(sides)
+    const ids = results.map(r => r.id)
     const msgs = ids.length ? (await env.DB.prepare(`SELECT id, inquiry_id, to_role, to_email, subject, body, admin_email, ok, created_at, direction FROM messages WHERE inquiry_id IN (${ids.map(() => '?').join(',')}) ORDER BY created_at`).bind(...ids).all()).results : []
-    for (const r of results as Record<string, unknown>[]) r.messages = msgs.filter(m => (m as { inquiry_id: string }).inquiry_id === r.id)
+    for (const r of results) r.messages = msgs.filter(m => (m as { inquiry_id: string }).inquiry_id === r.id)
     const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM inquiries GROUP BY status`).all<{ status: string; n: number }>()
     return json({ inquiries: results, counts: Object.fromEntries(counts.results.map(r => [r.status, r.n])) })
+  }
+  if (req.method === 'GET' && path === 'wanted') {
+    const status = url.searchParams.get('status') ?? 'pending'
+    const where = status === 'all' ? '' : status === 'closed' ? `WHERE w.status IN ('found', 'expired', 'rejected', 'removed')` : 'WHERE w.status = ?'
+    const stmt = env.DB.prepare(`SELECT w.*, (SELECT COUNT(*) FROM inquiries i WHERE i.wanted_id = w.id) AS offers,
+      (SELECT COUNT(*) FROM listings l WHERE l.card_id = w.card_id AND l.status = 'live') AS live_listings
+      FROM wanted w ${where} ORDER BY ${status === 'pending' ? 'w.confirmed_at ASC' : 'w.created_at DESC'} LIMIT 200`)
+    const { results } = await (status === 'all' || status === 'closed' ? stmt : stmt.bind(status)).all()
+    const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM wanted GROUP BY status`).all<{ status: string; n: number }>()
+    return json({ wanted: results, counts: Object.fromEntries(counts.results.map(r => [r.status, r.n])) })
   }
   if (req.method === 'GET' && path === 'log') {
     const { results } = await env.DB.prepare(`SELECT * FROM admin_log ORDER BY id DESC LIMIT 200`).all()
@@ -391,8 +567,7 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     const subject = String(body.subject ?? '').replace(/\s+/g, ' ').trim().slice(0, 200)
     const text = String(body.body ?? '').replace(/\r/g, '').trim().slice(0, 5000)
     if (!subject || text.length < 2) return json({ error: 'Please write a subject and a message' }, 400)
-    const q = await env.DB.prepare(`SELECT i.*, l.seller_email, l.seller_name FROM inquiries i JOIN listings l ON l.id = i.listing_id WHERE i.id = ?`).bind(e[1])
-      .first<{ status: string; buyer_email: string; seller_email: string }>()
+    const q = await inquiry(env, e[1])
     if (!q) return json({ error: 'Request not found' }, 404)
     const address = to === 'seller' ? q.seller_email : q.buyer_email
     if (!EMAIL_RE.test(address)) return json({ error: 'That email address was deleted' }, 400)
@@ -405,8 +580,53 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     await env.DB.prepare(`INSERT INTO messages (inquiry_id, to_role, to_email, subject, body, admin_email, ok, created_at, direction, reply_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'out', ?)`)
       .bind(e[1], to, address, subject, text, admin, ok ? 1 : 0, now(), ok ? token : null).run()
     if (!ok) return json({ error: 'The mail service refused this email. Please try again in a minute.' }, 502)
-    if (to === 'buyer' && q.status === 'new') await env.DB.prepare(`UPDATE inquiries SET status = 'replied' WHERE id = ?`).bind(e[1]).run()
+    // Answering whoever wrote in moves a new request to replied.
+    if ((to === 'buyer') === (q.kind === 'quote') && q.status === 'new') await env.DB.prepare(`UPDATE inquiries SET status = 'replied' WHERE id = ?`).bind(e[1]).run()
     await log(env, admin, `email ${to}`, e[1], { subject })
+    return json({ ok: true })
+  }
+
+  const wm = path.match(/^wanted\/([0-9a-f]{16})\/(approve|reject|update)$/)
+  if (wm) {
+    const [, id, action] = wm
+    const w = await env.DB.prepare(`SELECT * FROM wanted WHERE id = ?`).bind(id).first<WantedRow>()
+    if (!w) return json({ error: 'Request not found' }, 404)
+    const card = (await cardList(env))?.get(w.card_id)
+    const label = card?.label ?? w.card_id
+    if (action === 'approve') {
+      if (!['pending', 'rejected', 'removed', 'expired', 'found'].includes(w.status)) return json({ error: `Can't approve a request that is ${w.status}` }, 400)
+      const t = now()
+      await env.DB.prepare(`UPDATE wanted SET status = 'live', approved_at = ?, expires_at = ?, reject_reason = NULL WHERE id = ?`).bind(t, addDays(t, Number(env.LISTING_DAYS) || 60), id).run()
+      await log(env, admin, 'approve wanted', id)
+      if (w.status === 'pending') ctx.waitUntil(sendMail(env, w.buyer_email, 'Your OPGrails card request is live',
+        `<p>Hi ${esc(w.buyer_name)},</p><p>Your request for <b>${esc(label)}</b> is now live${card ? ` on <a href="${esc(card.url)}">its card page</a>` : ''}. When a seller has one, we'll get in touch with you.</p><p>It stays up for ${Number(env.LISTING_DAYS) || 60} days. Reply to this email if you find the card elsewhere or want to change it.</p><p>OPGrails</p>`, env.ALERT_EMAIL))
+      return json({ ok: true })
+    }
+    if (action === 'reject') {
+      const reason = String(body.reason ?? '').trim().slice(0, 500)
+      if (!reason) return json({ error: 'Please give a reason' }, 400)
+      await env.DB.prepare(`UPDATE wanted SET status = 'rejected', reject_reason = ? WHERE id = ?`).bind(reason, id).run()
+      await log(env, admin, 'reject wanted', id, { reason })
+      if (body.notify !== false) ctx.waitUntil(sendMail(env, w.buyer_email, 'About your OPGrails card request',
+        `<p>Hi ${esc(w.buyer_name)},</p><p>We couldn't publish your request for <b>${esc(label)}</b>:</p><p>${esc(reason)}</p><p>You're welcome to post it again from the card's page. Reply to this email with any questions.</p><p>OPGrails</p>`, env.ALERT_EMAIL))
+      return json({ ok: true })
+    }
+    const sets: string[] = [], vals: unknown[] = [], changed: Record<string, unknown> = {}
+    const put = (col: string, v: unknown) => { sets.push(`${col} = ?`); vals.push(v); changed[col] = v }
+    if (typeof body.note === 'string') put('note', body.note.trim().slice(0, 200) || null)
+    if (typeof body.buyer_name === 'string') put('buyer_name', body.buyer_name.trim().slice(0, 40))
+    if (typeof body.admin_notes === 'string') put('admin_notes', body.admin_notes.slice(0, 2000))
+    if (body.max_price !== undefined) {
+      const p = body.max_price === null || body.max_price === '' ? null : Number(body.max_price)
+      if (p !== null && (!Number.isFinite(p) || p <= 0)) return json({ error: 'Bad price' }, 400)
+      put('max_price_cents', p === null ? null : Math.round(p * 100))
+    }
+    if (typeof body.currency === 'string') { if (!CURRENCIES.includes(body.currency)) return json({ error: 'Bad currency' }, 400); put('currency', body.currency) }
+    if (typeof body.status === 'string') { if (!WANTED_STATUSES.includes(body.status) || body.status === 'unverified') return json({ error: 'Bad status' }, 400); put('status', body.status) }
+    if (typeof body.extend_days === 'number' && body.extend_days > 0 && body.extend_days <= 365) put('expires_at', addDays(w.expires_at && w.expires_at > now() ? w.expires_at : now(), body.extend_days))
+    if (!sets.length) return json({ error: 'Nothing to change' }, 400)
+    await env.DB.prepare(`UPDATE wanted SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, id).run()
+    await log(env, admin, 'update wanted', id, changed)
     return json({ ok: true })
   }
 
@@ -484,6 +704,10 @@ async function cleanUp(env: Env) {
     WHERE status IN ('sold', 'expired', 'rejected', 'removed') AND seller_email != 'deleted' AND COALESCE(expires_at, created_at) < ?`).bind(addDays(t, -KEEP_DAYS)).run()
   await env.DB.prepare(`UPDATE inquiries SET buyer_email = 'deleted', buyer_phone = NULL, ip_hash = NULL
     WHERE buyer_email != 'deleted' AND created_at < ?`).bind(addDays(t, -KEEP_DAYS)).run()
+  await env.DB.prepare(`UPDATE wanted SET status = 'expired' WHERE status = 'live' AND expires_at < ?`).bind(t).run()
+  await env.DB.prepare(`DELETE FROM wanted WHERE status = 'unverified' AND created_at < ?`).bind(addDays(t, -2)).run()
+  await env.DB.prepare(`UPDATE wanted SET buyer_email = 'deleted', buyer_phone = NULL, private_comments = NULL, ip_hash = NULL, confirm_token = NULL
+    WHERE status IN ('found', 'expired', 'rejected', 'removed') AND buyer_email != 'deleted' AND COALESCE(expires_at, created_at) < ?`).bind(addDays(t, -KEEP_DAYS)).run()
   await env.DB.prepare(`UPDATE messages SET to_email = 'deleted' WHERE to_email != 'deleted' AND created_at < ?`).bind(addDays(t, -KEEP_DAYS)).run()
 }
 
@@ -498,6 +722,8 @@ export default {
       if (path === '/api/listings' && req.method === 'GET') return await listForCard(req, env)
       if (path === '/api/listings' && req.method === 'POST') return await submitListing(req, env, ctx)
       if (path === '/api/inquiries' && req.method === 'POST') return await submitInquiry(req, env, ctx)
+      if (path === '/api/wanted' && req.method === 'POST') return await submitWanted(req, env, ctx)
+      if (path === '/api/offers' && req.method === 'POST') return await submitOffer(req, env, ctx)
       if (path === '/reply' && (req.method === 'GET' || req.method === 'POST')) return await replyPage(req, env, ctx)
       if (path === '/api/confirm' && req.method === 'GET') return await confirmListing(req, env, ctx)
       if (path.startsWith('/photos/') && req.method === 'GET') return await servePhoto(path.slice(8), env, false)

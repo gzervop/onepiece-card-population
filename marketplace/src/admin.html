@@ -54,7 +54,7 @@
 <nav id="tabs"></nav>
 <main id="main"><p class="empty">Loading…</p></main>
 <script>
-const TABS = [['pending', 'Review queue'], ['quotes', 'Quote requests'], ['live', 'Live'], ['sold', 'Sold'], ['expired', 'Expired'], ['rejected', 'Rejected'], ['removed', 'Taken down'], ['unverified', 'Email not confirmed'], ['all', 'All'], ['log', 'Activity log']]
+const TABS = [['pending', 'Review queue'], ['quotes', 'Quote requests'], ['wanted', 'Wanted'], ['live', 'Live'], ['sold', 'Sold'], ['expired', 'Expired'], ['rejected', 'Rejected'], ['removed', 'Taken down'], ['unverified', 'Email not confirmed'], ['all', 'All'], ['log', 'Activity log']]
 const REASONS = [
   'The photo doesn’t show the card clearly. Please send a sharp photo of the front.',
   'The photo doesn’t match this exact version of the card (stamp, set or variant).',
@@ -62,7 +62,7 @@ const REASONS = [
   'The price looks far off for this card. Please check it and list again.',
   'The description contained contact details or links.',
 ]
-let tab = location.hash.slice(1) || 'pending', cards = new Map(), counts = {}, quoteCounts = {}, quoteFilter = 'open'
+let tab = location.hash.slice(1) || 'pending', cards = new Map(), counts = {}, quoteCounts = {}, quoteFilter = 'open', wantedCounts = {}, wantedFilter = 'pending'
 const $ = (s, el = document) => el.querySelector(s)
 const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v) } for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : String(k)); return e }
 const date = s => s ? new Date(s).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'
@@ -135,27 +135,34 @@ function item(r) {
       h('div', { class: 'actions' }, actions)))
 }
 
+const cents = (c, cur, none) => c === null || c === undefined ? none : `${(c / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })} ${cur}`
 function quote(q) {
   const card = cards.get(q.card_id)
   const label = card ? card.label : q.card_id
   const btn = (text, cls, status, done) => h('button', { class: cls, on: { click: () => act(`inquiries/${q.id}/update`, { status }, done) } }, text)
-  const listed = q.price_cents === null ? 'Price on request' : `${(q.price_cents / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })} ${q.currency}`
+  const offer = q.kind === 'offer'
+  // Whoever wrote in: the buyer for a quote, the seller for an offer on a wanted request.
+  const [sender, other] = offer ? ['seller', 'buyer'] : ['buyer', 'seller']
   const actions = []
-  if (q.buyer_email !== 'deleted') actions.push(h('button', { class: 'primary', on: { click: () => emailDialog(q, 'buyer', label) } }, 'Email the buyer…'))
-  if (q.seller_email !== 'deleted') actions.push(h('button', { on: { click: () => emailDialog(q, 'seller', label) } }, 'Inform seller…'))
+  if (q[`${sender}_email`] !== 'deleted') actions.push(h('button', { class: 'primary', on: { click: () => emailDialog(q, sender, label) } }, `Email the ${sender}…`))
+  if (q[`${other}_email`] !== 'deleted') actions.push(h('button', { on: { click: () => emailDialog(q, other, label) } }, `Inform ${other}…`))
   if (q.status === 'new') actions.push(btn('Mark replied', '', 'replied', 'Marked replied'))
   if (q.status === 'new' || q.status === 'replied') actions.push(btn('Close', '', 'closed', 'Closed'), btn('Spam', 'danger', 'spam', 'Marked spam'))
   else actions.push(btn('Reopen', '', 'replied', 'Reopened'))
-  if (q.status === 'spam' && q.buyer_email !== 'deleted') actions.push(h('button', { class: 'danger', on: { click: () => { if (confirm(`Block ${q.buyer_email}?`)) act('block', { value: q.buyer_email, reason: `quote ${q.id}` }, 'Blocked') } } }, 'Block this email'))
+  const from = q[`${sender}_email`]
+  if (q.status === 'spam' && from !== 'deleted') actions.push(h('button', { class: 'danger', on: { click: () => { if (confirm(`Block ${from}?`)) act('block', { value: from, reason: `${q.kind} ${q.id}` }, 'Blocked') } } }, 'Block this email'))
   const notes = h('textarea', { rows: 2, placeholder: 'Internal notes (only admins see these)' }); notes.value = q.admin_notes || ''
   notes.addEventListener('change', () => act(`inquiries/${q.id}/update`, { admin_notes: notes.value }, 'Notes saved'))
   return h('article', { class: 'item' },
-    h('div', { class: 'pics' },
-      h('a', { class: 'seller-photo', href: `/admin/photos/${q.photo_key}`, target: '_blank' }, h('figure', {}, h('img', { src: `/admin/photos/${q.photo_key}`, alt: 'Seller photo', loading: 'lazy' }), h('figcaption', {}, `Listing ${q.listing_id}`)))),
+    h('div', { class: 'pics' }, q.photo_key
+      ? h('a', { class: 'seller-photo', href: `/admin/photos/${q.photo_key}`, target: '_blank' }, h('figure', {}, h('img', { src: `/admin/photos/${q.photo_key}`, alt: 'Seller photo', loading: 'lazy' }), h('figcaption', {}, `Listing ${q.listing_id}`)))
+      : card && card.image ? h('figure', { class: 'seller-photo' }, h('img', { src: card.image, alt: 'Official image', loading: 'lazy', referrerpolicy: 'no-referrer' }), h('figcaption', {}, 'Official image')) : null),
     h('div', {},
       h('h2', {}, card ? h('a', { href: card.url, target: '_blank' }, label) : label),
-      h('div', { class: 'meta' }, h('span', { class: `badge ${q.status}` }, q.status), h('span', { class: `badge ${q.listing_status}` }, `listing ${q.listing_status}`), ` Asked ${date(q.created_at)} · listed at ${listed}`),
-      h('div', { class: 'price' }, q.offer_cents === null ? 'No offer given' : `Offer: ${(q.offer_cents / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })} ${q.currency}`),
+      h('div', { class: 'meta' }, h('span', { class: `badge ${q.status}` }, q.status),
+        offer ? [h('span', { class: 'badge kind' }, 'offer for a wanted request'), h('span', { class: `badge ${q.wanted_status}` }, `request ${q.wanted_status}`), ` Sent ${date(q.created_at)} · they want: ${q.wanted_text}`]
+          : [h('span', { class: `badge ${q.listing_status}` }, `listing ${q.listing_status}`), ` Asked ${date(q.created_at)} · listed at ${cents(q.price_cents, q.currency, 'Price on request')}`]),
+      h('div', { class: 'price' }, offer ? `Seller's price: ${cents(q.offer_cents, q.currency, 'not given')}` : q.offer_cents === null ? 'No offer given' : `Offer: ${cents(q.offer_cents, q.currency)}`),
       h('div', { class: 'desc' }, q.message),
       h('div', { class: 'private' }, h('h3', {}, 'Buyer'),
         h('dl', {},
@@ -177,16 +184,24 @@ function quote(q) {
 
 function emailDialog(q, to, label) {
   const name = to === 'buyer' ? q.buyer_name : q.seller_name
-  const offer = q.offer_cents === null ? '' : ` They offered ${(q.offer_cents / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })} ${q.currency}.`
+  const isOffer = q.kind === 'offer'
+  const toSender = (to === 'buyer') !== isOffer
+  const amount = q.offer_cents === null ? '' : isOffer ? ` Their price: ${cents(q.offer_cents, q.currency)}.` : ` They offered ${cents(q.offer_cents, q.currency)}.`
   const subj = h('input', { maxlength: 200 })
-  subj.value = to === 'buyer' ? `Your request about ${label}` : `A buyer is interested in your ${label}`
   const body = h('textarea', { rows: 10, maxlength: 5000 })
-  body.value = to === 'buyer'
-    ? `Hi ${name},\n\nThanks for your interest in the ${label}.\n\n\n\nBest,\nOPGrails\n\n---\nYour message:\n${q.message}`
-    : `Hi ${name},\n\nA buyer is interested in your ${label} listed on OPGrails.${offer}\n\nTheir message:\n"${q.message}"\n\nIs the card still available? Just reply to this email and we'll take it from there.\n\nBest,\nOPGrails`
-  const box = h('div', { style: 'width:min(640px,94vw)' }, h('b', {}, `${to === 'buyer' ? 'Email the buyer' : 'Inform the seller'}: ${name} <${to === 'buyer' ? q.buyer_email : q.seller_email}>`),
+  if (toSender) {
+    subj.value = isOffer ? `About the ${label} you have` : `Your request about ${label}`
+    body.value = `Hi ${name},\n\nThanks for ${isOffer ? 'answering the request for' : 'your interest in'} the ${label}.\n\n\n\nBest,\nOPGrails\n\n---\nYour message:\n${q.message}`
+  } else if (isOffer) {
+    subj.value = `A seller has the ${label} you asked for`
+    body.value = `Hi ${name},\n\nGood news: a seller on OPGrails has the ${label} you asked for.${amount}\n\nTheir message:\n"${q.message}"\n\nAre you still interested? Just reply and we'll take it from there.\n\nBest,\nOPGrails`
+  } else {
+    subj.value = `A buyer is interested in your ${label}`
+    body.value = `Hi ${name},\n\nA buyer is interested in your ${label} listed on OPGrails.${amount}\n\nTheir message:\n"${q.message}"\n\nIs the card still available? Just reply to this email and we'll take it from there.\n\nBest,\nOPGrails`
+  }
+  const box = h('div', { style: 'width:min(640px,94vw)' }, h('b', {}, `${toSender ? `Email the ${to}` : `Inform the ${to}`}: ${name} <${to === 'buyer' ? q.buyer_email : q.seller_email}>`),
     h('label', {}, 'Subject', subj), h('label', {}, 'Message', body),
-    h('small', { style: 'color:var(--quiet)' }, to === 'seller' ? 'The buyer’s name and contact details are not included. The email has a private “Reply here” link; replies show up here.' : 'The email has a private “Reply here” link; replies show up here and are emailed to info@opgrails.com.'),
+    h('small', { style: 'color:var(--quiet)' }, !toSender ? 'The other side’s name and contact details are not included. The email has a private “Reply here” link; replies show up here.' : 'The email has a private “Reply here” link; replies show up here and are emailed to info@opgrails.com.'),
     h('div', { class: 'actions' },
       h('button', { class: 'primary', on: { click: async e => {
         e.target.disabled = true; e.target.textContent = 'Sending…'
@@ -198,9 +213,52 @@ function emailDialog(q, to, label) {
   document.body.append(d); body.focus(); body.setSelectionRange(body.value.indexOf('\n\n\n') + 2, body.value.indexOf('\n\n\n') + 2)
 }
 
+function wantedItem(w) {
+  const card = cards.get(w.card_id)
+  const label = card ? card.label : w.card_id
+  const btn = (text, cls, fn) => h('button', { class: cls, on: { click: fn } }, text)
+  const set = (status, done) => () => act(`wanted/${w.id}/update`, { status }, done)
+  const cond = w.condition === 'raw' ? 'Raw' : w.condition === 'graded' ? `${w.grader || 'Graded'}${w.min_grade ? ` ${w.min_grade} or better` : ''}` : 'Any condition'
+  const actions = []
+  if (w.status === 'pending') actions.push(btn('Approve', 'primary', () => act(`wanted/${w.id}/approve`, {}, 'Approved, now live')), btn('Reject…', 'danger', () => {
+    const txt = h('textarea', { rows: 3, placeholder: 'Reason sent to the buyer' })
+    const notify = h('input', { type: 'checkbox', checked: true, style: 'width:auto' })
+    ask('Reject this request', [txt, h('label', {}, notify, ' Email the buyer')], () => act(`wanted/${w.id}/reject`, { reason: txt.value, notify: notify.checked }, 'Rejected'))
+  }))
+  if (w.status === 'live') actions.push(btn('Mark found', 'primary', set('found', 'Marked found')), btn('Extend 30 days', '', () => act(`wanted/${w.id}/update`, { extend_days: 30 }, 'Extended')), btn('Take down', 'danger', set('removed', 'Taken down')))
+  if (['rejected', 'removed', 'expired', 'found'].includes(w.status)) actions.push(btn('Put live again', '', () => act(`wanted/${w.id}/approve`, {}, 'Live again')))
+  if (w.status !== 'unverified') actions.push(btn('Edit…', '', () => {
+    const n = h('textarea', { rows: 3, maxlength: 200 }); n.value = w.note || ''
+    const nm = h('input', { maxlength: 40 }); nm.value = w.buyer_name
+    const p = h('input', { inputmode: 'decimal', placeholder: 'Empty = make an offer' }); p.value = w.max_price_cents === null ? '' : w.max_price_cents / 100
+    ask('Edit public details', [h('label', {}, 'Note', n), h('label', {}, 'Name shown', nm), h('label', {}, `Budget (${w.currency})`, p)],
+      () => act(`wanted/${w.id}/update`, { note: n.value, buyer_name: nm.value, max_price: p.value.trim() === '' ? null : p.value.replace(',', '.') }, 'Saved'))
+  }))
+  if (w.buyer_email !== 'deleted') actions.push(btn('Block this email', 'danger', () => { if (confirm(`Block ${w.buyer_email}?`)) act('block', { value: w.buyer_email, reason: `wanted ${w.id}` }, 'Blocked') }))
+  const notes = h('textarea', { rows: 2, placeholder: 'Internal notes (only admins see these)' }); notes.value = w.admin_notes || ''
+  notes.addEventListener('change', () => act(`wanted/${w.id}/update`, { admin_notes: notes.value }, 'Notes saved'))
+  return h('article', { class: 'item' },
+    h('div', { class: 'pics' }, card && card.image ? h('figure', { class: 'seller-photo' }, h('img', { src: card.image, alt: 'Official image', loading: 'lazy', referrerpolicy: 'no-referrer' }), h('figcaption', {}, 'Official image')) : null),
+    h('div', {},
+      h('h2', {}, card ? h('a', { href: card.url, target: '_blank' }, label) : label),
+      h('div', { class: 'meta' }, h('span', { class: `badge ${w.status}` }, w.status), h('span', { class: 'badge' }, cond),
+        ` Posted ${date(w.created_at)} · confirmed ${date(w.confirmed_at)}`, w.expires_at ? ` · ends ${date(w.expires_at)}` : ''),
+      h('div', { class: 'price' }, `Budget: ${cents(w.max_price_cents, w.currency, 'make an offer')}`),
+      w.note ? h('div', { class: 'desc' }, w.note) : null,
+      h('div', {}, 'Shown as: ', h('b', {}, w.buyer_name), ` · ${w.offers} ${w.offers === 1 ? 'offer' : 'offers'} from sellers (in Quote requests) · ${w.live_listings} live ${w.live_listings === 1 ? 'listing' : 'listings'} of this card`),
+      h('div', { class: 'private' }, h('h3', {}, 'Private, only for us'),
+        h('dl', {},
+          h('dt', {}, 'Email'), h('dd', {}, w.buyer_email === 'deleted' ? 'deleted (older than 6 months)' : h('a', { href: `mailto:${w.buyer_email}` }, w.buyer_email)),
+          h('dt', {}, 'Phone'), h('dd', {}, w.buyer_phone || '—'),
+          h('dt', {}, 'Comments'), h('dd', {}, w.private_comments || '—'),
+          w.reject_reason ? [h('dt', {}, 'Rejected'), h('dd', {}, w.reject_reason)] : null)),
+      h('div', { class: 'notes' }, notes),
+      h('div', { class: 'actions' }, actions)))
+}
+
 function drawTabs() {
   $('#tabs').replaceChildren(...TABS.map(([k, t]) => {
-    const n = k === 'all' ? Object.values(counts).reduce((a, b) => a + b, 0) : k === 'quotes' ? (quoteCounts.new || 0) : counts[k]
+    const n = k === 'all' ? Object.values(counts).reduce((a, b) => a + b, 0) : k === 'quotes' ? (quoteCounts.new || 0) : k === 'wanted' ? (wantedCounts.pending || 0) : counts[k]
     return h('button', { class: k === tab ? 'on' : '', on: { click: () => { tab = k; location.hash = k; load() } } }, t, n !== undefined && k !== 'log' ? h('span', { class: 'n' }, n) : null)
   }))
 }
@@ -215,6 +273,14 @@ async function load() {
         log.map(l => h('tr', {}, h('td', {}, date(l.created_at)), h('td', {}, l.admin_email), h('td', {}, l.action), h('td', {}, l.target), h('td', {}, l.detail || '')))) : h('p', { class: 'empty' }, 'Nothing yet.'))
       return
     }
+    if (tab === 'wanted') {
+      const out = await api(`wanted?status=${wantedFilter}`)
+      wantedCounts = out.counts; drawTabs()
+      const sub = h('div', { class: 'sub' }, [['pending', 'To review'], ['live', 'Live'], ['closed', 'Closed'], ['unverified', 'Email not confirmed'], ['all', 'All']].map(([k, t]) =>
+        h('button', { class: k === wantedFilter ? 'on' : '', on: { click: () => { wantedFilter = k; load() } } }, t, k === 'pending' || k === 'live' ? ` ${out.counts[k] || 0}` : '')))
+      main.replaceChildren(sub, ...(out.wanted.length ? out.wanted.map(wantedItem) : [h('p', { class: 'empty' }, 'No card requests here.')]))
+      return
+    }
     if (tab === 'quotes') {
       const out = await api(`inquiries?status=${quoteFilter}`)
       quoteCounts = out.counts; drawTabs()
@@ -226,7 +292,7 @@ async function load() {
     }
     const out = await api(`listings?status=${tab}`)
     counts = out.counts; $('#who').textContent = out.admin
-    api('inquiries?status=new').then(q => { quoteCounts = q.counts; drawTabs() }).catch(() => drawTabs())
+    Promise.all([api('inquiries?status=new').then(q => { quoteCounts = q.counts }), api('wanted?status=pending').then(w => { wantedCounts = w.counts })]).catch(() => {}).finally(drawTabs)
     main.replaceChildren(...(out.listings.length ? out.listings.map(item) : [h('p', { class: 'empty' }, tab === 'pending' ? 'Nothing to review. 🎉' : 'Nothing here.')]))
   } catch (e) { main.replaceChildren(h('p', { class: 'empty' }, e.message)) }
 }
