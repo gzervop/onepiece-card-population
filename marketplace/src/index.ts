@@ -5,6 +5,7 @@
 //          GET  /api/confirm?token=...    the link in the seller's email; moves the listing to review
 //          GET  /photos/<key>             photo of a live listing
 //          POST /api/inquiries            a buyer asks for a quote on a live listing (Turnstile checked)
+//          GET|POST /reply?t=...          private reply page linked from emails sent in the control panel
 // Admin:   /admin/...                     control panel and its API, behind Cloudflare Access
 // Cron:    daily clean-up (expiry, unconfirmed listings, old contact details)
 import ADMIN_HTML from './admin.html'
@@ -37,6 +38,9 @@ const QUOTES_PER_HOUR = 8
 const INQUIRY_STATUSES = ['new', 'replied', 'closed', 'spam']
 /** Contact details are wiped this many days after a listing closes. */
 const KEEP_DAYS = 183
+/** A "Reply here" link works this long, for this many replies. */
+const REPLY_DAYS = 90
+const REPLIES_PER_LINK = 10
 
 // ---------- small helpers ----------
 
@@ -287,6 +291,42 @@ async function submitInquiry(req: Request, env: Env, ctx: ExecutionContext) {
   return json({ ok: true }, 200, h)
 }
 
+interface MessageRow { id: number; inquiry_id: string; to_role: string; to_email: string; subject: string; body: string; created_at: string; reply_token: string | null }
+
+/** The private reply page behind the "Reply here" link in emails sent from the control panel. */
+async function replyPage(req: Request, env: Env, ctx: ExecutionContext) {
+  const url = new URL(req.url)
+  const form = req.method === 'POST' ? await req.formData().catch(() => null) : null
+  const token = String(form?.get('t') ?? url.searchParams.get('t') ?? '')
+  const gone = () => page('Link not valid', `<p>This reply link has expired or is not valid. You can write to <a href="mailto:${esc(env.ALERT_EMAIL)}">${esc(env.ALERT_EMAIL)}</a> instead.</p>`, 404)
+  if (!/^[0-9a-f]{48}$/.test(token)) return gone()
+  const m = await env.DB.prepare(`SELECT * FROM messages WHERE reply_token = ? AND direction = 'out'`).bind(token).first<MessageRow>()
+  if (!m || m.created_at < addDays(now(), -REPLY_DAYS)) return gone()
+  const inq = await env.DB.prepare(`SELECT i.status, l.card_id FROM inquiries i JOIN listings l ON l.id = i.listing_id WHERE i.id = ?`).bind(m.inquiry_id).first<{ status: string; card_id: string }>()
+  if (!inq) return gone()
+  const label = (await cardList(env))?.get(inq.card_id)?.label ?? inq.card_id
+  const quote = `<div style="background:#f6f7f9;border-left:3px solid #b8860b;padding:8px 12px;margin:12px 0;white-space:pre-wrap;font-size:14px">${esc(m.body)}</div>`
+  const style = `<style>textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid #ccd;border-radius:6px;box-sizing:border-box}button{font:inherit;font-weight:600;background:#1f7a4d;color:#fff;border:0;border-radius:6px;padding:10px 18px;cursor:pointer;margin-top:10px}.err{color:#b3261e}</style>`
+  const formHtml = (err = '', value = '') => `${style}<p>About <b>${esc(label)}</b>. Our message to you:</p>${quote}
+<form method="post" action="/reply"><input type="hidden" name="t" value="${token}"><label for="r"><b>Your reply</b></label>
+<textarea id="r" name="reply" rows="7" maxlength="3000" required>${esc(value)}</textarea>${err ? `<p class="err">${esc(err)}</p>` : ''}<button>Send reply</button></form>
+<p style="color:#5f6675;font-size:13px">Your reply goes only to OPGrails.</p>`
+  if (req.method !== 'POST') return page('Reply to OPGrails', formHtml())
+
+  const text = String(form?.get('reply') ?? '').replace(/\r/g, '').trim().slice(0, 3000)
+  if (text.length < 2) return page('Reply to OPGrails', formHtml('Please write a reply.', text), 400)
+  const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM messages WHERE reply_token = ? AND direction = 'in'`).bind(token).first<{ n: number }>()
+  if ((n?.n ?? 0) >= REPLIES_PER_LINK) return page('Reply to OPGrails', `<p>This link has been used many times already. Please write to <a href="mailto:${esc(env.ALERT_EMAIL)}">${esc(env.ALERT_EMAIL)}</a>.</p>`, 429)
+  // Stored as an 'in' message on the same request, addressed by role (who replied) rather than by the link.
+  await env.DB.prepare(`INSERT INTO messages (inquiry_id, to_role, to_email, subject, body, admin_email, ok, created_at, direction, reply_token) VALUES (?, ?, ?, ?, ?, '', 1, ?, 'in', NULL)`)
+    .bind(m.inquiry_id, m.to_role, m.to_email, `Re: ${m.subject}`, text, now()).run()
+  await env.DB.prepare(`INSERT INTO admin_log (admin_email, action, target, detail, created_at) VALUES (?, ?, ?, ?, ?)`).bind(m.to_role, 'reply received', m.inquiry_id, JSON.stringify({ via: m.id }), now()).run()
+  if (inq.status !== 'new') await env.DB.prepare(`UPDATE inquiries SET status = 'new' WHERE id = ?`).bind(m.inquiry_id).run()
+  ctx.waitUntil(sendMail(env, env.ALERT_EMAIL, `Reply from the ${m.to_role}: ${label}`,
+    `<p>The ${esc(m.to_role)} (${esc(m.to_email)}) replied about <b>${esc(label)}</b>:</p><p style="white-space:pre-wrap;background:#f6f7f9;padding:8px 10px">${esc(text)}</p><p><a href="${url.origin}/admin/#quotes">Open the quotes inbox</a></p>`, m.to_email))
+  return page('Thanks, we got your reply', `<p>We'll get back to you soon.</p><p><a href="${esc(env.SITE_URL)}">Back to OPGrails</a></p>`)
+}
+
 async function servePhoto(key: string, env: Env, admin: boolean) {
   if (!/^[0-9a-f]{32}\.(webp|jpg|png)$/.test(key)) return new Response('Not found', { status: 404 })
   if (!admin) {
@@ -323,7 +363,7 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
       l.seller_name, l.seller_email, l.seller_phone FROM inquiries i JOIN listings l ON l.id = i.listing_id ${where} ORDER BY i.created_at DESC LIMIT 200`)
     const { results } = await (status === 'all' || status === 'open' ? stmt : stmt.bind(status)).all()
     const ids = results.map(r => (r as { id: string }).id)
-    const msgs = ids.length ? (await env.DB.prepare(`SELECT * FROM messages WHERE inquiry_id IN (${ids.map(() => '?').join(',')}) ORDER BY created_at`).bind(...ids).all()).results : []
+    const msgs = ids.length ? (await env.DB.prepare(`SELECT id, inquiry_id, to_role, to_email, subject, body, admin_email, ok, created_at, direction FROM messages WHERE inquiry_id IN (${ids.map(() => '?').join(',')}) ORDER BY created_at`).bind(...ids).all()).results : []
     for (const r of results as Record<string, unknown>[]) r.messages = msgs.filter(m => (m as { inquiry_id: string }).inquiry_id === r.id)
     const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM inquiries GROUP BY status`).all<{ status: string; n: number }>()
     return json({ inquiries: results, counts: Object.fromEntries(counts.results.map(r => [r.status, r.n])) })
@@ -356,10 +396,14 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     if (!q) return json({ error: 'Request not found' }, 404)
     const address = to === 'seller' ? q.seller_email : q.buyer_email
     if (!EMAIL_RE.test(address)) return json({ error: 'That email address was deleted' }, 400)
-    const html = `<div style="font:15px/1.5 system-ui,sans-serif;white-space:pre-wrap">${esc(text)}</div>`
+    const token = randomId(24)
+    const link = `${url.origin}/reply?t=${token}`
+    const html = `<div style="font:15px/1.5 system-ui,sans-serif"><div style="white-space:pre-wrap">${esc(text)}</div>
+<p style="margin:24px 0"><a href="${link}" style="background:#1f7a4d;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Reply here</a></p>
+<p style="color:#5f6675;font-size:13px">This link is private to you. You can also just reply to this email.</p></div>`
     const ok = await sendMail(env, address, subject, html, env.ALERT_EMAIL)
-    await env.DB.prepare(`INSERT INTO messages (inquiry_id, to_role, to_email, subject, body, admin_email, ok, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(e[1], to, address, subject, text, admin, ok ? 1 : 0, now()).run()
+    await env.DB.prepare(`INSERT INTO messages (inquiry_id, to_role, to_email, subject, body, admin_email, ok, created_at, direction, reply_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'out', ?)`)
+      .bind(e[1], to, address, subject, text, admin, ok ? 1 : 0, now(), ok ? token : null).run()
     if (!ok) return json({ error: 'The mail service refused this email. Please try again in a minute.' }, 502)
     if (to === 'buyer' && q.status === 'new') await env.DB.prepare(`UPDATE inquiries SET status = 'replied' WHERE id = ?`).bind(e[1]).run()
     await log(env, admin, `email ${to}`, e[1], { subject })
@@ -454,6 +498,7 @@ export default {
       if (path === '/api/listings' && req.method === 'GET') return await listForCard(req, env)
       if (path === '/api/listings' && req.method === 'POST') return await submitListing(req, env, ctx)
       if (path === '/api/inquiries' && req.method === 'POST') return await submitInquiry(req, env, ctx)
+      if (path === '/reply' && (req.method === 'GET' || req.method === 'POST')) return await replyPage(req, env, ctx)
       if (path === '/api/confirm' && req.method === 'GET') return await confirmListing(req, env, ctx)
       if (path.startsWith('/photos/') && req.method === 'GET') return await servePhoto(path.slice(8), env, false)
       if (path === '/admin' || path.startsWith('/admin/')) {

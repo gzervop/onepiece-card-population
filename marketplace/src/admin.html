@@ -28,7 +28,7 @@
   .badge { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); margin-right: 4px; }
   .badge.new { background: #fff6e0; border-color: #f0d9a0; } .badge.replied { background: #e8f0fe; border-color: #c4d4f5; }
   .thread { margin: 10px 0; } .thread h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--quiet); }
-  .thread details { border-left: 3px solid var(--ok); padding: 2px 10px; margin: 4px 0; } .thread details.failed { border-color: var(--bad); }
+  .thread details { border-left: 3px solid var(--ok); padding: 2px 10px; margin: 4px 0; } .thread details.failed { border-color: var(--bad); } .thread details.in { border-color: #2a62c9; background: #f2f6fe; }
   .thread summary { cursor: pointer; font-size: 13px; } .dlg label { display: grid; gap: 4px; }
   .sub { display: flex; gap: 6px; margin-bottom: 14px; } .sub button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; } .sub button.on { background: var(--ink); color: #fff; }
   .badge.live { background: #e7f5ee; border-color: #bfe3cf; color: var(--ok); } .badge.pending { background: #fff6e0; border-color: #f0d9a0; }
@@ -167,8 +167,10 @@ function quote(q) {
           h('dt', {}, 'Name'), h('dd', {}, q.seller_name),
           h('dt', {}, 'Email'), h('dd', {}, q.seller_email === 'deleted' ? 'deleted' : h('a', { href: `mailto:${q.seller_email}` }, q.seller_email)),
           h('dt', {}, 'Phone'), h('dd', {}, q.seller_phone || '—'))),
-      q.messages && q.messages.length ? h('div', { class: 'thread' }, h('h3', {}, 'Sent from here'),
-        q.messages.map(m => h('details', { class: m.ok ? '' : 'failed' }, h('summary', {}, `${date(m.created_at)} · to the ${m.to_role}${m.ok ? '' : ' · NOT SENT'} · ${m.subject}`), h('div', { class: 'desc' }, m.body), h('small', {}, `by ${m.admin_email}`)))) : null,
+      q.messages && q.messages.length ? h('div', { class: 'thread' }, h('h3', {}, 'Messages'),
+        q.messages.map(m => m.direction === 'in'
+          ? h('details', { class: 'in', open: true }, h('summary', {}, `${date(m.created_at)} · reply from the ${m.to_role}`), h('div', { class: 'desc' }, m.body))
+          : h('details', { class: m.ok ? '' : 'failed' }, h('summary', {}, `${date(m.created_at)} · to the ${m.to_role}${m.ok ? '' : ' · NOT SENT'} · ${m.subject}`), h('div', { class: 'desc' }, m.body), h('small', {}, `by ${m.admin_email}`)))) : null,
       h('div', { class: 'notes' }, notes),
       h('div', { class: 'actions' }, actions)))
 }
@@ -184,7 +186,7 @@ function emailDialog(q, to, label) {
     : `Hi ${name},\n\nA buyer is interested in your ${label} listed on OPGrails.${offer}\n\nTheir message:\n"${q.message}"\n\nIs the card still available? Just reply to this email and we'll take it from there.\n\nBest,\nOPGrails`
   const box = h('div', { style: 'width:min(640px,94vw)' }, h('b', {}, `${to === 'buyer' ? 'Email the buyer' : 'Inform the seller'}: ${name} <${to === 'buyer' ? q.buyer_email : q.seller_email}>`),
     h('label', {}, 'Subject', subj), h('label', {}, 'Message', body),
-    h('small', { style: 'color:var(--quiet)' }, to === 'seller' ? 'The buyer’s name and contact details are not included. Their reply goes to info@opgrails.com.' : 'Sent from OPGrails. Their reply goes to info@opgrails.com.'),
+    h('small', { style: 'color:var(--quiet)' }, to === 'seller' ? 'The buyer’s name and contact details are not included. The email has a private “Reply here” link; replies show up here.' : 'The email has a private “Reply here” link; replies show up here and are emailed to info@opgrails.com.'),
     h('div', { class: 'actions' },
       h('button', { class: 'primary', on: { click: async e => {
         e.target.disabled = true; e.target.textContent = 'Sending…'
