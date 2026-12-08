@@ -28,26 +28,40 @@ export interface Listing {
   price: number | null; currency: string; seller: string; listedAt: string
 }
 
+/** A collector's public "Wanted" request for one card. */
+export interface Wanted {
+  id: string; condition: 'any' | 'raw' | 'graded'; grader: string | null; minGrade: string | null
+  maxPrice: number | null; currency: string; note: string; buyer: string; postedAt: string
+}
+const wantedCond = (w: Wanted) => w.condition === 'raw' ? 'Raw' : w.condition === 'graded' ? `${w.grader ?? 'Graded'}${w.minGrade ? ` ${w.minGrade} or better` : ''}` : 'Any condition'
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
 const money = (n: number, cur: string) => n.toLocaleString('en-GB', { style: 'currency', currency: cur, maximumFractionDigits: n % 1 ? 2 : 0 })
 
-/** Live listings for one card, and whether the "For sale" tab should show at all. */
-export function useMarket(cardId: string): { listings: Listing[] | null; visible: boolean; open: boolean } {
-  const [data, setData] = useState<{ card: string; listings: Listing[] } | null>(null)
-  const listings = data?.card === cardId ? data.listings : null
+/** Live listings and Wanted requests for one card, and whether the "For sale" tab should show at all. */
+export function useMarket(cardId: string): { listings: Listing[] | null; wanted: Wanted[]; visible: boolean; open: boolean } {
+  const [data, setData] = useState<{ card: string; listings: Listing[]; wanted: Wanted[] } | null>(null)
+  const mine = data?.card === cardId ? data : null
   const [open] = useState(listingOpen)
   useEffect(() => {
     if (!API) return
     let live = true
-    fetch(`${API}/api/listings?card=${encodeURIComponent(cardId)}`).then(r => r.ok ? r.json() : { listings: [] })
-      .then((d: { listings: Listing[] }) => { if (live) setData({ card: cardId, listings: d.listings }) }).catch(() => { if (live) setData({ card: cardId, listings: [] }) })
+    const empty = { listings: [], wanted: [] }
+    fetch(`${API}/api/listings?card=${encodeURIComponent(cardId)}`).then(r => r.ok ? r.json() : empty)
+      .then((d: { listings: Listing[]; wanted?: Wanted[] }) => { if (live) setData({ card: cardId, listings: d.listings, wanted: d.wanted ?? [] }) })
+      .catch(() => { if (live) setData({ card: cardId, ...empty }) })
     return () => { live = false }
   }, [cardId])
-  return { listings, open, visible: !!API && (open || !!listings?.length) }
+  const listings = mine?.listings ?? null
+  const wanted = mine?.wanted ?? []
+  return { listings, wanted, open, visible: !!API && (open || !!listings?.length || wanted.length > 0) }
 }
 
-export function ForSale({ cardId, cardLabel, listings, open }: { cardId: string; cardLabel: string; listings: Listing[] | null; open: boolean }) {
+export function ForSale({ cardId, cardLabel, listings, wanted, open }: { cardId: string; cardLabel: string; listings: Listing[] | null; wanted: Wanted[]; open: boolean }) {
   const [form, setForm] = useState(false)
   const [quote, setQuote] = useState<Listing | null>(null)
+  const [request, setRequest] = useState(false)
+  const [offer, setOffer] = useState<Wanted | null>(null)
   return (
     <section className="d-sec market">
       {listings?.length ? (
@@ -61,17 +75,44 @@ export function ForSale({ cardId, cardLabel, listings, open }: { cardId: string;
                   <span className="mk-cond">{l.condition === 'graded' ? `${l.grader} ${l.grade}` : 'Raw'}</span>
                 </div>
                 <p className="mk-desc">{l.description}</p>
-                <p className="mk-meta">Listed by {l.seller} · {new Date(l.listedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                <p className="mk-meta">Listed by {l.seller} · {day(l.listedAt)}</p>
                 <button className="shop shop-direct mk-quote" data-umami-event="Get Quote" data-umami-event-card={cardLabel} onClick={() => setQuote(l)}>Get Quote</button>
               </div>
             </li>
           ))}
         </ul>
       ) : listings ? <p className="mk-none">No copies listed right now.</p> : <p className="mk-none">Loading…</p>}
-      {open && <button className="shop mk-add" onClick={() => setForm(true)}>List your copy</button>}
+      {open && (
+        <div className="mk-actions">
+          <button className="shop mk-add" onClick={() => setForm(true)}>List your copy</button>
+          <button className="shop mk-add" data-umami-event="Request this card" data-umami-event-card={cardLabel} onClick={() => setRequest(true)}>Request this card</button>
+        </div>
+      )}
+      {wanted.length > 0 && (
+        <>
+          <h3 className="mk-h">Wanted by collectors</h3>
+          <ul className="mk-list">
+            {wanted.map(w => (
+              <li key={w.id} className="mk-item mk-want">
+                <div className="mk-body">
+                  <div className="mk-top">
+                    <span className="mk-price">{w.maxPrice === null ? 'Open to offers' : `Up to ${money(w.maxPrice, w.currency)}`}</span>
+                    <span className="mk-cond">{wantedCond(w)}</span>
+                  </div>
+                  {w.note && <p className="mk-desc">{w.note}</p>}
+                  <p className="mk-meta">Wanted by {w.buyer} · {day(w.postedAt)}</p>
+                  <button className="shop shop-direct mk-quote" data-umami-event="I have one" data-umami-event-card={cardLabel} onClick={() => setOffer(w)}>I have one</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <p className="shop-q">Listed by collectors and checked by us before they appear. Buyers contact OPGrails, never the seller directly. OPGrails takes no fee. <a href={HOW_URL} data-umami-event="Marketplace how it works">How it works</a></p>
       {form && <ListingForm cardId={cardId} cardLabel={cardLabel} onClose={() => setForm(false)} />}
       {quote && <QuoteForm listing={quote} cardLabel={cardLabel} onClose={() => setQuote(null)} />}
+      {request && <WantedForm cardId={cardId} cardLabel={cardLabel} onClose={() => setRequest(false)} />}
+      {offer && <OfferForm wanted={offer} cardLabel={cardLabel} onClose={() => setOffer(null)} />}
     </section>
   )
 }
@@ -268,6 +309,132 @@ function QuoteForm({ listing: l, cardLabel, onClose }: { listing: Listing; cardL
             <div ref={ts.el} className="mk-ts" />
             {error && <p className="mk-error" role="alert">{error}</p>}
             <button className="shop shop-direct mk-submit" disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button>
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ---------- a collector asks for this card ----------
+
+function WantedForm({ cardId, cardLabel, onClose }: { cardId: string; cardLabel: string; onClose: () => void }) {
+  const [cond, setCond] = useState<'any' | 'raw' | 'graded'>('any')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+  const [note, setNote] = useState('')
+  useEscape(onClose)
+  const ts = useTurnstile(setError)
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setError('')
+    const fd = new FormData(e.currentTarget)
+    fd.set('cardId', cardId)
+    setBusy(true)
+    const err = await send('/api/wanted', fd)
+    setBusy(false)
+    if (err) { setError(err); ts.reset() } else setDone(true)
+  }
+
+  return (
+    <div className="overlay mk-overlay" onClick={e => { e.stopPropagation(); onClose() }}>
+      <div className="mk-sheet" role="dialog" aria-modal="true" aria-labelledby="mk-w" onClick={e => e.stopPropagation()}>
+        <button className="close" onClick={onClose} aria-label="Close">×</button>
+        <h2 id="mk-w">Request this card</h2>
+        <p className="mk-card">{cardLabel}</p>
+        {done ? (
+          <div className="mk-done">
+            <p><b>Almost there: check your email.</b></p>
+            <p>We sent you a link to confirm your address. After that we review your request by hand, usually within a day, and email you when it’s live. When a seller answers, we’ll get in touch.</p>
+            <button className="shop" onClick={onClose}>Close</button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="mk-form">
+            <fieldset>
+              <legend>Shown on the request</legend>
+              <div className="mk-row">
+                <label>Condition
+                  <select name="condition" value={cond} onChange={e => setCond(e.target.value as typeof cond)}>
+                    <option value="any">Any condition</option><option value="raw">Raw (not graded)</option><option value="graded">Graded</option>
+                  </select>
+                </label>
+                {cond === 'graded' && <label>Company<select name="grader">{['Any', 'PSA', 'BGS', 'CGC', 'ARS', 'SGC'].map(g => <option key={g}>{g}</option>)}</select></label>}
+                {cond === 'graded' && <label>Lowest grade <small>optional</small><input name="minGrade" maxLength={10} placeholder="9" /></label>}
+              </div>
+              <div className="mk-row">
+                <label>Most you’d pay <small>optional</small><input name="maxPrice" inputMode="decimal" placeholder="Empty = open to offers" /></label>
+                <label>Currency<select name="currency"><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+              </div>
+              <label>Note <small>optional, {note.length}/200</small>
+                <textarea name="note" maxLength={200} rows={2} value={note} onChange={e => setNote(e.target.value)} placeholder="Language, centering, anything a seller should know" />
+              </label>
+              <label>Your name or nickname<input name="name" required minLength={2} maxLength={40} autoComplete="nickname" /></label>
+            </fieldset>
+            <fieldset className="mk-private">
+              <legend>Only for OPGrails, never shown</legend>
+              <label>Email<input name="email" type="email" required maxLength={120} autoComplete="email" /></label>
+              <label>Phone <small>optional</small><input name="phone" type="tel" maxLength={30} autoComplete="tel" /></label>
+              <label>Comments for us <small>optional</small><textarea name="comments" maxLength={1000} rows={2} placeholder="Where you are, events you go to, best way to reach you" /></label>
+            </fieldset>
+            <label className="mk-consent"><input type="checkbox" name="consent" value="yes" required /> OPGrails may show this request and pass my contact details to a seller once I agree to go ahead. Requests end after 60 days, and contact details are deleted 6 months after that.</label>
+            <div ref={ts.el} className="mk-ts" />
+            {error && <p className="mk-error" role="alert">{error}</p>}
+            <button className="shop shop-direct mk-submit" disabled={busy}>{busy ? 'Sending…' : 'Send for review'}</button>
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ---------- a seller answers a request ----------
+
+function OfferForm({ wanted: w, cardLabel, onClose }: { wanted: Wanted; cardLabel: string; onClose: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+  useEscape(onClose)
+  const ts = useTurnstile(setError)
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setError('')
+    const fd = new FormData(e.currentTarget)
+    fd.set('wantedId', w.id)
+    setBusy(true)
+    const err = await send('/api/offers', fd)
+    setBusy(false)
+    if (err) { setError(err); ts.reset() } else setDone(true)
+  }
+
+  return (
+    <div className="overlay mk-overlay" onClick={e => { e.stopPropagation(); onClose() }}>
+      <div className="mk-sheet" role="dialog" aria-modal="true" aria-labelledby="mk-o" onClick={e => e.stopPropagation()}>
+        <button className="close" onClick={onClose} aria-label="Close">×</button>
+        <h2 id="mk-o">I have this card</h2>
+        <p className="mk-card">{cardLabel}</p>
+        <p className="mk-meta mk-wsum">{w.buyer} wants: {wantedCond(w)} · {w.maxPrice === null ? 'open to offers' : `up to ${money(w.maxPrice, w.currency)}`}</p>
+        {done ? (
+          <div className="mk-done">
+            <p><b>Thanks, we got your message.</b></p>
+            <p>We’ll pass it on to the collector and email you, usually within a day or two. A copy is on its way to your inbox.</p>
+            <button className="shop" onClick={onClose}>Close</button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="mk-form">
+            <label>Your name<input name="name" required minLength={2} maxLength={60} autoComplete="name" /></label>
+            <div className="mk-row">
+              <label>Email<input name="email" type="email" required maxLength={120} autoComplete="email" /></label>
+              <label>Phone <small>optional</small><input name="phone" type="tel" maxLength={30} autoComplete="tel" /></label>
+            </div>
+            <label>Your price <small>optional, in {w.currency}</small><input name="price" inputMode="decimal" placeholder={w.maxPrice === null ? 'Your price' : String(w.maxPrice)} /></label>
+            <label>About your copy<textarea name="message" required minLength={5} maxLength={1500} rows={4} placeholder="Condition or grade, language, where you are, events you’re going to" /></label>
+            <p className="mk-note">You talk with OPGrails, not the collector directly. We only use your details to answer this request.</p>
+            <div ref={ts.el} className="mk-ts" />
+            {error && <p className="mk-error" role="alert">{error}</p>}
+            <button className="shop shop-direct mk-submit" disabled={busy}>{busy ? 'Sending…' : 'Send'}</button>
           </form>
         )}
       </div>

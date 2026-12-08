@@ -818,6 +818,10 @@ h1{text-shadow:0 3px 0 rgb(0 0 0/.35),0 0 24px rgb(0 0 0/.4)}
 .mk-qcard p{margin:0}.mk-qcard .mk-card{margin:0 0 4px}
 .mk-note{margin:0;font-size:13px;color:var(--mute)}
 .mk-add{cursor:pointer;font:inherit;font-weight:600;font-size:14px}
+.mk-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.mk-h{margin:18px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.mk-want{grid-template-columns:minmax(0,1fr)}
+.mk-wsum{margin:-8px 0 14px}
 .mk-overlay{z-index:40}
 .mk-sheet{position:relative;background:var(--bg);border-radius:14px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px 20px 24px}
 .mk-sheet h2{margin:0;font:400 26px/1.1 Anton,Impact,sans-serif}
