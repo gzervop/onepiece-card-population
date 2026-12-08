@@ -44,3 +44,7 @@ td small,th small{display:block;font-weight:400;color:var(--mute);font-size:12px
 .mk-tiles img{object-fit:cover}
 .ml-price{font:400 20px/1.1 Anton,Impact,sans-serif;color:light-dark(#b3261e,#ff8a80);margin-top:8px}
 .ml-cond{align-self:flex-start;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--line);margin:4px 0 2px}
+.mm{position:relative}.mm summary{cursor:pointer;list-style:none;color:#f3ead6}.mm summary::-webkit-details-marker{display:none}.mm summary::after{content:' ▾';font-size:.8em}
+.mm[open] summary,.mm summary:hover{color:var(--gold)}
+.mm-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:10;display:grid;min-width:180px;padding:6px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 28px rgb(0 0 0/.3)}
+.top nav .mm-pop a{color:var(--ink);padding:8px 10px;border-radius:6px}.top nav .mm-pop a:hover{background:var(--bg);color:var(--ink)}
