@@ -7,6 +7,8 @@ const API = (import.meta.env.VITE_MARKET_API as string | undefined)?.replace(/\/
 /** Cloudflare Turnstile site key (public) of the "OPGrails listings" widget, which allows opgrails.com and localhost. */
 const TURNSTILE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || '0x4AAAAAAGlAnkMr7afKRN-8'
 const OPEN_KEY = 'opg-market'
+/** The "How the marketplace works" page (scripts/site-pages.ts), from the site root. */
+const HOW_URL = new URL(/* @vite-ignore */ '../marketplace/', import.meta.url).pathname
 /**
  * Listing is open to everyone once VITE_MARKET_OPEN=1. Before that (soft launch), only on browsers that
  * opened the site once with ?market=1 (?market=0 turns it off again).
@@ -67,7 +69,7 @@ export function ForSale({ cardId, cardLabel, listings, open }: { cardId: string;
         </ul>
       ) : listings ? <p className="mk-none">No copies listed right now.</p> : <p className="mk-none">Loading…</p>}
       {open && <button className="shop mk-add" onClick={() => setForm(true)}>List your copy</button>}
-      {open && <p className="shop-q">Listed by collectors and checked by us before they appear. Buyers contact OPGrails, never the seller directly.</p>}
+      <p className="shop-q">Listed by collectors and checked by us before they appear. Buyers contact OPGrails, never the seller directly. OPGrails takes no fee. <a href={HOW_URL} data-umami-event="Marketplace how it works">How it works</a></p>
       {form && <ListingForm cardId={cardId} cardLabel={cardLabel} onClose={() => setForm(false)} />}
       {quote && <QuoteForm listing={quote} cardLabel={cardLabel} onClose={() => setQuote(null)} />}
     </section>
