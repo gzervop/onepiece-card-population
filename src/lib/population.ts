@@ -77,7 +77,7 @@ function linesFor(p: Printing, cutoff?: string): ObtainLine[] {
 
 /** With a cutoff (ISO date), upcoming events are left out and cards not given out yet are dropped. */
 export function buildCards(cutoff?: string): CardView[] {
-  return printings.filter(p => !cutoff || p.otherSources?.length || linesFor(p, cutoff).length).map(p => {
+  return printings.filter(p => !cutoff || p.otherSources?.length || p.boosterEstimate || linesFor(p, cutoff).length).map(p => {
     const obtain = linesFor(p, cutoff)
     const known = obtain.filter(o => o.copies !== null)
     const calculated = known.length ? known.reduce((s, o) => s + o.copies!, 0) : null
@@ -93,9 +93,10 @@ export function buildCards(cutoff?: string): CardView[] {
       variant,
       obtain,
       calculated,
-      estimate: obtain.some(o => o.est) ? obtain.reduce((a, o) => o.est ? { mid: a.mid + o.est.mid, low: a.low + o.est.low, high: a.high + o.est.high } : a, { mid: calculated ?? 0, low: calculated ?? 0, high: calculated ?? 0 }) : null,
+      estimate: p.boosterEstimate ? { mid: p.boosterEstimate.mid, low: p.boosterEstimate.low, high: p.boosterEstimate.high }
+        : obtain.some(o => o.est) ? obtain.reduce((a, o) => o.est ? { mid: a.mid + o.est.mid, low: a.low + o.est.low, high: a.high + o.est.high } : a, { mid: calculated ?? 0, low: calculated ?? 0, high: calculated ?? 0 }) : null,
       population: p.populationOverride ? p.populationOverride.value : calculated,
-      partial: !p.populationOverride && (obtain.some(o => o.copies === null) || !!p.otherSources?.length),
+      partial: !p.populationOverride && !p.boosterEstimate && (obtain.some(o => o.copies === null) || !!p.otherSources?.length),
     }
   })
 }
@@ -132,4 +133,4 @@ export function rarityCount(c: CardView): number {
 
 /** True when every way to get the card is counted or estimated (no line is unknown). */
 export const fullyCounted = (c: CardView) =>
-  !!c.populationOverride || (c.obtain.length > 0 && c.obtain.every(o => o.copies !== null || o.est) && !c.otherSources?.length)
+  !!c.populationOverride || !!c.boosterEstimate || (c.obtain.length > 0 && c.obtain.every(o => o.copies !== null || o.est) && !c.otherSources?.length)
