@@ -10,7 +10,7 @@ import { gradedFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
 import { shareImage, type ShareStat } from './lib/share-image'
-import { BuyTab, MarketBadges, MarketMenu, WantedTab, useMarket, useMarketCounts } from './Market'
+import { BuyTab, MarketBadges, MarketMenu, SellTab, useMarket, useMarketCounts } from './Market'
 import { COLLECTION_PATH, WISHLIST_PATH, ListsContext, cardCode, readShared, shareHash, useLists, useListsState, type ListKind } from './lib/collection'
 
 const MIRROR = mirrored as Record<string, string>
@@ -274,7 +274,7 @@ function searchQuery(c: CardView): string {
   const num = /^(OP|ST|EB|PRB|P)\d*-\d+$/.test(c.cardNumber) ? c.cardNumber : ''
   return [num, c.name, c.name.toLowerCase().includes(tag) ? '' : tag].filter(Boolean).join(' ')
 }
-type DetailTab = 'info' | 'buy' | 'wanted'
+type DetailTab = 'info' | 'buy' | 'sell'
 
 /** Marketplace links: the exact product page when we have a confident match, otherwise a search. */
 const SHOPS: { name: string; url: (q: string, id: string) => { href: string; direct: boolean } }[] = [
@@ -298,7 +298,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
     return () => { window.removeEventListener('keydown', k); document.body.style.overflow = '' }
   }, [onClose])
   const market = useMarket(card.id)
-  const [tabFor, setTabFor] = useState<{ card: string; tab: DetailTab }>(() => ({ card: card.id, tab: location.hash === '#for-sale' || location.hash === '#buy' ? 'buy' : location.hash === '#wanted' ? 'wanted' : 'info' }))
+  const [tabFor, setTabFor] = useState<{ card: string; tab: DetailTab }>(() => ({ card: card.id, tab: location.hash === '#for-sale' || location.hash === '#buy' ? 'buy' : location.hash === '#sell' || location.hash === '#wanted' ? 'sell' : 'info' }))
   const tab = market.visible && tabFor.card === card.id ? tabFor.tab : 'info'
   const nSale = market.listings?.length ?? 0
   const nWanted = market.wanted.length
@@ -348,11 +348,11 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
           <div className="d-main">
             {market.visible && (
               <div className="d-tabs" role="tablist">
-                {tabBtn('info', 'Card info')}{tabBtn('buy', 'Buy', nSale)}{tabBtn('wanted', 'Wanted', nWanted)}
+                {tabBtn('info', 'Card info')}{tabBtn('buy', 'Buy', nSale)}{tabBtn('sell', 'Sell', nWanted)}
               </div>
             )}
             {tab === 'buy' ? <BuyTab cardId={card.id} cardLabel={label} listings={market.listings} open={market.open}>{shops}</BuyTab>
-              : tab === 'wanted' ? <WantedTab cardId={card.id} cardLabel={label} wanted={market.wanted} open={market.open} /> : <>
+              : tab === 'sell' ? <SellTab cardId={card.id} cardLabel={label} wanted={market.wanted} open={market.open} /> : <>
             {card.description && <p className="d-desc">{card.description}</p>}
             {card.artist && <p className="d-artist">Illustrated by <b>{card.artist}</b></p>}
             {(() => { const hs = hubsForCard(card, HUBS); return hs.length > 0 && <p className="d-hubs">{hs.map(h => <a key={h.path} href={ROOT + h.path}>{hubLabel(h)}</a>)}</p> })()}
