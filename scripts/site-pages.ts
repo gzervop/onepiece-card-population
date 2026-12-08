@@ -28,6 +28,7 @@ export const BROWSE_PATH = 'browse/'
 export const GUIDE_PATH = 'guides/how-rare-are-one-piece-prize-cards/'
 export const POPULATION_PATH = 'one-piece-card-population/'
 export const PSA_PATH = 'one-piece-psa-population/'
+export const MARKET_PATH = 'marketplace/'
 
 export interface SitePage { path: string; html: string; lastmod: string }
 
@@ -109,7 +110,7 @@ ${ldJson(ld)}
 ${s.body}
     </main>
     <footer class="foot">
-      <p><a href="${up}">All prize cards</a> · ${nav(POPULATION_PATH, 'One Piece card population')} · ${nav(PSA_PATH, 'One Piece PSA population')} · ${nav(BROWSE_PATH, 'Browse by set, character or artist')} · ${nav(GUIDE_PATH, 'How rare are prize cards?')} · ${nav(ABOUT_PATH, 'About OPGrails')}</p>
+      <p><a href="${up}">All prize cards</a> · ${nav(POPULATION_PATH, 'One Piece card population')} · ${nav(PSA_PATH, 'One Piece PSA population')} · ${nav(BROWSE_PATH, 'Browse by set, character or artist')} · ${nav(GUIDE_PATH, 'How rare are prize cards?')} · ${nav(MARKET_PATH, 'How the marketplace works')} · ${nav(ABOUT_PATH, 'About OPGrails')}</p>
       <p>Card names and images belong to their rights holders; images load from the official site.</p>
     </footer>
   </body>
@@ -275,6 +276,54 @@ function aboutPage(cards: CardView[]): SitePage {
       </article>`,
   })
   return { path: ABOUT_PATH, html, lastmod: read ?? '' }
+}
+
+// ---- Marketplace ----
+
+function marketPage(): SitePage {
+  const up = '../'
+  const description = 'How buying and selling on OPGrails works: collectors list their One Piece prize cards for free, buyers ask for a quote, and OPGrails puts you in touch. No fees, no commission.'
+  const html = page({
+    path: MARKET_PATH, title: 'How the OPGrails marketplace works: buy and sell One Piece prize cards | OPGrails', description,
+    crumbs: [{ name: 'How the marketplace works', path: MARKET_PATH }],
+    ld: [{ '@type': 'WebPage', '@id': SITE_URL + MARKET_PATH, url: SITE_URL + MARKET_PATH, name: 'How the OPGrails marketplace works', description, inLanguage: 'en', isPartOf: { '@id': `${SITE_URL}#website` } }],
+    body: `      <article class="prose">
+      <h1>How the marketplace works</h1>
+      <p class="lead">Collectors can list the prize cards they want to sell on the card's own page, under <strong>For sale</strong>. Buyers ask us for a quote, and we put the two sides in touch. That's all we do: we help people find the cards they're looking for.</p>
+      <p><strong>OPGrails takes no money.</strong> Listing is free, asking is free, and we take no fee or commission on a sale. We never hold payments or handle the cards. The price, payment and shipping are agreed between the buyer and the seller.</p>
+
+      <h2 id="sell">Selling a card</h2>
+      <ol>
+        <li><strong>Find your card</strong> on OPGrails, open it and go to the <strong>For sale</strong> tab.</li>
+        <li><strong>Click “List your copy”</strong> and add one clear photo of your own card (front), a short description, the condition (raw or graded) and a price estimate, or leave the price empty for “price on request”.</li>
+        <li><strong>Add your contact details.</strong> Your email, an optional phone number and notes are only seen by OPGrails, never shown on the site.</li>
+        <li><strong>Confirm your email</strong> with the link we send you.</li>
+        <li><strong>We check your listing by hand</strong>, usually within a day, and email you when it's live. A listing stays up for 60 days.</li>
+        <li><strong>When a buyer is interested</strong>, we email you their question or offer. You answer from the private reply link in that email.</li>
+        <li><strong>If you both agree</strong>, we put you in touch, and you arrange payment and shipping directly with the buyer.</li>
+      </ol>
+
+      <h2 id="buy">Buying a card</h2>
+      <ol>
+        <li><strong>Open a card</strong> and go to the <strong>For sale</strong> tab to see the copies collectors have listed, with their photo, condition and price.</li>
+        <li><strong>Click “Get Quote”</strong> and send us your question or offer, with your name and email.</li>
+        <li><strong>We check with the seller</strong> and email you back, usually within a day or two. Your details are not shown to the seller.</li>
+        <li><strong>If you both agree</strong>, we put you in touch, and you arrange payment and shipping directly with the seller.</li>
+      </ol>
+
+      <h2>Good to know</h2>
+      <ul>
+        <li>Every listing is checked by a person before it goes live, but we don't hold or inspect the cards. Look closely at the photo, and ask for more photos if you need them.</li>
+        <li>Pay with a method that protects buyers, and ship with tracking.</li>
+        <li>Listings can't contain links, emails or phone numbers. Buyers and sellers reach each other through OPGrails until they agree.</li>
+        <li>Contact details are only used for the listing or request, and are deleted 6 months after it ends.</li>
+        <li>Each seller can have up to 3 open listings at a time.</li>
+      </ul>
+      <p>Questions? Write to <a href="mailto:info@opgrails.com">info@opgrails.com</a>.</p>
+      <p><a href="${up}">Browse all prize cards</a></p>
+      </article>`,
+  })
+  return { path: MARKET_PATH, html, lastmod: '' }
 }
 
 // ---- Guide ----
@@ -543,6 +592,7 @@ export function sitePages(cards: CardView[], hubs: Hub[], labels: Map<string, st
     psaPage(cards, labels),
     browsePage(cards, hubs),
     aboutPage(cards),
+    marketPage(),
     guidePage(cards, labels),
     ...[...hubs].sort((a, b) => a.kind === 'set' && b.kind === 'set' ? setOrder(a, b) : 0).map(h => hubPage(h, hubs, labels)),
   ]
