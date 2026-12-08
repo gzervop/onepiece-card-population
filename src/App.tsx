@@ -296,7 +296,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
     return () => { window.removeEventListener('keydown', k); document.body.style.overflow = '' }
   }, [onClose])
   const market = useMarket(card.id)
-  const [tabFor, setTabFor] = useState<{ card: string; tab: 'info' | 'sale' }>({ card: card.id, tab: 'info' })
+  const [tabFor, setTabFor] = useState<{ card: string; tab: 'info' | 'sale' }>(() => ({ card: card.id, tab: location.hash === '#for-sale' ? 'sale' : 'info' }))
   const tab = market.visible && tabFor.card === card.id ? tabFor.tab : 'info'
   const forSale = (market.listings?.length ?? 0) + market.wanted.length
   const counted = card.obtain.filter(o => o.copies !== null)

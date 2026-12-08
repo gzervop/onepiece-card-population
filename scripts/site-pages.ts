@@ -29,6 +29,10 @@ export const GUIDE_PATH = 'guides/how-rare-are-one-piece-prize-cards/'
 export const POPULATION_PATH = 'one-piece-card-population/'
 export const PSA_PATH = 'one-piece-psa-population/'
 export const MARKET_PATH = 'marketplace/'
+export const FOR_SALE_PATH = 'for-sale/'
+export const WANTED_PATH = 'wanted/'
+/** Marketplace API (marketplace/), set at build time like the app's. Without it the two list pages say so. */
+const MARKET_API = (process.env.VITE_MARKET_API ?? '').replace(/\/$/, '')
 
 export interface SitePage { path: string; html: string; lastmod: string }
 
@@ -110,7 +114,7 @@ ${ldJson(ld)}
 ${s.body}
     </main>
     <footer class="foot">
-      <p><a href="${up}">All prize cards</a> · ${nav(POPULATION_PATH, 'One Piece card population')} · ${nav(PSA_PATH, 'One Piece PSA population')} · ${nav(BROWSE_PATH, 'Browse by set, character or artist')} · ${nav(GUIDE_PATH, 'How rare are prize cards?')} · ${nav(MARKET_PATH, 'How the marketplace works')} · ${nav(ABOUT_PATH, 'About OPGrails')}</p>
+      <p><a href="${up}">All prize cards</a> · ${nav(POPULATION_PATH, 'One Piece card population')} · ${nav(PSA_PATH, 'One Piece PSA population')} · ${nav(BROWSE_PATH, 'Browse by set, character or artist')} · ${nav(GUIDE_PATH, 'How rare are prize cards?')} · ${nav(FOR_SALE_PATH, 'Cards for sale')} · ${nav(WANTED_PATH, 'Cards wanted')} · ${nav(MARKET_PATH, 'How the marketplace works')} · ${nav(ABOUT_PATH, 'About OPGrails')}</p>
       <p>Card names and images belong to their rights holders; images load from the official site.</p>
     </footer>
   </body>
@@ -332,11 +336,85 @@ function marketPage(): SitePage {
       <h2 id="responsibility">Our responsibility</h2>
       <p>OPGrails only puts buyers and sellers in touch. We are not part of any sale, and we take no responsibility for deals made between users. That covers the price, payment, shipping and delivery, the condition or authenticity of a card, and any dispute, loss or damage. Listings and requests are written by users: we check them before they go live, but we can't guarantee they are accurate. Buyers and sellers deal with each other at their own risk.</p>
 
+      <p>See everything listed now: <a href="${up}${FOR_SALE_PATH}">cards for sale</a> and <a href="${up}${WANTED_PATH}">cards wanted</a>.</p>
       <p>Questions? Write to <a href="mailto:info@opgrails.com">info@opgrails.com</a>.</p>
       <p><a href="${up}">Browse all prize cards</a></p>
       </article>`,
   })
   return { path: MARKET_PATH, html, lastmod: '' }
+}
+
+// ---- Marketplace lists: everything for sale, everything wanted ----
+// The listings change every day, so the page is a shell and a small script fills it from the API
+// (GET /api/market) and the card list the build writes (market-cards.json).
+
+function marketListPage(kind: 'sale' | 'wanted'): SitePage {
+  const sale = kind === 'sale'
+  const path = sale ? FOR_SALE_PATH : WANTED_PATH
+  const up = '../'
+  const h1 = sale ? 'One Piece prize cards for sale' : 'One Piece prize cards wanted'
+  const description = sale
+    ? 'Every One Piece prize card collectors are selling on OPGrails right now, with photos, condition and price. Checked by hand, no fees.'
+    : 'One Piece prize cards collectors are looking for on OPGrails, with the condition they want and what they would pay. Have one? Let us know.'
+  const lead = sale
+    ? `Copies listed by collectors, newest first. Open a card and click <strong>Get Quote</strong> to ask about it. OPGrails takes no fee. <a href="${up}${MARKET_PATH}">How it works</a>`
+    : `Cards collectors are looking for, newest first. If you have one, open it and click <strong>I have one</strong>. OPGrails takes no fee. <a href="${up}${MARKET_PATH}">How it works</a>`
+  const other = sale ? `<a href="${up}${WANTED_PATH}">See the cards collectors want</a>` : `<a href="${up}${FOR_SALE_PATH}">See the cards for sale</a>`
+  const empty = sale
+    ? 'No cards are listed right now. To sell one, open the card and go to the For sale tab.'
+    : 'No open requests right now. To ask for a card, open it, go to the For sale tab and click “Request this card”.'
+  const script = `(async () => {
+  const API = ${JSON.stringify(MARKET_API)}, SALE = ${sale}, out = document.getElementById('mk-out'), q = document.getElementById('mk-q')
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  const money = (n, cur) => n.toLocaleString('en-GB', { style: 'currency', currency: cur, maximumFractionDigits: n % 1 ? 2 : 0 })
+  const day = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  const say = t => { out.innerHTML = '<p class="note">' + t + '</p>' }
+  if (!API) return say('The marketplace is not available right now.')
+  let data, cards
+  try {
+    ;[data, cards] = await Promise.all([fetch(API + '/api/market').then(r => r.json()), fetch(${JSON.stringify(up + 'market-cards.json')}).then(r => r.json())])
+  } catch { return say('Could not load the list. Please check your connection and reload the page.') }
+  const byId = new Map(cards.map(c => [c.id, c]))
+  const rows = (SALE ? data.listings : data.wanted).filter(x => byId.has(x.cardId))
+  const n = document.getElementById('mk-n'); if (n) n.textContent = rows.length ? '(' + rows.length + ')' : ''
+  if (!rows.length) return say(${JSON.stringify(empty)})
+  const href = c => new URL(c.url).pathname + '#for-sale'
+  const item = x => {
+    const c = byId.get(x.cardId)
+    if (SALE) return '<li><a href="' + esc(href(c)) + '"><img src="' + esc(x.photo) + '" alt="' + esc(c.label) + ', photo from the seller" loading="lazy" decoding="async" />'
+      + '<span class="ml-price">' + (x.price === null ? 'Price on request' : esc(money(x.price, x.currency))) + '</span>'
+      + '<span class="ml-cond">' + esc(x.condition === 'graded' ? x.grader + ' ' + x.grade : 'Raw') + '</span>'
+      + '<span class="t-name">' + esc(c.label) + '</span><span class="t-desc">' + esc(x.description) + '</span>'
+      + '<span class="t-meta">Listed by ' + esc(x.seller) + ' · ' + day(x.listedAt) + '</span></a></li>'
+    const cond = x.condition === 'raw' ? 'Raw' : x.condition === 'graded' ? (x.grader || 'Graded') + (x.minGrade ? ' ' + x.minGrade + ' or better' : '') : 'Any condition'
+    return '<li><a href="' + esc(href(c)) + '">' + (c.image ? '<img src="' + esc(c.image) + '" alt="' + esc(c.label) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' : '<span class="noimg"></span>')
+      + '<span class="ml-price">' + (x.maxPrice === null ? 'Open to offers' : 'Up to ' + esc(money(x.maxPrice, x.currency))) + '</span>'
+      + '<span class="ml-cond">' + esc(cond) + '</span>'
+      + '<span class="t-name">' + esc(c.label) + '</span>' + (x.note ? '<span class="t-desc">' + esc(x.note) + '</span>' : '')
+      + '<span class="t-meta">Wanted by ' + esc(x.buyer) + ' · ' + day(x.postedAt) + '</span></a></li>'
+  }
+  const draw = () => {
+    const t = q.value.trim().toLowerCase()
+    const hit = rows.filter(x => !t || (byId.get(x.cardId).label + ' ' + (x.description ?? x.note ?? '')).toLowerCase().includes(t))
+    out.innerHTML = hit.length ? '<ul class="tiles mk-tiles">' + hit.map(item).join('') + '</ul>' : '<p class="note">Nothing matches “' + esc(q.value) + '”.</p>'
+  }
+  q.hidden = false; q.addEventListener('input', draw); draw()
+})()`
+  const html = page({
+    path, title: `${h1} | OPGrails`, description,
+    crumbs: [{ name: sale ? 'Cards for sale' : 'Cards wanted', path }],
+    ld: [{ '@type': 'CollectionPage', '@id': SITE_URL + path, url: SITE_URL + path, name: h1, description, inLanguage: 'en', isPartOf: { '@id': `${SITE_URL}#website` } }],
+    body: `      <h1>${h1} <span id="mk-n" class="mk-n"></span></h1>
+      <p class="note">${lead}</p>
+      <input id="mk-q" class="mk-search" type="search" placeholder="Search by card, character or set" aria-label="Search" hidden />
+      <div id="mk-out"><p class="note">Loading…</p></div>
+      <noscript><p class="note">This list needs JavaScript. You can still open any card and look at its For sale tab.</p></noscript>
+      <p>${other} · <a href="${up}">Browse all prize cards</a></p>
+      <script type="module">
+${script}
+      </script>`,
+  })
+  return { path, html, lastmod: '' }
 }
 
 // ---- Guide ----
@@ -606,6 +684,8 @@ export function sitePages(cards: CardView[], hubs: Hub[], labels: Map<string, st
     browsePage(cards, hubs),
     aboutPage(cards),
     marketPage(),
+    marketListPage('sale'),
+    marketListPage('wanted'),
     guidePage(cards, labels),
     ...[...hubs].sort((a, b) => a.kind === 'set' && b.kind === 'set' ? setOrder(a, b) : 0).map(h => hubPage(h, hubs, labels)),
   ]

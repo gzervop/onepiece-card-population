@@ -9,6 +9,8 @@ const TURNSTILE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undef
 const OPEN_KEY = 'opg-market'
 /** The "How the marketplace works" page (scripts/site-pages.ts), from the site root. */
 const HOW_URL = new URL(/* @vite-ignore */ '../marketplace/', import.meta.url).pathname
+const SALE_URL = new URL(/* @vite-ignore */ '../for-sale/', import.meta.url).pathname
+const WANTED_URL = new URL(/* @vite-ignore */ '../wanted/', import.meta.url).pathname
 /**
  * Listing is open to everyone once VITE_MARKET_OPEN=1. Before that (soft launch), only on browsers that
  * opened the site once with ?market=1 (?market=0 turns it off again).
@@ -108,7 +110,7 @@ export function ForSale({ cardId, cardLabel, listings, wanted, open }: { cardId:
           </ul>
         </>
       )}
-      <p className="shop-q">Listed by collectors and checked by us before they appear. Buyers contact OPGrails, never the seller directly. OPGrails takes no fee. <a href={HOW_URL} data-umami-event="Marketplace how it works">How it works</a></p>
+      <p className="shop-q">Listed by collectors and checked by us before they appear. Buyers contact OPGrails, never the seller directly. OPGrails takes no fee. <a href={HOW_URL} data-umami-event="Marketplace how it works">How it works</a> · <a href={SALE_URL}>All cards for sale</a> · <a href={WANTED_URL}>All cards wanted</a></p>
       {form && <ListingForm cardId={cardId} cardLabel={cardLabel} onClose={() => setForm(false)} />}
       {quote && <QuoteForm listing={quote} cardLabel={cardLabel} onClose={() => setQuote(null)} />}
       {request && <WantedForm cardId={cardId} cardLabel={cardLabel} onClose={() => setRequest(false)} />}
