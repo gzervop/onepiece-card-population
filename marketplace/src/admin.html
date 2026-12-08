@@ -26,6 +26,8 @@
   h2 { margin: 0 0 4px; font-size: 17px; } h2 a { color: inherit; }
   .meta { color: var(--quiet); font-size: 12.5px; margin-bottom: 10px; }
   .badge { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); margin-right: 4px; }
+  .badge.new { background: #fff6e0; border-color: #f0d9a0; } .badge.replied { background: #e8f0fe; border-color: #c4d4f5; }
+  .sub { display: flex; gap: 6px; margin-bottom: 14px; } .sub button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; } .sub button.on { background: var(--ink); color: #fff; }
   .badge.live { background: #e7f5ee; border-color: #bfe3cf; color: var(--ok); } .badge.pending { background: #fff6e0; border-color: #f0d9a0; }
   .price { font-size: 18px; font-weight: 600; }
   .desc { white-space: pre-wrap; background: var(--bg); padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
@@ -49,7 +51,7 @@
 <nav id="tabs"></nav>
 <main id="main"><p class="empty">Loading…</p></main>
 <script>
-const TABS = [['pending', 'Review queue'], ['live', 'Live'], ['sold', 'Sold'], ['expired', 'Expired'], ['rejected', 'Rejected'], ['removed', 'Taken down'], ['unverified', 'Email not confirmed'], ['all', 'All'], ['log', 'Activity log']]
+const TABS = [['pending', 'Review queue'], ['quotes', 'Quote requests'], ['live', 'Live'], ['sold', 'Sold'], ['expired', 'Expired'], ['rejected', 'Rejected'], ['removed', 'Taken down'], ['unverified', 'Email not confirmed'], ['all', 'All'], ['log', 'Activity log']]
 const REASONS = [
   'The photo doesn’t show the card clearly. Please send a sharp photo of the front.',
   'The photo doesn’t match this exact version of the card (stamp, set or variant).',
@@ -57,7 +59,7 @@ const REASONS = [
   'The price looks far off for this card. Please check it and list again.',
   'The description contained contact details or links.',
 ]
-let tab = location.hash.slice(1) || 'pending', cards = new Map(), counts = {}
+let tab = location.hash.slice(1) || 'pending', cards = new Map(), counts = {}, quoteCounts = {}, quoteFilter = 'open'
 const $ = (s, el = document) => el.querySelector(s)
 const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v) } for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : String(k)); return e }
 const date = s => s ? new Date(s).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'
@@ -130,9 +132,44 @@ function item(r) {
       h('div', { class: 'actions' }, actions)))
 }
 
+function quote(q) {
+  const card = cards.get(q.card_id)
+  const label = card ? card.label : q.card_id
+  const btn = (text, cls, status, done) => h('button', { class: cls, on: { click: () => act(`inquiries/${q.id}/update`, { status }, done) } }, text)
+  const listed = q.price_cents === null ? 'Price on request' : `${(q.price_cents / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })} ${q.currency}`
+  const subject = encodeURIComponent(`Your request about ${label}`)
+  const actions = [h('a', { href: `mailto:${q.buyer_email}?subject=${subject}`, class: 'primary', style: 'padding:6px 12px;border-radius:6px;background:var(--ok);color:#fff;text-decoration:none' }, 'Email the buyer')]
+  if (q.status === 'new') actions.push(btn('Mark replied', '', 'replied', 'Marked replied'))
+  if (q.status === 'new' || q.status === 'replied') actions.push(btn('Close', '', 'closed', 'Closed'), btn('Spam', 'danger', 'spam', 'Marked spam'))
+  else actions.push(btn('Reopen', '', 'replied', 'Reopened'))
+  if (q.status === 'spam' && q.buyer_email !== 'deleted') actions.push(h('button', { class: 'danger', on: { click: () => { if (confirm(`Block ${q.buyer_email}?`)) act('block', { value: q.buyer_email, reason: `quote ${q.id}` }, 'Blocked') } } }, 'Block this email'))
+  const notes = h('textarea', { rows: 2, placeholder: 'Internal notes (only admins see these)' }); notes.value = q.admin_notes || ''
+  notes.addEventListener('change', () => act(`inquiries/${q.id}/update`, { admin_notes: notes.value }, 'Notes saved'))
+  return h('article', { class: 'item' },
+    h('div', { class: 'pics' },
+      h('a', { class: 'seller-photo', href: `/admin/photos/${q.photo_key}`, target: '_blank' }, h('figure', {}, h('img', { src: `/admin/photos/${q.photo_key}`, alt: 'Seller photo', loading: 'lazy' }), h('figcaption', {}, `Listing ${q.listing_id}`)))),
+    h('div', {},
+      h('h2', {}, card ? h('a', { href: card.url, target: '_blank' }, label) : label),
+      h('div', { class: 'meta' }, h('span', { class: `badge ${q.status}` }, q.status), h('span', { class: `badge ${q.listing_status}` }, `listing ${q.listing_status}`), ` Asked ${date(q.created_at)} · listed at ${listed}`),
+      h('div', { class: 'price' }, q.offer_cents === null ? 'No offer given' : `Offer: ${(q.offer_cents / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })} ${q.currency}`),
+      h('div', { class: 'desc' }, q.message),
+      h('div', { class: 'private' }, h('h3', {}, 'Buyer'),
+        h('dl', {},
+          h('dt', {}, 'Name'), h('dd', {}, q.buyer_name),
+          h('dt', {}, 'Email'), h('dd', {}, q.buyer_email === 'deleted' ? 'deleted (older than 6 months)' : h('a', { href: `mailto:${q.buyer_email}` }, q.buyer_email)),
+          h('dt', {}, 'Phone'), h('dd', {}, q.buyer_phone || '—'))),
+      h('div', { class: 'private' }, h('h3', {}, 'Seller'),
+        h('dl', {},
+          h('dt', {}, 'Name'), h('dd', {}, q.seller_name),
+          h('dt', {}, 'Email'), h('dd', {}, q.seller_email === 'deleted' ? 'deleted' : h('a', { href: `mailto:${q.seller_email}` }, q.seller_email)),
+          h('dt', {}, 'Phone'), h('dd', {}, q.seller_phone || '—'))),
+      h('div', { class: 'notes' }, notes),
+      h('div', { class: 'actions' }, actions)))
+}
+
 function drawTabs() {
   $('#tabs').replaceChildren(...TABS.map(([k, t]) => {
-    const n = k === 'all' ? Object.values(counts).reduce((a, b) => a + b, 0) : counts[k]
+    const n = k === 'all' ? Object.values(counts).reduce((a, b) => a + b, 0) : k === 'quotes' ? (quoteCounts.new || 0) : counts[k]
     return h('button', { class: k === tab ? 'on' : '', on: { click: () => { tab = k; location.hash = k; load() } } }, t, n !== undefined && k !== 'log' ? h('span', { class: 'n' }, n) : null)
   }))
 }
@@ -147,8 +184,18 @@ async function load() {
         log.map(l => h('tr', {}, h('td', {}, date(l.created_at)), h('td', {}, l.admin_email), h('td', {}, l.action), h('td', {}, l.target), h('td', {}, l.detail || '')))) : h('p', { class: 'empty' }, 'Nothing yet.'))
       return
     }
+    if (tab === 'quotes') {
+      const out = await api(`inquiries?status=${quoteFilter}`)
+      quoteCounts = out.counts; drawTabs()
+      api('listings?status=pending').then(o => { counts = o.counts; $('#who').textContent = o.admin; drawTabs() }).catch(() => {})
+      const sub = h('div', { class: 'sub' }, [['open', 'Open'], ['closed', 'Closed'], ['spam', 'Spam'], ['all', 'All']].map(([k, t]) =>
+        h('button', { class: k === quoteFilter ? 'on' : '', on: { click: () => { quoteFilter = k; load() } } }, t)))
+      main.replaceChildren(sub, ...(out.inquiries.length ? out.inquiries.map(quote) : [h('p', { class: 'empty' }, 'No quote requests here.')]))
+      return
+    }
     const out = await api(`listings?status=${tab}`)
-    counts = out.counts; $('#who').textContent = out.admin; drawTabs()
+    counts = out.counts; $('#who').textContent = out.admin
+    api('inquiries?status=new').then(q => { quoteCounts = q.counts; drawTabs() }).catch(() => drawTabs())
     main.replaceChildren(...(out.listings.length ? out.listings.map(item) : [h('p', { class: 'empty' }, tab === 'pending' ? 'Nothing to review. 🎉' : 'Nothing here.')]))
   } catch (e) { main.replaceChildren(h('p', { class: 'empty' }, e.message)) }
 }

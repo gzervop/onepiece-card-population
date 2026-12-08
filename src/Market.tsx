@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from 'react'
 const API = (import.meta.env.VITE_MARKET_API as string | undefined)?.replace(/\/$/, '') ?? ''
 /** Cloudflare Turnstile site key (public) of the "OPGrails listings" widget, which allows opgrails.com and localhost. */
 const TURNSTILE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || '0x4AAAAAAGlAnkMr7afKRN-8'
-const CONTACT = 'info@opgrails.com'
 const OPEN_KEY = 'opg-market'
 /**
  * Listing is open to everyone once VITE_MARKET_OPEN=1. Before that (soft launch), only on browsers that
@@ -22,17 +21,17 @@ const listingOpen = () => {
   } catch { return false }
 }
 
-interface Listing {
+export interface Listing {
   id: string; photo: string; description: string; condition: 'raw' | 'graded'; grader: string | null; grade: string | null
   price: number | null; currency: string; seller: string; listedAt: string
 }
 
 const money = (n: number, cur: string) => n.toLocaleString('en-GB', { style: 'currency', currency: cur, maximumFractionDigits: n % 1 ? 2 : 0 })
 
-export function ForSale({ cardId, cardLabel }: { cardId: string; cardLabel: string }) {
+/** Live listings for one card, and whether the "For sale" tab should show at all. */
+export function useMarket(cardId: string): { listings: Listing[] | null; visible: boolean; open: boolean } {
   const [data, setData] = useState<{ card: string; listings: Listing[] } | null>(null)
   const listings = data?.card === cardId ? data.listings : null
-  const [form, setForm] = useState(false)
   const [open] = useState(listingOpen)
   useEffect(() => {
     if (!API) return
@@ -41,10 +40,14 @@ export function ForSale({ cardId, cardLabel }: { cardId: string; cardLabel: stri
       .then((d: { listings: Listing[] }) => { if (live) setData({ card: cardId, listings: d.listings }) }).catch(() => { if (live) setData({ card: cardId, listings: [] }) })
     return () => { live = false }
   }, [cardId])
-  if (!API || (!open && !listings?.length)) return null
+  return { listings, open, visible: !!API && (open || !!listings?.length) }
+}
+
+export function ForSale({ cardId, cardLabel, listings, open }: { cardId: string; cardLabel: string; listings: Listing[] | null; open: boolean }) {
+  const [form, setForm] = useState(false)
+  const [quote, setQuote] = useState<Listing | null>(null)
   return (
     <section className="d-sec market">
-      <h3>Available for sale</h3>
       {listings?.length ? (
         <ul className="mk-list">
           {listings.map(l => (
@@ -57,8 +60,7 @@ export function ForSale({ cardId, cardLabel }: { cardId: string; cardLabel: stri
                 </div>
                 <p className="mk-desc">{l.description}</p>
                 <p className="mk-meta">Listed by {l.seller} · {new Date(l.listedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
-                <a className="shop shop-direct mk-quote" data-umami-event="Get Quote" data-umami-event-card={cardLabel}
-                  href={`mailto:${CONTACT}?subject=${encodeURIComponent(`Quote for listing ${l.id}: ${cardLabel}`)}&body=${encodeURIComponent(`Hi OPGrails,\n\nI'm interested in this listing (${l.id}, ${cardLabel}).\n\nMy question or offer:\n\n`)}`}>Get Quote</a>
+                <button className="shop shop-direct mk-quote" data-umami-event="Get Quote" data-umami-event-card={cardLabel} onClick={() => setQuote(l)}>Get Quote</button>
               </div>
             </li>
           ))}
@@ -67,6 +69,7 @@ export function ForSale({ cardId, cardLabel }: { cardId: string; cardLabel: stri
       {open && <button className="shop mk-add" onClick={() => setForm(true)}>List your copy</button>}
       {open && <p className="shop-q">Listed by collectors and checked by us before they appear. Buyers contact OPGrails, never the seller directly.</p>}
       {form && <ListingForm cardId={cardId} cardLabel={cardLabel} onClose={() => setForm(false)} />}
+      {quote && <QuoteForm listing={quote} cardLabel={cardLabel} onClose={() => setQuote(null)} />}
     </section>
   )
 }
@@ -81,6 +84,37 @@ const loadTurnstile = () => turnstileLoad ??= new Promise((ok, fail) => {
   s.async = true; s.onload = () => ok(); s.onerror = () => { turnstileLoad = null; fail(new Error('spam check')) }
   document.head.append(s)
 })
+
+/** Escape closes the open form only, not the card behind it. */
+function useEscape(onClose: () => void) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
+    window.addEventListener('keydown', k, true)
+    return () => window.removeEventListener('keydown', k, true)
+  }, [onClose])
+}
+
+/** Renders the Turnstile spam check into the returned ref; `reset` gets a fresh token after a failed send. */
+function useTurnstile(onError: (msg: string) => void) {
+  const el = useRef<HTMLDivElement>(null)
+  const id = useRef<string | null>(null)
+  useEffect(() => {
+    let gone = false
+    loadTurnstile().then(() => { if (!gone && el.current && window.turnstile) id.current = window.turnstile.render(el.current, { sitekey: TURNSTILE_KEY, size: 'flexible' }) })
+      .catch(() => onError('The spam check could not load. Please check your connection and try again.'))
+    return () => { gone = true; if (id.current) window.turnstile?.remove(id.current) }
+  }, [onError])
+  return { el, reset: () => { if (id.current) window.turnstile?.reset(id.current) } }
+}
+
+/** Sends a form to the API; returns an error message, or null when it went through. */
+async function send(path: string, fd: FormData): Promise<string | null> {
+  try {
+    const r = await fetch(`${API}${path}`, { method: 'POST', body: fd })
+    const out = await r.json().catch(() => ({ error: 'Something went wrong. Please try again.' }))
+    return r.ok ? null : out.error ?? 'Something went wrong. Please try again.'
+  } catch { return 'Could not reach OPGrails. Please check your connection and try again.' }
+}
 
 /** Shrinks the photo to at most 1600 px and re-encodes it, which also drops location and camera data. */
 async function shrink(file: File): Promise<Blob> {
@@ -102,21 +136,8 @@ function ListingForm({ cardId, cardLabel, onClose }: { cardId: string; cardLabel
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const [desc, setDesc] = useState('')
-  const ts = useRef<HTMLDivElement>(null)
-  const tsId = useRef<string | null>(null)
-
-  useEffect(() => {
-    // Escape closes this form only, not the card behind it.
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
-    window.addEventListener('keydown', k, true)
-    return () => window.removeEventListener('keydown', k, true)
-  }, [onClose])
-  useEffect(() => {
-    let gone = false
-    loadTurnstile().then(() => { if (!gone && ts.current && window.turnstile) tsId.current = window.turnstile.render(ts.current, { sitekey: TURNSTILE_KEY, size: 'flexible' }) })
-      .catch(() => setError('The spam check could not load. Please check your connection and try again.'))
-    return () => { gone = true; if (tsId.current) window.turnstile?.remove(tsId.current) }
-  }, [])
+  useEscape(onClose)
+  const ts = useTurnstile(setError)
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url) }, [photo])
 
   async function pick(f: File | undefined) {
@@ -135,13 +156,9 @@ function ListingForm({ cardId, cardLabel, onClose }: { cardId: string; cardLabel
     fd.set('cardId', cardId)
     fd.set('photo', photo.blob, photo.blob.type === 'image/webp' ? 'photo.webp' : 'photo.jpg')
     setBusy(true)
-    try {
-      const r = await fetch(`${API}/api/listings`, { method: 'POST', body: fd })
-      const out = await r.json().catch(() => ({ error: 'Something went wrong. Please try again.' }))
-      if (!r.ok) { setError(out.error ?? 'Something went wrong. Please try again.'); if (tsId.current) window.turnstile?.reset(tsId.current) }
-      else setDone(true)
-    } catch { setError('Could not reach OPGrails. Please check your connection and try again.') }
-    finally { setBusy(false) }
+    const err = await send('/api/listings', fd)
+    setBusy(false)
+    if (err) { setError(err); ts.reset() } else setDone(true)
   }
 
   return (
@@ -187,9 +204,68 @@ function ListingForm({ cardId, cardLabel, onClose }: { cardId: string; cardLabel
               <label>Comments for us <small>optional</small><textarea name="comments" maxLength={1000} rows={2} placeholder="Lowest price, shipping, best way to reach you" /></label>
             </fieldset>
             <label className="mk-consent"><input type="checkbox" name="consent" value="yes" required /> I own this card. OPGrails may show the listing and share my contact details with a buyer once I agree to a sale. Contact details are deleted 6 months after the listing ends.</label>
-            <div ref={ts} className="mk-ts" />
+            <div ref={ts.el} className="mk-ts" />
             {error && <p className="mk-error" role="alert">{error}</p>}
             <button className="shop shop-direct mk-submit" disabled={busy}>{busy ? 'Sending…' : 'Send for review'}</button>
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ---------- the buyer's quote request ----------
+
+function QuoteForm({ listing: l, cardLabel, onClose }: { listing: Listing; cardLabel: string; onClose: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+  useEscape(onClose)
+  const ts = useTurnstile(setError)
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setError('')
+    const fd = new FormData(e.currentTarget)
+    fd.set('listingId', l.id)
+    setBusy(true)
+    const err = await send('/api/inquiries', fd)
+    setBusy(false)
+    if (err) { setError(err); ts.reset() } else setDone(true)
+  }
+
+  return (
+    <div className="overlay mk-overlay" onClick={e => { e.stopPropagation(); onClose() }}>
+      <div className="mk-sheet" role="dialog" aria-modal="true" aria-labelledby="mk-q" onClick={e => e.stopPropagation()}>
+        <button className="close" onClick={onClose} aria-label="Close">×</button>
+        <h2 id="mk-q">Get a quote</h2>
+        <div className="mk-qcard">
+          <img src={l.photo} alt="" />
+          <div>
+            <p className="mk-card">{cardLabel}</p>
+            <p className="mk-price">{l.price === null ? 'Price on request' : money(l.price, l.currency)}</p>
+            <p className="mk-meta">{l.condition === 'graded' ? `${l.grader} ${l.grade}` : 'Raw'} · listed by {l.seller}</p>
+          </div>
+        </div>
+        {done ? (
+          <div className="mk-done">
+            <p><b>Thanks, we got your request.</b></p>
+            <p>We’ll check with the seller and email you, usually within a day or two. A copy of your message is on its way to your inbox.</p>
+            <button className="shop" onClick={onClose}>Close</button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="mk-form">
+            <label>Your name<input name="name" required minLength={2} maxLength={60} autoComplete="name" /></label>
+            <div className="mk-row">
+              <label>Email<input name="email" type="email" required maxLength={120} autoComplete="email" /></label>
+              <label>Phone <small>optional</small><input name="phone" type="tel" maxLength={30} autoComplete="tel" /></label>
+            </div>
+            <label>Your offer <small>optional, in {l.currency}</small><input name="offer" inputMode="decimal" placeholder={l.price === null ? 'Your offer' : String(l.price)} /></label>
+            <label>Message<textarea name="message" required minLength={5} maxLength={1500} rows={4} placeholder="Questions about the card, shipping to your country, how you’d like to pay" /></label>
+            <p className="mk-note">You talk with OPGrails, not the seller directly. We only use your details to answer this request.</p>
+            <div ref={ts.el} className="mk-ts" />
+            {error && <p className="mk-error" role="alert">{error}</p>}
+            <button className="shop shop-direct mk-submit" disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button>
           </form>
         )}
       </div>
