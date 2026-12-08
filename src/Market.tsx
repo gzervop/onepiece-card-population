@@ -115,9 +115,9 @@ export function MarketMenu({ className = '' }: { className?: string }) {
 
 const FOOT = <>OPGrails takes no fee. <a href={HOW_URL} data-umami-event="Marketplace how it works">How it works</a></>
 
-/** The card panel's "Buy" tab: copies collectors listed, plus anything passed as children (the shop links). */
+/** The card panel's "Buy" tab: copies collectors listed, "Request this card" when none fits, and anything passed as children (the shop links). */
 export function BuyTab({ cardId, cardLabel, listings, open, children }: { cardId: string; cardLabel: string; listings: Listing[] | null; open: boolean; children?: React.ReactNode }) {
-  const [form, setForm] = useState(false)
+  const [request, setRequest] = useState(false)
   const [quote, setQuote] = useState<Listing | null>(null)
   return (
     <>
@@ -141,9 +141,9 @@ export function BuyTab({ cardId, cardLabel, listings, open, children }: { cardId
           ))}
         </ul>
       ) : listings ? <p className="mk-none">No copies listed right now.</p> : <p className="mk-none">Loading…</p>}
-      {open && <div className="mk-actions"><button className="shop mk-add" onClick={() => setForm(true)}>List your copy</button></div>}
-      <p className="shop-q">Checked by us before they appear. Buyers contact OPGrails, never the seller directly. {FOOT} · <a href={SALE_URL}>All cards for sale</a></p>
-      {form && <ListingForm cardId={cardId} cardLabel={cardLabel} onClose={() => setForm(false)} />}
+      {open && <div className="mk-actions"><button className="shop mk-add" data-umami-event="Request this card" data-umami-event-card={cardLabel} onClick={() => setRequest(true)}>Request this card</button></div>}
+      <p className="shop-q">Checked by us before they appear. Buyers contact OPGrails, never the seller directly. Can't find the one you want? Request it, and sellers can answer through OPGrails. {FOOT} · <a href={SALE_URL}>All cards for sale</a></p>
+      {request && <WantedForm cardId={cardId} cardLabel={cardLabel} onClose={() => setRequest(false)} />}
       {quote && <QuoteForm listing={quote} cardLabel={cardLabel} onClose={() => setQuote(null)} />}
     </section>
     {children}
@@ -151,9 +151,9 @@ export function BuyTab({ cardId, cardLabel, listings, open, children }: { cardId
   )
 }
 
-/** The card panel's "Wanted" tab: what collectors are looking for, and the button to ask for this card. */
-export function WantedTab({ cardId, cardLabel, wanted, open }: { cardId: string; cardLabel: string; wanted: Wanted[]; open: boolean }) {
-  const [request, setRequest] = useState(false)
+/** The card panel's "Sell" tab: collectors looking for this card, and the button to list a copy. */
+export function SellTab({ cardId, cardLabel, wanted, open }: { cardId: string; cardLabel: string; wanted: Wanted[]; open: boolean }) {
+  const [form, setForm] = useState(false)
   const [offer, setOffer] = useState<Wanted | null>(null)
   return (
     <section className="d-sec market">
@@ -175,9 +175,9 @@ export function WantedTab({ cardId, cardLabel, wanted, open }: { cardId: string;
           ))}
         </ul>
       ) : <p className="mk-none">Nobody has asked for this card yet.</p>}
-      {open && <div className="mk-actions"><button className="shop mk-add" data-umami-event="Request this card" data-umami-event-card={cardLabel} onClick={() => setRequest(true)}>Request this card</button></div>}
-      <p className="shop-q">Looking for this card? Say what you want and what you'd pay, and sellers can answer through OPGrails. {FOOT} · <a href={WANTED_URL}>All cards wanted</a></p>
-      {request && <WantedForm cardId={cardId} cardLabel={cardLabel} onClose={() => setRequest(false)} />}
+      {open && <div className="mk-actions"><button className="shop mk-add" onClick={() => setForm(true)}>List your copy</button></div>}
+      <p className="shop-q">Have this card? Answer a collector above with “I have one”, or list your copy for free. {FOOT} · <a href={WANTED_URL}>All cards wanted</a></p>
+      {form && <ListingForm cardId={cardId} cardLabel={cardLabel} onClose={() => setForm(false)} />}
       {offer && <OfferForm wanted={offer} cardLabel={cardLabel} onClose={() => setOffer(null)} />}
     </section>
   )
