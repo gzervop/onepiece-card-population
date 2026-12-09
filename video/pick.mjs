@@ -141,6 +141,35 @@ export const stories = {
       '#onepiececardgame #onepiecetcg #optcg #onepiece #serialcard #tcg #cardcollector #monkeydluffy',
     ].join('\n'),
   },
+  // Source: the site's count. Treasure Cup May 2025 gave the Top 8 alt art at 6 online events listed on the
+  // official page (8 each = 48). Side-event Treasure Cups at Regionals aren't listed, so they aren't counted.
+  // The only lower Top 8 count (ST32-003 Mihawk, Dec 2026) is still being given out and will reach about 104.
+  'OP09-069_tc25': {
+    hook: { top: 'The rarest', big: 'TOP 8', bottom: 'prize card we count' },
+    stat: { num: '48', unit: 'copies<br>counted', count: false },
+    fact: 'It was given only at the six online Treasure Cups of May 2025, 8 copies each. That makes 48 counted copies, the fewest of any Top 8 card on the site.',
+    factSource: 'Official event page · OPGrails count',
+    voice: {
+      hook: 'Okay, this is the rarest Top 8 prize card we have ever counted!',
+      card: 'Meet Trafalgar Law, the Top 8 alt art from Treasure Cup May 2025!',
+      fact: 'Only six Treasure Cups gave it out, all online, eight copies each. That is just forty eight copies!',
+    },
+    cta: {
+      text: 'Do you own one?',
+      voice: 'So... do you own one, or are you still hunting for it? Tell me in the comments!',
+    },
+    caption: [
+      'The rarest Top 8 prize card we count: only 48 copies 🏆',
+      '',
+      'The OP09-069 Trafalgar Law Top 8 alt art was given only at the six online Treasure Cups of May 2025, 8 copies each. That makes 48 counted copies, the fewest of any Top 8 card on OPGrails.',
+      '',
+      'Do you own one, or are you still hunting for it? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #tcg #cardcollector #trafalgarlaw',
+    ].join('\n'),
+  },
 }
 
 /** The text shown in the video and posted with it. */
