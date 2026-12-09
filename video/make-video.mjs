@@ -90,7 +90,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 <div class="pop" id="pop"><div class="num" id="num">${t.stat ? esc(t.stat.num) : 0}</div><div class="unit">${t.stat ? t.stat.unit : t.printRun ? 'given out<br>so far' : t.atLeast ? 'copies or<br>more' : t.population === 1 ? 'copy<br>given out' : 'copies<br>given out'}</div></div></div>
 ${t.compare ? `<div class="cmp" id="cmp"><img src="${fileImage(join(here, t.compare.image))}"><b class="l1">${esc(t.compare.top)}</b><b class="l2">${esc(t.compare.bottom)}</b></div>` : ''}
 <div class="fact" id="fact"${t.compare ? ' style="top:1110px"' : ''}><h3>${t.zoom ? 'Look closer' : 'Did you know?'}</h3>${t.zoom ? `<div class="zoom" style="background-image:url(${img});background-size:${100 / t.zoom.w}% auto;background-position:${t.zoom.w < 1 ? (t.zoom.x / (1 - t.zoom.w)) * 100 : 0}% ${(t.zoom.y / (1 - t.zoom.h)) * 100}%;aspect-ratio:${t.zoom.w} / ${t.zoom.h * (t.ratio ?? 1.4227)}"></div>` : ''}<p>${esc(t.fact)}</p><small>Source: ${esc(t.factSource)}</small></div>
-<div class="cta" id="cta"><div class="q">How rare are your cards?</div><div class="site">OPGRAILS.COM</div><div class="bio">Link in bio</div></div>
+<div class="cta" id="cta"><div class="q">${esc(t.cta?.text ?? 'How rare are your cards?')}</div><div class="site">OPGRAILS.COM</div><div class="bio">Link in bio</div></div>
 <script>
 window.setup = () => {
 // Scene starts in seconds (card, fact, end screen) and the length, set by the voice-over.

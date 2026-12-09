@@ -113,6 +113,34 @@ export const stories = {
       '#onepiececardgame #onepiecetcg #optcg #onepiece #errorcard #misprint #psa #cardcollector #monkeydluffy',
     ].join('\n'),
   },
+  // Source: facts.ts (official Deck Limited Battles page) and the site's count for this card: 618 counted
+  // plus about 7 estimated from the 25-26 Finals prize walls, of a print run of 700 (December 2026).
+  'ST01-001_serial': {
+    hook: { top: 'The very first', big: 'SERIAL', bottom: 'card in English' },
+    stat: { num: '~625/700', unit: 'given out<br>so far', count: false },
+    fact: 'The first copies went to the Top 2 of the online Deck Limited Battles in October 2022. About 625 of the 700 are out, so roughly 75 are still to come.',
+    factSource: 'Official event pages · OPGrails count',
+    voice: {
+      hook: 'Okay, this is the very first serial card ever given out in English!',
+      card: 'Meet the S T 1 Luffy, numbered out of only seven hundred!',
+      fact: 'The first copies went to the top two of the Deck Limited Battles, back in October 2022. About six hundred and twenty five are out there now... so around seventy five are still missing!',
+    },
+    cta: {
+      text: 'When will they give out the remaining ~75?',
+      voice: 'So... when do you believe they are gonna give the remaining? Tell me in the comments!',
+    },
+    caption: [
+      'The very first serial card ever given out in English 🔢',
+      '',
+      'The ST01-001 Luffy is numbered out of 700. The first copies went to the Top 2 of the online Deck Limited Battles in October 2022. About 625 have been handed out so far, so roughly 75 are still to come.',
+      '',
+      'When do you believe they are gonna give the remaining? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #serialcard #tcg #cardcollector #monkeydluffy',
+    ].join('\n'),
+  },
 }
 
 /** The text shown in the video and posted with it. */
@@ -241,7 +269,7 @@ export function voiceLines(t) {
     { id: 'hook', text: say.hook ?? speak(hook) },
     { id: 'card', text: say.card ?? speak(card) },
     { id: 'fact', text: say.fact ?? speak(t.fact) },
-    { id: 'cta', text: speak('So... how rare are your cards? Check at opgrails.com!') },
+    { id: 'cta', text: t.cta?.voice ?? speak('So... how rare are your cards? Check at opgrails.com!') },
   ]
 }
 
