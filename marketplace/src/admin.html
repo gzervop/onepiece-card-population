@@ -69,6 +69,14 @@
   .chatbox li.buyer { border-color: #2a62c9; } .chatbox li.seller { border-color: #1f8a46; } .chatbox li.opgrails { border-color: var(--gold); background: #fff8e6; }
   .chatbox li small { display: block; color: var(--quiet); font-size: 11.5px; }
   .chatbox .say { display: flex; gap: 6px; } .chatbox .say textarea { flex: 1; }
+  .vbadge { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: #e7f5ee; color: #1f8a46; border: 1px solid #1f8a46; margin-left: 6px; vertical-align: middle; }
+  .bbadge { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: #fdf0f0; color: var(--bad); border: 1px solid #e7b7b3; margin-left: 6px; }
+  button.verify { border-color: #1f8a46; color: #1f8a46; } button.mini { padding: 2px 8px !important; font-size: 12px; margin-left: 8px; border-radius: 6px; border: 1px solid #1f8a46; background: #fff; color: #1f8a46; cursor: pointer; }
+  .users-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; } .users-bar input { max-width: 320px; }
+  .user { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; }
+  .user .top { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; } .user .top b { font-size: 15px; } .user .top .mail { color: var(--quiet); }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .stats span { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; font-size: 12.5px; } .stats span b { font-size: 14px; margin-right: 4px; }
+  .acts table { width: 100%; border-collapse: collapse; margin-top: 8px; } .acts td { padding: 4px 6px; border-top: 1px solid var(--line); font-size: 13px; }
   nav .sep { color: var(--quiet); font-size: 12px; align-self: center; margin: 0 2px 0 8px; }
   @media (max-width: 700px) { .item { grid-template-columns: 1fr; } .parties { grid-template-columns: 1fr; } }
 </style>
@@ -78,7 +86,7 @@
 <nav id="tabs"></nav>
 <main id="main"><p class="empty">Loading…</p></main>
 <script>
-const TABS = [['pending', 'Review queue'], ['quotes', 'Quote requests'], ['wanted', 'Wanted'], ['live', 'Live'], ['sold', 'Sold'], ['expired', 'Expired'], ['rejected', 'Rejected'], ['removed', 'Taken down'], ['unverified', 'Email not confirmed'], ['all', 'All'], ['log', 'Activity log']]
+const TABS = [['pending', 'Review queue'], ['quotes', 'Quote requests'], ['wanted', 'Wanted'], ['users', 'Users'], ['live', 'Live'], ['sold', 'Sold'], ['expired', 'Expired'], ['rejected', 'Rejected'], ['removed', 'Taken down'], ['unverified', 'Email not confirmed'], ['all', 'All'], ['log', 'Activity log']]
 const REASONS = [
   'The photo doesn’t show the card clearly. Please send a sharp photo of the front.',
   'The photo doesn’t match this exact version of the card (stamp, set or variant).',
@@ -86,6 +94,7 @@ const REASONS = [
   'The price looks far off for this card. Please check it and list again.',
   'The description contained contact details or links.',
 ]
+let userFilter = 'all', userQuery = '', openUser = null
 let tab = location.hash.slice(1) || 'pending', cards = new Map(), counts = {}, quoteCounts = {}, quoteFilter = 'open', wantedCounts = {}, wantedFilter = 'pending'
 const $ = (s, el = document) => el.querySelector(s)
 const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v) } for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : String(k)); return e }
@@ -123,6 +132,14 @@ function editDialog(r) {
     () => act(`listings/${r.id}/update`, { description: d.value, seller_name: n.value, price: p.value.trim() === '' ? null : p.value.replace(',', '.'), currency: c.value }, 'Saved'))
 }
 
+/** "✓ Verified" badge, or a small button to verify this email. */
+function verifyTag(email, label = 'Verify') {
+  if (!email || email === 'deleted') return null
+  return verifiedSet.has(email) ? h('span', { class: 'vbadge', title: 'Verified: no confirmation email needed, badge shown on the site' }, '✓ Verified')
+    : h('button', { class: 'mini', title: 'Mark this email as verified', on: { click: () => act('users/verify', { email }, `${email} verified`) } }, `✓ ${label}`)
+}
+let verifiedSet = new Set()
+
 function item(r) {
   const card = cards.get(r.card_id)
   const label = card ? card.label : r.card_id
@@ -147,10 +164,10 @@ function item(r) {
         ` Submitted ${date(r.created_at)} · confirmed ${date(r.confirmed_at)}`, r.approved_at ? ` · live since ${date(r.approved_at)}` : '', r.expires_at ? ` · ends ${date(r.expires_at)}` : ''),
       h('div', { class: 'price' }, money(r)),
       h('div', { class: 'desc' }, r.description),
-      h('div', {}, 'Shown as: ', h('b', {}, r.seller_name)),
+      h('div', {}, 'Shown as: ', h('b', {}, r.seller_name), verifiedSet.has(r.seller_email) ? h('span', { class: 'vbadge' }, '✓ Verified seller') : null),
       h('div', { class: 'private' }, h('h3', {}, 'Private, only for us'),
         h('dl', {},
-          h('dt', {}, 'Email'), h('dd', {}, r.seller_email === 'deleted' ? 'deleted (older than 6 months)' : h('a', { href: `mailto:${r.seller_email}` }, r.seller_email)),
+          h('dt', {}, 'Email'), h('dd', {}, r.seller_email === 'deleted' ? 'deleted (older than 6 months)' : [h('a', { href: `mailto:${r.seller_email}` }, r.seller_email), verifyTag(r.seller_email, 'Verify seller')]),
           h('dt', {}, 'Phone'), h('dd', {}, r.seller_phone || '—'),
           h('dt', {}, 'Comments'), h('dd', {}, r.private_comments || '—'),
           h('dt', {}, 'Other listings'), h('dd', {}, String(r.other_listings ?? 0)),
@@ -194,7 +211,7 @@ function quote(q) {
   const party = (role, title) => h('div', { class: `private ${role}` }, h('h3', {}, title),
     h('dl', {},
       h('dt', {}, 'Name'), h('dd', {}, q[`${role}_name`]),
-      h('dt', {}, 'Email'), h('dd', {}, q[`${role}_email`] === 'deleted' ? 'deleted (older than 6 months)' : h('a', { href: `mailto:${q[`${role}_email`]}` }, q[`${role}_email`])),
+      h('dt', {}, 'Email'), h('dd', {}, q[`${role}_email`] === 'deleted' ? 'deleted (older than 6 months)' : [h('a', { href: `mailto:${q[`${role}_email`]}` }, q[`${role}_email`]), verifyTag(q[`${role}_email`], `Verify ${role}`)]),
       h('dt', {}, 'Phone'), h('dd', {}, q[`${role}_phone`] || '—')))
   return h('article', { class: 'item' },
     h('div', { class: 'pics' }, q.photo_key
@@ -312,12 +329,67 @@ function wantedItem(w) {
       h('div', {}, 'Shown as: ', h('b', {}, w.buyer_name), ` · ${w.offers} ${w.offers === 1 ? 'offer' : 'offers'} from sellers (in Quote requests) · ${w.live_listings} live ${w.live_listings === 1 ? 'listing' : 'listings'} of this card`),
       h('div', { class: 'private' }, h('h3', {}, 'Private, only for us'),
         h('dl', {},
-          h('dt', {}, 'Email'), h('dd', {}, w.buyer_email === 'deleted' ? 'deleted (older than 6 months)' : h('a', { href: `mailto:${w.buyer_email}` }, w.buyer_email)),
+          h('dt', {}, 'Email'), h('dd', {}, w.buyer_email === 'deleted' ? 'deleted (older than 6 months)' : [h('a', { href: `mailto:${w.buyer_email}` }, w.buyer_email), verifyTag(w.buyer_email, 'Verify buyer')]),
           h('dt', {}, 'Phone'), h('dd', {}, w.buyer_phone || '—'),
           h('dt', {}, 'Comments'), h('dd', {}, w.private_comments || '—'),
           w.reject_reason ? [h('dt', {}, 'Rejected'), h('dd', {}, w.reject_reason)] : null)),
       h('div', { class: 'notes' }, notes),
       h('div', { class: 'actions' }, actions)))
+}
+
+// ---------- Users ----------
+
+async function drawUsers(main) {
+  const out = await api(`users?filter=${userFilter}&q=${encodeURIComponent(userQuery)}`)
+  const search = h('input', { type: 'search', placeholder: 'Search email or name', value: userQuery })
+  let timer; search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { userQuery = search.value; load().then(() => { const i = $('.users-bar input'); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }) }, 300) })
+  const bar = h('div', { class: 'users-bar' }, search, h('div', { class: 'sub', style: 'margin:0' }, [['all', 'All'], ['verified', 'Verified'], ['blocked', 'Blocked']].map(([k, t]) =>
+    h('button', { class: k === userFilter ? 'on' : '', on: { click: () => { userFilter = k; load() } } }, t))), h('span', { style: 'color:var(--quiet)' }, `${out.users.length} ${out.users.length === 1 ? 'user' : 'users'}`))
+  main.replaceChildren(bar, ...(out.users.length ? out.users.map(userItem) : [h('p', { class: 'empty' }, 'No users here.')]))
+}
+
+function userItem(u) {
+  const stat = (n, t) => h('span', {}, h('b', {}, String(n || 0)), t)
+  const actions = [
+    u.verified_at ? h('button', { on: { click: () => { if (confirm(`Remove verified from ${u.email}?`)) act('users/unverify', { email: u.email }, 'No longer verified') } } }, 'Remove verified')
+      : h('button', { class: 'primary', on: { click: () => {
+        const note = h('input', { maxlength: 300, placeholder: 'Why (optional): met at Regionals, good sale…' })
+        ask(`Verify ${u.email}`, [h('div', {}, 'Verified users skip the confirmation email when they list or request a card, and get a “✓ Verified” badge on the site.'), note], () => act('users/verify', { email: u.email, note: note.value }, 'Verified'), 'Verify')
+      } } }, '✓ Verify'),
+    u.blocked_at ? h('button', { on: { click: () => act('users/unblock', { value: u.email }, 'Unblocked') } }, 'Unblock')
+      : h('button', { class: 'danger', on: { click: () => { if (confirm(`Block ${u.email}? They can no longer list, request or send quotes.`)) act('block', { value: u.email, reason: 'from Users page' }, 'Blocked') } } }, 'Block'),
+    h('button', { on: { click: () => userEmailDialog(u) } }, 'Email…'),
+    h('button', { on: { click: () => { openUser = openUser === u.email ? null : u.email; load() } } }, openUser === u.email ? 'Hide activity' : 'Show activity'),
+  ]
+  const box = h('div', { class: 'user' },
+    h('div', { class: 'top' }, h('b', {}, u.name || '—'), h('a', { class: 'mail', href: `mailto:${u.email}` }, u.email),
+      u.verified_at ? h('span', { class: 'vbadge', title: `by ${u.verified_by} on ${date(u.verified_at)}` }, '✓ Verified') : null,
+      u.blocked_at ? h('span', { class: 'bbadge', title: u.blocked_reason || '' }, 'Blocked') : null,
+      h('span', { style: 'color:var(--quiet);font-size:12.5px' }, `First seen ${date(u.first_seen)}${u.last_seen ? ` · last active ${date(u.last_seen)}` : ''}`)),
+    h('div', { class: 'stats' }, stat(u.listings, ' listings'), stat(u.live, ' live'), stat(u.sold, ' sold'), stat(u.wanted, ' card requests'), stat(u.quotes, ' quotes asked'), stat(u.offers, ' offers sent')),
+    u.note ? h('div', { style: 'font-size:13px;color:var(--quiet)' }, `Note: ${u.note}`) : null,
+    h('div', { class: 'actions' }, actions))
+  if (openUser === u.email) {
+    const acts = h('div', { class: 'acts' }, 'Loading…')
+    box.append(acts)
+    api(`users/activity?email=${encodeURIComponent(u.email)}`).then(a => {
+      const name = id => cards.get(id) ? cards.get(id).label : id
+      const rows = [
+        ...a.listings.map(r => ['Listing', name(r.card_id), r.status, cents(r.price_cents, r.currency, 'Price on request'), r.created_at]),
+        ...a.wanted.map(r => ['Card request', name(r.card_id), r.status, `up to ${cents(r.max_price_cents, r.currency, 'any price')}`, r.created_at]),
+        ...a.sent.map(r => [r.kind === 'offer' ? 'Offer sent' : 'Quote asked', name(r.card_id), r.status, cents(r.offer_cents, r.currency, '—'), r.created_at]),
+      ].sort((x, y) => y[4].localeCompare(x[4]))
+      acts.replaceChildren(rows.length ? h('table', {}, rows.map(r => h('tr', {}, h('td', {}, r[0]), h('td', {}, r[1]), h('td', {}, h('span', { class: `badge ${r[2]}` }, r[2])), h('td', {}, r[3]), h('td', {}, date(r[4]))))) : 'No activity.')
+    }).catch(e => acts.replaceChildren(e.message))
+  }
+  return box
+}
+
+function userEmailDialog(u) {
+  const subj = h('input', { maxlength: 200, value: 'About your OPGrails account' })
+  const body = h('textarea', { rows: 8, maxlength: 5000 }); body.value = `Hi ${u.name || ''},\n\n\n\nBest,\nOPGrails`
+  ask(`Email ${u.email}`, [h('label', {}, 'Subject', subj), h('label', {}, 'Message', body), h('small', { style: 'color:var(--quiet)' }, 'Replies go to info@opgrails.com.')],
+    () => act('users/email', { email: u.email, subject: subj.value, body: body.value }, 'Email sent'), 'Send')
 }
 
 function drawTabs() {
@@ -338,8 +410,10 @@ async function load() {
         log.map(l => h('tr', {}, h('td', {}, date(l.created_at)), h('td', {}, l.admin_email), h('td', {}, l.action), h('td', {}, l.target), h('td', {}, l.detail || '')))) : h('p', { class: 'empty' }, 'Nothing yet.'))
       return
     }
+    if (tab === 'users') { await drawUsers(main); return }
     if (tab === 'wanted') {
       const out = await api(`wanted?status=${wantedFilter}`)
+      verifiedSet = new Set(out.wanted.filter(w => w.verified).map(w => w.buyer_email))
       wantedCounts = out.counts; drawTabs()
       const sub = h('div', { class: 'sub' }, [['pending', 'To review'], ['live', 'Live'], ['closed', 'Closed'], ['unverified', 'Email not confirmed'], ['all', 'All']].map(([k, t]) =>
         h('button', { class: k === wantedFilter ? 'on' : '', on: { click: () => { wantedFilter = k; load() } } }, t, k === 'pending' || k === 'live' ? ` ${out.counts[k] || 0}` : '')))
@@ -348,6 +422,7 @@ async function load() {
     }
     if (tab === 'quotes') {
       const out = await api(`inquiries?status=${quoteFilter}`)
+      verifiedSet = new Set(out.inquiries.flatMap(q => [q.buyer_verified && q.buyer_email, q.seller_verified && q.seller_email]).filter(Boolean))
       quoteCounts = out.counts; drawTabs()
       api('listings?status=pending').then(o => { counts = o.counts; $('#who').textContent = o.admin; drawTabs() }).catch(() => {})
       const sub = h('div', { class: 'sub' }, [['open', 'Open'], ['closed', 'Closed'], ['spam', 'Spam'], ['all', 'All']].map(([k, t]) =>
@@ -357,6 +432,7 @@ async function load() {
     }
     const out = await api(`listings?status=${tab}`)
     counts = out.counts; $('#who').textContent = out.admin
+    verifiedSet = new Set(out.listings.filter(r => r.verified).map(r => r.seller_email))
     Promise.all([api('inquiries?status=new').then(q => { quoteCounts = q.counts }), api('wanted?status=pending').then(w => { wantedCounts = w.counts })]).catch(() => {}).finally(drawTabs)
     main.replaceChildren(...(out.listings.length ? out.listings.map(item) : [h('p', { class: 'empty' }, tab === 'pending' ? 'Nothing to review. 🎉' : 'Nothing here.')]))
   } catch (e) { main.replaceChildren(h('p', { class: 'empty' }, e.message)) }

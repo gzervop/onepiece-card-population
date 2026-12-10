@@ -165,7 +165,7 @@ interface WantedRow {
 }
 const publicWanted = (r: WantedRow) => ({
   id: r.id, cardId: r.card_id, condition: r.condition, grader: r.grader, minGrade: r.min_grade, maxPrice: r.max_price_cents === null ? null : r.max_price_cents / 100,
-  currency: r.currency, note: r.note, buyer: r.buyer_name, postedAt: r.approved_at,
+  currency: r.currency, note: r.note, buyer: r.buyer_name, postedAt: r.approved_at, verified: !!(r as { verified?: number }).verified,
 })
 /** "PSA 9 or better", "Raw", "Any condition". */
 const wantedCondition = (r: Pick<WantedRow, 'condition' | 'grader' | 'min_grade'>) =>
@@ -175,23 +175,40 @@ const centsText = (c: number | null, cur: string, none = 'Make an offer') => c =
 const publicListing = (r: ListingRow, base: string) => ({
   id: r.id, cardId: r.card_id, photo: `${base}/photos/${r.photo_key}`, description: r.description, condition: r.condition,
   grader: r.grader, grade: r.grade, price: r.price_cents === null ? null : r.price_cents / 100, currency: r.currency,
-  seller: r.seller_name, listedAt: r.approved_at,
+  seller: r.seller_name, listedAt: r.approved_at, verified: !!(r as { verified?: number }).verified,
 })
+
+// ---------- verified users (by email) ----------
+
+/** SQL for "is this email verified", as a column named verified. */
+const VERIFIED = (col: string) => `(SELECT COUNT(*) FROM verified_users v WHERE v.email = ${col}) AS verified`
+async function isVerified(env: Env, email: string) {
+  return !!(await env.DB.prepare(`SELECT 1 FROM verified_users WHERE email = ?`).bind(email).first())
+}
+async function setVerified(env: Env, admin: string, email: string, on: boolean, note?: string) {
+  email = email.trim().toLowerCase()
+  if (!EMAIL_RE.test(email)) return false
+  if (on) await env.DB.prepare(`INSERT INTO verified_users (email, verified_by, verified_at, note) VALUES (?, ?, ?, ?) ON CONFLICT (email) DO UPDATE SET note = COALESCE(excluded.note, verified_users.note)`)
+    .bind(email, admin, now(), note || null).run()
+  else await env.DB.prepare(`DELETE FROM verified_users WHERE email = ?`).bind(email).run()
+  await log(env, admin, on ? 'user verified' : 'user unverified', email, note ? { note } : undefined)
+  return true
+}
 
 async function listForCard(req: Request, env: Env) {
   const url = new URL(req.url)
   const card = url.searchParams.get('card') ?? ''
   if (!/^[\w.-]{1,80}$/.test(card)) return json({ error: 'Unknown card' }, 400, cors(req, env))
-  const { results } = await env.DB.prepare(`SELECT * FROM listings WHERE card_id = ? AND status = 'live' ORDER BY approved_at DESC LIMIT 50`).bind(card).all<ListingRow>()
-  const { results: wanted } = await env.DB.prepare(`SELECT * FROM wanted WHERE card_id = ? AND status = 'live' ORDER BY approved_at DESC LIMIT 50`).bind(card).all<WantedRow>()
+  const { results } = await env.DB.prepare(`SELECT *, ${VERIFIED('seller_email')} FROM listings WHERE card_id = ? AND status = 'live' ORDER BY approved_at DESC LIMIT 50`).bind(card).all<ListingRow>()
+  const { results: wanted } = await env.DB.prepare(`SELECT *, ${VERIFIED('buyer_email')} FROM wanted WHERE card_id = ? AND status = 'live' ORDER BY approved_at DESC LIMIT 50`).bind(card).all<WantedRow>()
   return json({ listings: results.map(r => publicListing(r, url.origin)), wanted: wanted.map(publicWanted) }, 200, { ...cors(req, env), 'Cache-Control': 'public, max-age=60' })
 }
 
 /** Everything live, for the site-wide "For sale" and "Wanted" pages. */
 async function listAll(req: Request, env: Env) {
   const base = new URL(req.url).origin
-  const { results } = await env.DB.prepare(`SELECT * FROM listings WHERE status = 'live' ORDER BY approved_at DESC LIMIT 500`).all<ListingRow>()
-  const { results: wanted } = await env.DB.prepare(`SELECT * FROM wanted WHERE status = 'live' ORDER BY approved_at DESC LIMIT 500`).all<WantedRow>()
+  const { results } = await env.DB.prepare(`SELECT *, ${VERIFIED('seller_email')} FROM listings WHERE status = 'live' ORDER BY approved_at DESC LIMIT 500`).all<ListingRow>()
+  const { results: wanted } = await env.DB.prepare(`SELECT *, ${VERIFIED('buyer_email')} FROM wanted WHERE status = 'live' ORDER BY approved_at DESC LIMIT 500`).all<WantedRow>()
   return json({ listings: results.map(r => publicListing(r, base)), wanted: wanted.map(publicWanted) }, 200, { ...cors(req, env), 'Cache-Control': 'public, max-age=60' })
 }
 
@@ -250,10 +267,34 @@ async function submitListing(req: Request, env: Env, ctx: ExecutionContext) {
     .bind(id, cardId, photoKey, description, condition, grader || null, grade || null, price === null ? null : Math.round(price * 100), currency, sellerName, email, phone || null, comments || null, ip, token, now()).run()
 
   const card = cards?.get(cardId)
-  const link = `${new URL(req.url).origin}/api/confirm?token=${token}`
+  const origin = new URL(req.url).origin
+  if (await isVerified(env, email)) {
+    // Verified seller: no confirmation email, straight to review.
+    const row = await env.DB.prepare(`SELECT * FROM listings WHERE id = ?`).bind(id).first<ListingRow>()
+    if (row) await listingConfirmed(env, ctx, origin, row, true)
+    ctx.waitUntil(sendMail(env, email, 'We got your OPGrails listing',
+      `<p>Hi ${esc(sellerName)},</p><p>Thanks for listing <b>${esc(card?.label ?? cardId)}</b>. As a verified seller you don't need to confirm your email: we'll review it shortly and email you when it goes live.</p><p>OPGrails</p>`))
+    return json({ ok: true, verified: true }, 200, h)
+  }
+  const link = `${origin}/api/confirm?token=${token}`
   ctx.waitUntil(sendMail(env, email, 'Confirm your OPGrails listing',
     `<p>Hi ${esc(sellerName)},</p><p>Thanks for listing <b>${esc(card?.label ?? cardId)}</b> on OPGrails. Please confirm your email so we can review it:</p><p><a href="${link}">Confirm my listing</a></p><p>We check every listing by hand and email you when it goes live. If you didn't do this, ignore this email and the listing is deleted in 2 days.</p><p>OPGrails</p>`))
   return json({ ok: true }, 200, h)
+}
+
+/** Email confirmed (or skipped for a verified email): the listing waits for review, and OPGrails gets an alert. */
+async function listingConfirmed(env: Env, ctx: ExecutionContext, origin: string, row: ListingRow, verified = false) {
+  await env.DB.prepare(`UPDATE listings SET status = 'pending', confirmed_at = ? WHERE id = ?`).bind(now(), row.id).run()
+  const card = (await cardList(env))?.get(row.card_id)
+  const price = row.price_cents === null ? 'Price on request' : `${(row.price_cents / 100).toLocaleString('en-GB')} ${row.currency}`
+  ctx.waitUntil(sendMail(env, env.ALERT_EMAIL, `New listing to review: ${card?.label ?? row.card_id}${verified ? ' (verified seller)' : ''}`,
+    `<p><b>${esc(card?.label ?? row.card_id)}</b>, ${esc(price)}, from ${esc(row.seller_name)} (${esc(row.seller_email)})${verified ? ', a verified seller' : ''}.</p><p>${esc(row.description)}</p><p><a href="${origin}/admin/">Open the review queue</a></p>`))
+}
+async function wantedConfirmed(env: Env, ctx: ExecutionContext, origin: string, w: WantedRow, verified = false) {
+  await env.DB.prepare(`UPDATE wanted SET status = 'pending', confirmed_at = ? WHERE id = ?`).bind(now(), w.id).run()
+  const label = (await cardList(env))?.get(w.card_id)?.label ?? w.card_id
+  ctx.waitUntil(sendMail(env, env.ALERT_EMAIL, `New card request to review: ${label}${verified ? ' (verified buyer)' : ''}`,
+    `<p><b>${esc(w.buyer_name)}</b> (${esc(w.buyer_email)})${verified ? ', a verified buyer,' : ''} wants <b>${esc(label)}</b>: ${esc(wantedCondition(w))}, ${esc(centsText(w.max_price_cents, w.currency, 'no price given'))}.</p>${w.note ? `<p>${esc(w.note)}</p>` : ''}<p><a href="${origin}/admin/#wanted">Open the wanted requests</a></p>`))
 }
 
 async function confirmListing(req: Request, env: Env, ctx: ExecutionContext) {
@@ -263,23 +304,12 @@ async function confirmListing(req: Request, env: Env, ctx: ExecutionContext) {
   if (!row) {
     const w = await env.DB.prepare(`SELECT * FROM wanted WHERE confirm_token = ?`).bind(token).first<WantedRow>()
     if (w) {
-      if (w.status === 'unverified') {
-        await env.DB.prepare(`UPDATE wanted SET status = 'pending', confirmed_at = ? WHERE id = ?`).bind(now(), w.id).run()
-        const label = (await cardList(env))?.get(w.card_id)?.label ?? w.card_id
-        ctx.waitUntil(sendMail(env, env.ALERT_EMAIL, `New card request to review: ${label}`,
-          `<p><b>${esc(w.buyer_name)}</b> (${esc(w.buyer_email)}) wants <b>${esc(label)}</b>: ${esc(wantedCondition(w))}, ${esc(centsText(w.max_price_cents, w.currency, 'no price given'))}.</p>${w.note ? `<p>${esc(w.note)}</p>` : ''}<p><a href="${new URL(req.url).origin}/admin/#wanted">Open the wanted requests</a></p>`))
-      }
+      if (w.status === 'unverified') await wantedConfirmed(env, ctx, new URL(req.url).origin, w)
       return page('Thanks, your request is waiting for review', `<p>We check every request by hand, usually within a day, and email you when it's live. When a seller has one, we'll get in touch.</p><p><a href="${esc(env.SITE_URL)}">Back to OPGrails</a></p>`)
     }
   }
   if (!row) return page('Link not valid', '<p>This link has expired or was already used. You can list your card again from its page on OPGrails.</p>', 404)
-  if (row.status === 'unverified') {
-    await env.DB.prepare(`UPDATE listings SET status = 'pending', confirmed_at = ? WHERE id = ?`).bind(now(), row.id).run()
-    const card = (await cardList(env))?.get(row.card_id)
-    const price = row.price_cents === null ? 'Price on request' : `${(row.price_cents / 100).toLocaleString('en-GB')} ${row.currency}`
-    ctx.waitUntil(sendMail(env, env.ALERT_EMAIL, `New listing to review: ${card?.label ?? row.card_id}`,
-      `<p><b>${esc(card?.label ?? row.card_id)}</b>, ${esc(price)}, from ${esc(row.seller_name)} (${esc(row.seller_email)}).</p><p>${esc(row.description)}</p><p><a href="${new URL(req.url).origin}/admin/">Open the review queue</a></p>`))
-  }
+  if (row.status === 'unverified') await listingConfirmed(env, ctx, new URL(req.url).origin, row)
   return page('Thanks, your listing is waiting for review', `<p>We check every listing by hand, usually within a day, and email you when it goes live.</p><p><a href="${esc(env.SITE_URL)}">Back to OPGrails</a></p>`)
 }
 
@@ -390,7 +420,15 @@ async function submitWanted(req: Request, env: Env, ctx: ExecutionContext) {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'unverified', ?, ?, ?)`)
     .bind(id, cardId, condition, grader || null, minGrade || null, price === null ? null : Math.round(price * 100), currency, note || null, name, email, phone || null, comments || null, token, ip, now()).run()
   const label = cards?.get(cardId)?.label ?? cardId
-  const link = `${new URL(req.url).origin}/api/confirm?token=${token}`
+  const origin = new URL(req.url).origin
+  if (await isVerified(env, email)) {
+    const row = await env.DB.prepare(`SELECT * FROM wanted WHERE id = ?`).bind(id).first<WantedRow>()
+    if (row) await wantedConfirmed(env, ctx, origin, row, true)
+    ctx.waitUntil(sendMail(env, email, 'We got your OPGrails card request',
+      `<p>Hi ${esc(name)},</p><p>Thanks for asking for <b>${esc(label)}</b>. As a verified member you don't need to confirm your email: we'll review your request shortly and email you when it's live.</p><p>OPGrails</p>`))
+    return json({ ok: true, verified: true }, 200, h)
+  }
+  const link = `${origin}/api/confirm?token=${token}`
   ctx.waitUntil(sendMail(env, email, 'Confirm your OPGrails card request',
     `<p>Hi ${esc(name)},</p><p>Thanks for asking for <b>${esc(label)}</b> on OPGrails. Please confirm your email so we can review your request:</p><p><a href="${link}">Confirm my request</a></p><p>We check every request by hand and email you when it's live. If you didn't do this, ignore this email and the request is deleted in 2 days.</p><p>OPGrails</p>`))
   return json({ ok: true }, 200, h)
@@ -546,6 +584,7 @@ async function openChat(env: Env, origin: string, admin: string, q: Sides, note:
   }
   const [b, se] = await Promise.all([mail('buyer'), mail('seller')])
   await log(env, admin, 'valid seller, chat opened', q.id, { chat: chat.id, emailed: { buyer: b, seller: se } })
+  if (!(await isVerified(env, q.seller_email))) await setVerified(env, admin, q.seller_email, true, `Valid seller for ${label}`)
   return chat
 }
 
@@ -753,7 +792,7 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
   if (req.method === 'GET' && path === 'listings') {
     const status = url.searchParams.get('status') ?? 'pending'
     const where = status === 'all' ? '' : 'WHERE l.status = ?'
-    const stmt = env.DB.prepare(`SELECT l.*, (SELECT COUNT(*) FROM listings o WHERE o.seller_email = l.seller_email AND o.id != l.id) AS other_listings
+    const stmt = env.DB.prepare(`SELECT l.*, (SELECT COUNT(*) FROM listings o WHERE o.seller_email = l.seller_email AND o.id != l.id) AS other_listings, ${VERIFIED('l.seller_email')}
       FROM listings l ${where} ORDER BY ${status === 'pending' ? 'l.confirmed_at ASC' : 'l.created_at DESC'} LIMIT 200`)
     const { results } = await (status === 'all' ? stmt : stmt.bind(status)).all()
     const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM listings GROUP BY status`).all<{ status: string; n: number }>()
@@ -774,18 +813,51 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
       if (c) r.chat = { id: c.id, status: c.status, created_at: c.created_at, verified_by: c.verified_by, last_message_at: c.last_message_at, buyer_seen_at: c.buyer_seen_at, seller_seen_at: c.seller_seen_at,
         buyer_link: chatLink(url.origin, c.buyer_token), seller_link: chatLink(url.origin, c.seller_token), messages: publicMessages(chatMsgs.filter(m => m.chat_id === c.id)) }
     }
+    const emails = [...new Set(results.flatMap(r => [r.buyer_email, r.seller_email]).filter(e => e && e !== 'deleted'))]
+    const ver = new Set(emails.length ? (await env.DB.prepare(`SELECT email FROM verified_users WHERE email IN (${emails.map(() => '?').join(',')})`).bind(...emails).all<{ email: string }>()).results.map(r => r.email) : [])
+    for (const r of results as (Sides & { buyer_verified?: boolean; seller_verified?: boolean })[]) { r.buyer_verified = ver.has(r.buyer_email); r.seller_verified = ver.has(r.seller_email) }
     const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM inquiries GROUP BY status`).all<{ status: string; n: number }>()
     return json({ inquiries: results, counts: Object.fromEntries(counts.results.map(r => [r.status, r.n])) })
   }
   if (req.method === 'GET' && path === 'wanted') {
     const status = url.searchParams.get('status') ?? 'pending'
     const where = status === 'all' ? '' : status === 'closed' ? `WHERE w.status IN ('found', 'expired', 'rejected', 'removed')` : 'WHERE w.status = ?'
-    const stmt = env.DB.prepare(`SELECT w.*, (SELECT COUNT(*) FROM inquiries i WHERE i.wanted_id = w.id) AS offers,
+    const stmt = env.DB.prepare(`SELECT w.*, ${VERIFIED('w.buyer_email')}, (SELECT COUNT(*) FROM inquiries i WHERE i.wanted_id = w.id) AS offers,
       (SELECT COUNT(*) FROM listings l WHERE l.card_id = w.card_id AND l.status = 'live') AS live_listings
       FROM wanted w ${where} ORDER BY ${status === 'pending' ? 'w.confirmed_at ASC' : 'w.created_at DESC'} LIMIT 200`)
     const { results } = await (status === 'all' || status === 'closed' ? stmt : stmt.bind(status)).all()
     const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM wanted GROUP BY status`).all<{ status: string; n: number }>()
     return json({ wanted: results, counts: Object.fromEntries(counts.results.map(r => [r.status, r.n])) })
+  }
+  if (req.method === 'GET' && path === 'users') {
+    const filter = url.searchParams.get('filter') ?? 'all'
+    const q = (url.searchParams.get('q') ?? '').trim().toLowerCase().slice(0, 80)
+    const { results } = await env.DB.prepare(`WITH acts AS (
+        SELECT seller_email AS email, seller_name AS name, 'listing' AS kind, status, created_at FROM listings WHERE seller_email != 'deleted'
+        UNION ALL SELECT buyer_email, buyer_name, 'wanted', status, created_at FROM wanted WHERE buyer_email != 'deleted'
+        UNION ALL SELECT buyer_email, buyer_name, kind, status, created_at FROM inquiries WHERE buyer_email != 'deleted'
+        UNION ALL SELECT email, NULL, 'none', NULL, verified_at FROM verified_users
+        UNION ALL SELECT value, NULL, 'none', NULL, created_at FROM blocked WHERE value LIKE '%@%'),
+      users AS (SELECT email, MIN(created_at) AS first_seen, MAX(CASE WHEN kind != 'none' THEN created_at END) AS last_seen,
+        SUM(kind = 'listing') AS listings, SUM(kind = 'listing' AND status = 'live') AS live, SUM(kind = 'listing' AND status = 'sold') AS sold,
+        SUM(kind = 'wanted') AS wanted, SUM(kind = 'quote') AS quotes, SUM(kind = 'offer') AS offers,
+        (SELECT name FROM acts a2 WHERE a2.email = acts.email AND a2.name IS NOT NULL ORDER BY a2.created_at DESC LIMIT 1) AS name
+        FROM acts GROUP BY email)
+      SELECT u.*, v.verified_at, v.verified_by, v.note, b.created_at AS blocked_at, b.reason AS blocked_reason
+      FROM users u LEFT JOIN verified_users v ON v.email = u.email LEFT JOIN blocked b ON b.value = u.email
+      WHERE (? = '' OR u.email LIKE ? OR LOWER(COALESCE(u.name, '')) LIKE ?)
+        AND (? = 'all' OR (? = 'verified' AND v.email IS NOT NULL) OR (? = 'blocked' AND b.value IS NOT NULL))
+      ORDER BY COALESCE(u.last_seen, u.first_seen) DESC LIMIT 500`)
+      .bind(q, `%${q}%`, `%${q}%`, filter, filter, filter).all()
+    return json({ users: results })
+  }
+  if (req.method === 'GET' && path === 'users/activity') {
+    const email = (url.searchParams.get('email') ?? '').trim().toLowerCase()
+    const listings = (await env.DB.prepare(`SELECT id, card_id, status, price_cents, currency, created_at FROM listings WHERE seller_email = ? ORDER BY created_at DESC LIMIT 100`).bind(email).all()).results
+    const wanted = (await env.DB.prepare(`SELECT id, card_id, status, max_price_cents, currency, created_at FROM wanted WHERE buyer_email = ? ORDER BY created_at DESC LIMIT 100`).bind(email).all()).results
+    const sent = (await env.DB.prepare(`${INQ_SELECT} WHERE i.buyer_email = ? ORDER BY i.created_at DESC LIMIT 100`).bind(email).all<Record<string, unknown>>()).results.map(sides)
+      .map(q => ({ id: q.id, kind: q.kind, card_id: q.card_id, status: q.status, offer_cents: q.offer_cents, currency: q.currency, created_at: q.created_at }))
+    return json({ listings, wanted, sent })
   }
   if (req.method === 'GET' && path === 'log') {
     const { results } = await env.DB.prepare(`SELECT * FROM admin_log ORDER BY id DESC LIMIT 200`).all()
@@ -802,6 +874,26 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     await env.DB.prepare(`INSERT OR REPLACE INTO blocked (value, reason, created_at) VALUES (?, ?, ?)`).bind(value, String(body.reason ?? '').slice(0, 200), now()).run()
     await log(env, admin, 'block', value, { reason: body.reason })
     return json({ ok: true })
+  }
+
+  if (path === 'users/verify' || path === 'users/unverify') {
+    if (!(await setVerified(env, admin, String(body.email ?? ''), path === 'users/verify', String(body.note ?? '').trim().slice(0, 300)))) return json({ error: 'Not a valid email' }, 400)
+    return json({ ok: true })
+  }
+  if (path === 'users/unblock') {
+    const value = String(body.value ?? '').trim().toLowerCase()
+    await env.DB.prepare(`DELETE FROM blocked WHERE value = ?`).bind(value).run()
+    await log(env, admin, 'unblock', value)
+    return json({ ok: true })
+  }
+  if (path === 'users/email') {
+    const to = String(body.email ?? '').trim().toLowerCase()
+    const subject = String(body.subject ?? '').replace(/\s+/g, ' ').trim().slice(0, 200)
+    const text = String(body.body ?? '').replace(/\r/g, '').trim().slice(0, 5000)
+    if (!EMAIL_RE.test(to) || !subject || !text) return json({ error: 'Please fill in the subject and the message.' }, 400)
+    const ok = await sendMail(env, to, subject, `<div style="white-space:pre-wrap">${esc(text)}</div>`, env.ALERT_EMAIL)
+    await log(env, admin, 'email user', to, { subject, ok })
+    return ok ? json({ ok: true }) : json({ error: 'The mail service refused it. Please try again.' }, 502)
   }
 
   const v = path.match(/^inquiries\/([0-9a-f]{16})\/verify$/)
