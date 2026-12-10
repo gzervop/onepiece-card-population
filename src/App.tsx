@@ -262,7 +262,7 @@ function ObtainRow({ o }: { o: ObtainLine }) {
 /** A marketplace search phrase specific enough to find this version of the card. */
 function searchQuery(c: CardView): string {
   const d = `${c.description ?? ''} ${c.obtain.map(o => o.event.name).join(' ')}`.toLowerCase()
-  const tag = c.variant === 'Manga rare' ? (c.id.endsWith('-red') ? 'red manga' : 'manga')
+  const tag = c.variant === 'Manga rare' ? (c.id.endsWith('-red') ? 'red manga' : c.id.endsWith('_prb01') ? 'manga PRB01' : 'manga')
     : c.variant === 'Serial number' ? 'serial'
     : c.variant === 'Trophy' ? 'trophy'
     : c.variant === 'Uncut sheet' ? 'uncut sheet'
