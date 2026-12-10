@@ -51,6 +51,7 @@ export function cardDescription(c: CardView, g?: GradedPop): string {
   const pop = populationPhrase(c)
   const events = [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])]
   const from = events.length ? ` Given at ${events.slice(0, 2).join('; ')}${events.length > 2 ? ` and ${events.length - 2} more` : ''}.` : ''
+  if (c.boosterEstimate) return `${c.name} (${c.cardNumber}, ${c.variant}): ${pop} in existence, pulled from ${c.boosterEstimate.set} booster packs.${g ? ` ${gradedPhrase(g)}.` : ''} Estimated from the PSA population; Bandai doesn't publish print runs.`
   const head = pop
     ? `${c.name} (${c.cardNumber}, ${c.variant}): ${pop} given out.`
     : `${c.name} (${c.cardNumber}, ${c.variant}): how many copies were given out.`

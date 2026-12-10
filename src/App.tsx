@@ -49,7 +49,7 @@ const TODAY = (() => { const d = new Date(); return `${d.getFullYear()}-${String
 const HELD_CARDS = buildCards(TODAY)
 const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store Championship', 'Flame-Flame Fruit', 'Special event', 'Side event', 'Random pack', 'Store event']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card', 'Other alt art']
+const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card', 'Manga rare', 'Gold SP', 'Silver SP', 'Crew parallel', 'Other alt art']
 const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))].sort((a, b) => VARIANT_ORDER.indexOf(a) - VARIANT_ORDER.indexOf(b))
 const VARIANT_GROUPS: { label: string; match: (v: Variant) => boolean }[] = [
   { label: 'Alt arts', match: v => v.endsWith('alt art') && v !== 'Other alt art' },
@@ -67,7 +67,7 @@ const SHORT_KIND: Partial<Record<EventKind, string>> = {
 }
 const SHORT_VARIANT: Partial<Record<Variant, string>> = {
   'Top 8 alt art': 'Top 8', 'Top 16 alt art': 'Top 16', 'Top 32 alt art': 'Top 32', 'Top 64 alt art': 'Top 64', 'Other alt art': 'Other alt',
-  'Winner promo': 'Winner', 'Serial number': 'Serial', 'Uncut sheet': 'Uncut', 'Jumbo card': 'Jumbo',
+  'Winner promo': 'Winner', 'Serial number': 'Serial', 'Uncut sheet': 'Uncut', 'Jumbo card': 'Jumbo', 'Manga rare': 'Manga', 'Gold SP': 'Gold', 'Silver SP': 'Silver', 'Crew parallel': 'Crew',
 }
 const REGIONS: Region[] = ['North America', 'Europe', 'Oceania', 'Latin America', 'Japan']
 const TIERS = [...new Set(events.flatMap(e => e.prizeTiers.map(t => t.label)))]
@@ -130,6 +130,8 @@ function firstGiven(c: CardView): string {
   }
   return d
 }
+/** Where a card comes from: its events, other sources and, for booster cards, the set. */
+const sourcesOf = (c: CardView) => [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label), ...(c.boosterEstimate ? [`${c.boosterEstimate.set} booster packs`] : [])])]
 const fmt = (n: number | null) => (n === null ? 'Unknown' : n.toLocaleString())
 
 function toggle<T>(list: T[], v: T) { return list.includes(v) ? list.filter(x => x !== v) : [...list, v] }
@@ -179,7 +181,7 @@ function CardImage({ card, withLink = false, full = false }: { card: CardView; w
         <span className="ph-num">{card.cardNumber}</span>
         <span>{card.variant}</span>
         <span className="ph-note">{imgSrc(card) ? "This image can't be shown here" : 'No official image yet'}</span>
-        {withLink && card.imageUrl.startsWith("http") && <a className="ph-link" href={card.imageUrl} target="_blank" rel="noreferrer">View on official site</a>}
+        {withLink && card.imageUrl.startsWith("http") && <a className="ph-link" href={card.imageUrl} target="_blank" rel="noreferrer">{card.imageCredit ? 'View image' : 'View on official site'}</a>}
       </div>
     )
   }
@@ -260,7 +262,9 @@ function ObtainRow({ o }: { o: ObtainLine }) {
 /** A marketplace search phrase specific enough to find this version of the card. */
 function searchQuery(c: CardView): string {
   const d = `${c.description ?? ''} ${c.obtain.map(o => o.event.name).join(' ')}`.toLowerCase()
-  const tag = c.variant === 'Serial number' ? 'serial'
+  const tag = c.variant === 'Gold SP' ? 'gold SP' : c.variant === 'Silver SP' ? 'silver SP' : c.variant === 'Crew parallel' ? 'super parallel'
+    : c.variant === 'Manga rare' ? (c.id.endsWith('-red') ? 'red manga' : c.id.endsWith('_prb01') ? 'manga PRB01' : 'manga')
+    : c.variant === 'Serial number' ? 'serial'
     : c.variant === 'Trophy' ? 'trophy'
     : c.variant === 'Uncut sheet' ? 'uncut sheet'
     : c.variant === 'Jumbo card' ? 'jumbo'
@@ -319,6 +323,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
   )
   const counted = card.obtain.filter(o => o.copies !== null)
   const sorted = [...card.obtain].sort((x, y) => (y.copies ?? y.est?.mid ?? -1) - (x.copies ?? x.est?.mid ?? -1))
+  const ways = card.obtain.length + (card.otherSources?.length ?? 0) + (card.boosterEstimate ? 1 : 0)
   const popLabel = card.populationOverride
     ? (card.populationOverride.note.startsWith('Serial print run') ? 'Serial print run' : 'Set by hand')
     : card.partial && card.population !== null ? 'Counted, at least' : 'Counted copies'
@@ -342,7 +347,8 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
             <div className="sheet-img"><CardImage card={card} withLink full />{card.imageNote && <span className="img-badge">Edited preview</span>}</div>
             <DetailOwn id={card.id} />
             {card.imageNote && <p className="img-note">{card.imageNote}</p>}
-            {card.imageUrl.startsWith('http') && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">Open official image ↗</a>}
+            {card.imageCredit && <p className="img-note">{card.imageCredit}</p>}
+            {card.imageUrl.startsWith('http') && <a className="src" href={card.imageUrl} target="_blank" rel="noreferrer">{card.imageCredit ? 'Open image' : 'Open official image'} ↗</a>}
             <div className="side-variants"><RelatedStrip title="Same artwork, other versions" cards={sameArt} onPick={onPick} /><RelatedStrip title={sameArt.length ? 'Other artworks of this card' : 'Other versions of this card'} cards={variants} onPick={onPick} /></div>
           </aside>
           <div className="d-main">
@@ -357,16 +363,16 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
             {card.artist && <p className="d-artist">Illustrated by <b>{card.artist}</b></p>}
             {(() => { const hs = hubsForCard(card, HUBS); return hs.length > 0 && <p className="d-hubs">{hs.map(h => <a key={h.path} href={ROOT + h.path}>{hubLabel(h)}</a>)}</p> })()}
             <div className="stats">
-              <div className="stat stat-main">
+              {!card.boosterEstimate && <div className="stat stat-main">
                 <span className="stat-n">{fmt(card.population)}{card.partial && card.population !== null ? '+' : ''}</span>
                 <span className="stat-l">{popLabel}</span>
                 {card.printRun && <span className="stat-s">of {card.printRun.toLocaleString()} printed (serial /{card.printRun.toLocaleString()})</span>}
                 {card.populationNote && <span className="stat-s">{card.populationNote}</span>}
-              </div>
+              </div>}
               {card.estimate && (
                 <div className="stat stat-est">
                   <span className="stat-n">≈{card.estimate.mid.toLocaleString()}</span>
-                  <span className="stat-l">With estimates</span>
+                  <span className="stat-l">{card.boosterEstimate ? 'Estimated copies' : 'With estimates'}</span>
                   <span className="stat-s">Range {card.estimate.low.toLocaleString()}–{card.estimate.high.toLocaleString()}</span>
                 </div>
               )}
@@ -379,18 +385,32 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
                 </div>
               ))}
               <div className="stat">
-                <span className="stat-n">{card.obtain.length + (card.otherSources?.length ?? 0)}</span>
-                <span className="stat-l">{card.obtain.length + (card.otherSources?.length ?? 0) === 1 ? 'Way to get it' : 'Ways to get it'}</span>
+                <span className="stat-n">{ways}</span>
+                <span className="stat-l">{ways === 1 ? 'Way to get it' : 'Ways to get it'}</span>
                 <span className="stat-s">{counted.length} counted</span>
               </div>
             </div>
             {card.populationOverride && <p className="manual">{card.populationOverride.note}. Calculated from the event pages: {fmt(card.calculated)}{card.partial || card.obtain.some(o => o.copies === null) ? ' (at least)' : ''}.</p>}
-            {card.estimate && <p className="est">Estimates cover events whose number isn’t published, like Store Championships, side events and random packs. They are rough, not official counts.</p>}
+            {card.boosterEstimate
+              ? <p className="est">Pulled at random from {card.boosterEstimate.set} booster packs. Bandai doesn’t publish print runs, so this is estimated from the PSA population: {card.boosterEstimate.graded.toLocaleString()} English copies graded, divided by the share of copies that usually get graded{card.boosterEstimate.basis ? `, ${card.boosterEstimate.basis}` : card.boosterEstimate.ownOdds ? '. This card looks rarer or more common than the other manga rares in its set, so it is estimated on its own' : ', averaged across the manga rares in the set'}. It is rough, not an official count.</p>
+              : card.estimate && <p className="est">Estimates cover events whose number isn’t published, like Store Championships, side events and random packs. They are rough, not official counts.</p>}
             {!market.visible && shops}
             <section className="d-sec">
               <h3>How to get it</h3>
               <ul className="obtain">
                 {sorted.map((o, i) => <ObtainRow key={i} o={o} />)}
+                {card.boosterEstimate && (
+                  <li className="is-est">
+                    <div className="row-main">
+                      <div className="row-what">
+                        <b>{card.description}</b>
+                        <div className="row-tags"><span className="tag">Random booster pull</span><span className="tag">Estimate</span></div>
+                      </div>
+                      <div className="row-n">≈{card.boosterEstimate.mid.toLocaleString()}<small>copies</small></div>
+                    </div>
+                    <div className="row-calc">Range {card.boosterEstimate.low.toLocaleString()}–{card.boosterEstimate.high.toLocaleString()}, from {card.boosterEstimate.graded.toLocaleString()} PSA graded copies</div>
+                  </li>
+                )}
                 {card.otherSources?.map((o, i) => (
                   <li key={`o${i}`} className="is-unknown">
                     <div className="row-main">
@@ -672,7 +692,7 @@ function CardTile({ c, f, onOpen }: { c: CardView; f: Filters; onOpen: (c: CardV
         {(() => { const g = gradedFor(c.id)[0]; return g && <span className="psa">{g.grader} 10: {(g.grades['10'] ?? 0).toLocaleString()} of {g.total.toLocaleString()} graded</span> })()}
         {c.estimate && c.population !== null && <span className="est">≈{c.estimate.mid.toLocaleString()} with estimates</span>}
         {narrowed(f) && (() => { const sp = selectionPopulation(c, f); return <span className="sel">{sp.est ? '≈' : ''}{fmt(sp.n)} in this selection{sp.est ? ' (estimate)' : ''}</span> })()}
-        {(() => { const src = [...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])]; return <span className="from" title={src.join('\n')}>{src.join('; ')}</span> })()}
+        {(() => { const src = sourcesOf(c); return <span className="from" title={src.join('\n')}>{src.join('; ')}</span> })()}
       </div>
     </a>
     <span className="tile-btns"><OwnButton id={c.id} /><WishButton id={c.id} /></span>
@@ -683,9 +703,12 @@ function CardTile({ c, f, onOpen }: { c: CardView; f: Filters; onOpen: (c: CardV
 /** One tile for several cards with the same artwork: the first card's picture, the combined count, and a link to each version. */
 function ArtGroupTile({ cards, f, onOpen }: { cards: CardView[]; f: Filters; onOpen: (c: CardView) => void }) {
   const lead = cards[0]
-  const known = cards.filter(c => c.population !== null)
-  const total = known.length ? known.reduce((n, c) => n + c.population!, 0) : null
-  const plus = total !== null && cards.some(c => c.population === null || c.partial)
+  // Counted copies, or the estimate for cards that only have one (e.g. manga rares).
+  const countOf = (c: CardView) => c.population ?? c.estimate?.mid ?? null
+  const known = cards.filter(c => countOf(c) !== null)
+  const total = known.length ? known.reduce((n, c) => n + countOf(c)!, 0) : null
+  const approx = cards.some(c => c.population === null && c.estimate)
+  const plus = total !== null && cards.some(c => countOf(c) === null || c.partial)
   const sel = narrowed(f) ? cards.map(c => selectionPopulation(c, f)) : []
   const selN = sel.some(x => x.n !== null) ? sel.reduce((n, x) => n + (x.n ?? 0), 0) : null
   const selEst = sel.some(x => x.est)
@@ -698,7 +721,7 @@ function ArtGroupTile({ cards, f, onOpen }: { cards: CardView[]; f: Filters; onO
         <div className="info">
           <span className="meta">{lead.cardNumber} · same artwork</span>
           <span className="name" title={lead.name}>{lead.name.split(/(?<=[.\-"])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)}</span>
-          <span className="pop"><b>{fmt(total)}{plus ? '+' : ''}</b> {total !== null && 'copies in all'}</span>
+          <span className="pop"><b>{approx && total !== null ? '≈' : ''}{fmt(total)}{plus ? '+' : ''}</b> {total !== null && (approx ? 'copies in all, estimate' : 'copies in all')}</span>
           {narrowed(f) && <span className="sel">{selEst ? '≈' : ''}{fmt(selN)} in this selection{selEst ? ' (estimate)' : ''}</span>}
           <MarketBadges n={market ?? undefined} />
         </div>
@@ -708,7 +731,7 @@ function ArtGroupTile({ cards, f, onOpen }: { cards: CardView[]; f: Filters; onO
           <li key={c.id}>
             <a href={cardHref(c)} onClick={pickHandler(c, onOpen)} title={c.description ?? c.variant}>
               <span className={`vchip v-${slug(c.variant)}`}>{SHORT_VARIANT[c.variant] ?? c.variant}</span>
-              <span className="v-desc">{[...new Set([...c.obtain.map(o => o.event.name), ...(c.otherSources ?? []).map(o => o.label)])].join('; ') || c.description}</span>
+              <span className="v-desc">{sourcesOf(c).join('; ') || c.description}</span>
               <b className="v-n">{c.population === null && c.estimate ? `≈${c.estimate.mid.toLocaleString()}` : `${fmt(c.population)}${c.partial && c.population !== null ? '+' : ''}`}</b>
             </a>
             <WishButton id={c.id} compact />
