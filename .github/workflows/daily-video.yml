@@ -15,6 +15,9 @@ on:
       card:
         description: Make the video for this card id instead of the day's card (e.g. WF25_1st)
         required: false
+      story:
+        description: Make a hand-written story video by its key in video/pick.mjs (e.g. top8-count)
+        required: false
       voices:
         description: Make one copy per voice to compare (comma list, e.g. af_heart,am_puck). Empty = the default voice.
         required: false
@@ -62,9 +65,10 @@ jobs:
           DATE: ${{ inputs.date }}
           DAYS: ${{ inputs.days || '1' }}
           CARD: ${{ inputs.card }}
+          STORY: ${{ inputs.story }}
           VOICES: ${{ inputs.voices }}
           INTRO: ${{ inputs.intro && '--intro' || '' }}
-        run: node --experimental-strip-types make-video.mjs ${DATE:+--date $DATE} --days "$DAYS" ${CARD:+--card $CARD} ${VOICES:+--voices $VOICES} $INTRO
+        run: node --experimental-strip-types make-video.mjs ${DATE:+--date $DATE} --days "$DAYS" ${CARD:+--card $CARD} ${STORY:+--story $STORY} ${VOICES:+--voices $VOICES} $INTRO
       - name: Put each video in a release
         env:
           GH_TOKEN: ${{ github.token }}

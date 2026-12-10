@@ -13,7 +13,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { spawn, execFileSync } from 'node:child_process'
 import { chromium } from 'playwright'
-import { pickCard, videoText, pool, introText, voiceLines, introLines } from './pick.mjs'
+import { pickCard, videoText, pool, introText, voiceLines, introLines, stories } from './pick.mjs'
 import { introPage, introTimes } from './intro.mjs'
 import { FONTS, WHEEL, esc, W, H } from './shared.mjs'
 
@@ -200,7 +200,7 @@ function dailyTimes(d) {
 const clipsFor = (v, at) => (v.file ? Object.entries(at).map(([id, t]) => ({ file: v.file(id), at: t })) : [])
 
 async function render(browser, date, card, dir) {
-  const t = videoText(card)
+  const t = videoText(card, args.story ?? card.id)
   // --placeholder: when the official image can't be downloaded (testing offline), use one from the site.
   const img = t.image ? fileImage(join(here, t.image)) : await cardImage(t.imageUrl).catch(e => { if (args.placeholder) return cardImage('owner/csw1-01.webp'); throw e })
   const tab = await browser.newPage({ viewport: { width: W, height: H } })
@@ -244,13 +244,15 @@ try {
   if (args.intro) { const dir = join(outRoot, 'intro'); await renderIntro(browser, dir); made.push(dir); console.log('intro ->', dir) }
   for (let i = 0; i < (args.intro && !args.days ? 0 : count); i++) {
     const date = new Date(Date.parse(first) + i * 864e5).toISOString().slice(0, 10)
-    const card = args.card ? pool(date).cards.find(c => c.id === args.card) : pickCard(date)
+    // --story <key>: a hand-written story that isn't one card's own (it names the card it shows).
+    const cardId = args.story ? stories[args.story]?.card : args.card
+    const card = cardId ? pool(date).cards.find(c => c.id === cardId) : pickCard(date)
     if (!card) throw new Error(`no card ${args.card}`)
     // --voices a,b,c makes one copy per voice, to compare them.
     for (const voice of args.voices ? String(args.voices).split(',') : [null]) {
       // A voice can carry its own pace: "af_bella@1.25". Blends: "af_bella:0.6+af_heart:0.4".
       if (voice) { const [name, speed] = voice.split('@'); process.env.VOICE = name; if (speed) process.env.VOICE_SPEED = speed; else delete process.env.VOICE_SPEED }
-      const dir = join(outRoot, (args.card ? `${date}-${card.id}` : date) + (voice ? `-${voice.replace(/[^\w.]+/g, '_')}` : ''))
+      const dir = join(outRoot, (args.story ? `${date}-${args.story}` : args.card ? `${date}-${card.id}` : date) + (voice ? `-${voice.replace(/[^\w.]+/g, '_')}` : ''))
       if (existsSync(join(dir, 'video.mp4')) && !args.force) { console.log(date, 'already made'); continue }
       const t = await render(browser, date, card, dir)
       made.push(dir)

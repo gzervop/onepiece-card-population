@@ -170,12 +170,42 @@ export const stories = {
       '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #tcg #cardcollector #trafalgarlaw',
     ].join('\n'),
   },
+  // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
+  // The rarest final count is the OP09-069 Law (48); the Dec 2026 Mihawk shows 40 but is still being given out.
+  // Not tied to one card's own facts, so it has its own key; "card" is the card shown.
+  'top8-count': {
+    card: 'OP09-069_tc25',
+    hook: { top: 'There are', big: '21', bottom: 'Top 8 prize cards' },
+    stat: { num: '48', unit: 'copies:<br>the rarest', count: false },
+    fact: 'All 21 Top 8 alt arts together come to about 3,445 copies. The rarest is this OP09-069 Law from Treasure Cup May 2025: just 48 counted.',
+    factSource: 'OPGrails count, December 2026',
+    voice: {
+      hook: 'Okay! There are twenty one Top 8 prize cards in English... but which one is the rarest?',
+      card: 'It is this one! Trafalgar Law, from Treasure Cup May 2025!',
+      fact: 'All twenty one together come to about three thousand four hundred copies... and this Law has just forty eight!',
+    },
+    cta: {
+      text: 'Which Top 8 card do you own?',
+      voice: 'So... which Top 8 card do you have? Tell me in the comments!',
+    },
+    caption: [
+      '21 Top 8 prize cards... which one is the rarest? 🏆',
+      '',
+      'There are 21 Top 8 alt art prize cards in English so far, about 3,445 copies in total. The rarest is the OP09-069 Trafalgar Law from Treasure Cup May 2025: just 48 counted copies.',
+      '',
+      'Which Top 8 card do you own? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #tcg #cardcollector #trafalgarlaw',
+    ].join('\n'),
+  },
 }
 
 /** The text shown in the video and posted with it. */
-export function videoText(c) {
+export function videoText(c, key = c.id) {
   const t = baseText(c)
-  const story = stories[c.id]
+  const story = stories[key]
   return story ? { ...t, ...story, story: true } : t
 }
 
