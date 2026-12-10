@@ -17,6 +17,18 @@ export interface ManualGraded {
 }
 
 export const gradedManual: Record<string, ManualGraded[]> = {
+  // Gold/silver SP and crew parallels (English), PSA population report read 10 Dec 2026
+  'OP05-119_op11-gold': [{ grader: 'PSA', total: 1049, g10: 848, checked: '2026-12-10' }],
+  'OP05-119_op11-silver': [{ grader: 'PSA', total: 1175, g10: 916, checked: '2026-12-10' }],
+  'OP09-093_op12-gold': [{ grader: 'PSA', total: 980, g10: 880, checked: '2026-12-10' }],
+  'OP09-093_op12-silver': [{ grader: 'PSA', total: 899, g10: 797, checked: '2026-12-10' }],
+  'OP09-004_op13-gold': [{ grader: 'PSA', total: 1385, g10: 1055, checked: '2026-12-10' }],
+  'OP09-004_op13-silver': [{ grader: 'PSA', total: 1190, g10: 966, checked: '2026-12-10' }],
+  'OP09-051_op14-gold': [{ grader: 'PSA', total: 983, g10: 891, checked: '2026-12-10' }],
+  'OP09-051_op14-silver': [{ grader: 'PSA', total: 936, g10: 845, checked: '2026-12-10' }],
+  'EB04-061_op17-crew': [{ grader: 'PSA', total: 290, g10: 247, checked: '2026-12-10' }],
+  'OP17-118_op17-crew': [{ grader: 'PSA', total: 316, g10: 273, checked: '2026-12-10' }],
+  'OP18-065_op18-crew': [{ grader: 'PSA', total: 48, g10: 38, checked: '2026-12-10' }],
   // Manga rares (English), PSA population report read 7 Dec 2026
   'EB01-006_eb01': [{ grader: 'PSA', total: 965, g10: 876, checked: '2026-12-07' }],
   'EB02-061_eb02': [{ grader: 'PSA', total: 1343, g10: 1124, checked: '2026-12-07' }],

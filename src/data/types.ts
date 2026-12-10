@@ -28,6 +28,9 @@ export type Variant =
   | 'Uncut sheet'
   | 'Jumbo card'
   | 'Manga rare'
+  | 'Gold SP'
+  | 'Silver SP'
+  | 'Crew parallel'
 
 export type Category = 'Leader' | 'Character' | 'Event' | 'Stage'
 export type Color = 'Red' | 'Green' | 'Blue' | 'Purple' | 'Black' | 'Yellow'
@@ -64,7 +67,9 @@ export interface Printing {
    * Booster pack cards (manga rares): Bandai doesn't publish print runs, so the population is an
    * estimate from the PSA population (graded copies / assumed share that gets graded). See manga.ts.
    */
-  boosterEstimate?: { mid: number; low: number; high: number; set: string; graded: number; ownOdds?: boolean }
+  boosterEstimate?: { mid: number; low: number; high: number; set: string; graded: number; ownOdds?: boolean
+    /** How the number was reached when it isn't the usual set average, e.g. "averaged across the gold and silver versions". */
+    basis?: string }
 }
 
 export type EventKind = 'Treasure Cup' | 'Flame-Flame Fruit' | 'Regionals' | 'Extra Grand Battle' | 'Finals' | 'Store Championship' | 'Special event' | 'Side event' | 'Random pack' | 'Store event'

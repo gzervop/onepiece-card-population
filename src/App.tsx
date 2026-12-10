@@ -49,7 +49,7 @@ const TODAY = (() => { const d = new Date(); return `${d.getFullYear()}-${String
 const HELD_CARDS = buildCards(TODAY)
 const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store Championship', 'Flame-Flame Fruit', 'Special event', 'Side event', 'Random pack', 'Store event']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card', 'Manga rare', 'Other alt art']
+const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card', 'Manga rare', 'Gold SP', 'Silver SP', 'Crew parallel', 'Other alt art']
 const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))].sort((a, b) => VARIANT_ORDER.indexOf(a) - VARIANT_ORDER.indexOf(b))
 const VARIANT_GROUPS: { label: string; match: (v: Variant) => boolean }[] = [
   { label: 'Alt arts', match: v => v.endsWith('alt art') && v !== 'Other alt art' },
@@ -67,7 +67,7 @@ const SHORT_KIND: Partial<Record<EventKind, string>> = {
 }
 const SHORT_VARIANT: Partial<Record<Variant, string>> = {
   'Top 8 alt art': 'Top 8', 'Top 16 alt art': 'Top 16', 'Top 32 alt art': 'Top 32', 'Top 64 alt art': 'Top 64', 'Other alt art': 'Other alt',
-  'Winner promo': 'Winner', 'Serial number': 'Serial', 'Uncut sheet': 'Uncut', 'Jumbo card': 'Jumbo', 'Manga rare': 'Manga',
+  'Winner promo': 'Winner', 'Serial number': 'Serial', 'Uncut sheet': 'Uncut', 'Jumbo card': 'Jumbo', 'Manga rare': 'Manga', 'Gold SP': 'Gold', 'Silver SP': 'Silver', 'Crew parallel': 'Crew',
 }
 const REGIONS: Region[] = ['North America', 'Europe', 'Oceania', 'Latin America', 'Japan']
 const TIERS = [...new Set(events.flatMap(e => e.prizeTiers.map(t => t.label)))]
@@ -262,7 +262,8 @@ function ObtainRow({ o }: { o: ObtainLine }) {
 /** A marketplace search phrase specific enough to find this version of the card. */
 function searchQuery(c: CardView): string {
   const d = `${c.description ?? ''} ${c.obtain.map(o => o.event.name).join(' ')}`.toLowerCase()
-  const tag = c.variant === 'Manga rare' ? (c.id.endsWith('-red') ? 'red manga' : c.id.endsWith('_prb01') ? 'manga PRB01' : 'manga')
+  const tag = c.variant === 'Gold SP' ? 'gold SP' : c.variant === 'Silver SP' ? 'silver SP' : c.variant === 'Crew parallel' ? 'super parallel'
+    : c.variant === 'Manga rare' ? (c.id.endsWith('-red') ? 'red manga' : c.id.endsWith('_prb01') ? 'manga PRB01' : 'manga')
     : c.variant === 'Serial number' ? 'serial'
     : c.variant === 'Trophy' ? 'trophy'
     : c.variant === 'Uncut sheet' ? 'uncut sheet'
@@ -375,7 +376,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
             </div>
             {card.populationOverride && <p className="manual">{card.populationOverride.note}. Calculated from the event pages: {fmt(card.calculated)}{card.partial || card.obtain.some(o => o.copies === null) ? ' (at least)' : ''}.</p>}
             {card.boosterEstimate
-              ? <p className="est">Pulled at random from {card.boosterEstimate.set} booster packs. Bandai doesn’t publish print runs, so this is estimated from the PSA population: {card.boosterEstimate.graded.toLocaleString()} English copies graded, divided by the share of copies that usually get graded{card.boosterEstimate.ownOdds ? '. This card looks rarer or more common than the other manga rares in its set, so it is estimated on its own' : ', averaged across the manga rares in the set'}. It is rough, not an official count.</p>
+              ? <p className="est">Pulled at random from {card.boosterEstimate.set} booster packs. Bandai doesn’t publish print runs, so this is estimated from the PSA population: {card.boosterEstimate.graded.toLocaleString()} English copies graded, divided by the share of copies that usually get graded{card.boosterEstimate.basis ? `, ${card.boosterEstimate.basis}` : card.boosterEstimate.ownOdds ? '. This card looks rarer or more common than the other manga rares in its set, so it is estimated on its own' : ', averaged across the manga rares in the set'}. It is rough, not an official count.</p>
               : card.estimate && <p className="est">Estimates cover events whose number isn’t published, like Store Championships, side events and random packs. They are rough, not official counts.</p>}
             <section className="d-sec shops">
               <h3>Find it on</h3>
