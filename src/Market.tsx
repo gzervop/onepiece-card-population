@@ -27,13 +27,13 @@ const listingOpen = () => {
 
 export interface Listing {
   id: string; photo: string; description: string; condition: 'raw' | 'graded'; grader: string | null; grade: string | null
-  price: number | null; currency: string; seller: string; listedAt: string
+  price: number | null; currency: string; seller: string; listedAt: string; verified?: boolean
 }
 
 /** A collector's public "Wanted" request for one card. */
 export interface Wanted {
   id: string; condition: 'any' | 'raw' | 'graded'; grader: string | null; minGrade: string | null
-  maxPrice: number | null; currency: string; note: string; buyer: string; postedAt: string
+  maxPrice: number | null; currency: string; note: string; buyer: string; postedAt: string; verified?: boolean
 }
 const wantedCond = (w: Wanted) => w.condition === 'raw' ? 'Raw' : w.condition === 'graded' ? `${w.grader ?? 'Graded'}${w.minGrade ? ` ${w.minGrade} or better` : ''}` : 'Any condition'
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -134,7 +134,7 @@ export function BuyTab({ cardId, cardLabel, listings, open, children }: { cardId
                   <span className="mk-cond">{l.condition === 'graded' ? `${l.grader} ${l.grade}` : 'Raw'}</span>
                 </div>
                 <p className="mk-desc">{l.description}</p>
-                <p className="mk-meta">Listed by {l.seller} · {day(l.listedAt)}</p>
+                <p className="mk-meta">Listed by {l.seller}{l.verified && <span className="mk-ver" title="Checked by OPGrails">✓ Verified seller</span>} · {day(l.listedAt)}</p>
                 <button className="shop shop-direct mk-quote" data-umami-event="Get Quote" data-umami-event-card={cardLabel} onClick={() => setQuote(l)}>Get Quote</button>
               </div>
             </li>
@@ -168,7 +168,7 @@ export function SellTab({ cardId, cardLabel, wanted, open }: { cardId: string; c
                   <span className="mk-cond">{wantedCond(w)}</span>
                 </div>
                 {w.note && <p className="mk-desc">{w.note}</p>}
-                <p className="mk-meta">Wanted by {w.buyer} · {day(w.postedAt)}</p>
+                <p className="mk-meta">Wanted by {w.buyer}{w.verified && <span className="mk-ver" title="Checked by OPGrails">✓ Verified</span>} · {day(w.postedAt)}</p>
                 <button className="shop shop-direct mk-quote" data-umami-event="I have one" data-umami-event-card={cardLabel} onClick={() => setOffer(w)}>I have one</button>
               </div>
             </li>
@@ -218,11 +218,15 @@ function useTurnstile(onError: (msg: string) => void) {
 
 /** Sends a form to the API; returns an error message, or null when it went through. */
 async function send(path: string, fd: FormData): Promise<string | null> {
+  return (await sendFull(path, fd)).error
+}
+/** Like send, and also says whether the sender is a verified member (who skips the confirmation email). */
+async function sendFull(path: string, fd: FormData): Promise<{ error: string | null; verified: boolean }> {
   try {
     const r = await fetch(`${API}${path}`, { method: 'POST', body: fd })
     const out = await r.json().catch(() => ({ error: 'Something went wrong. Please try again.' }))
-    return r.ok ? null : out.error ?? 'Something went wrong. Please try again.'
-  } catch { return 'Could not reach OPGrails. Please check your connection and try again.' }
+    return r.ok ? { error: null, verified: !!out.verified } : { error: out.error ?? 'Something went wrong. Please try again.', verified: false }
+  } catch { return { error: 'Could not reach OPGrails. Please check your connection and try again.', verified: false } }
 }
 
 /** Shrinks the photo to at most 1600 px and re-encodes it, which also drops location and camera data. */
@@ -243,7 +247,7 @@ function ListingForm({ cardId, cardLabel, onClose }: { cardId: string; cardLabel
   const [graded, setGraded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [done, setDone] = useState(false)
+  const [done, setDone] = useState<false | 'email' | 'verified'>(false)
   const [desc, setDesc] = useState('')
   useEscape(onClose)
   const ts = useTurnstile(setError)
@@ -265,9 +269,9 @@ function ListingForm({ cardId, cardLabel, onClose }: { cardId: string; cardLabel
     fd.set('cardId', cardId)
     fd.set('photo', photo.blob, photo.blob.type === 'image/webp' ? 'photo.webp' : 'photo.jpg')
     setBusy(true)
-    const err = await send('/api/listings', fd)
+    const { error: err, verified } = await sendFull('/api/listings', fd)
     setBusy(false)
-    if (err) { setError(err); ts.reset() } else setDone(true)
+    if (err) { setError(err); ts.reset() } else setDone(verified ? 'verified' : 'email')
   }
 
   return (
@@ -278,8 +282,13 @@ function ListingForm({ cardId, cardLabel, onClose }: { cardId: string; cardLabel
         <p className="mk-card">{cardLabel}</p>
         {done ? (
           <div className="mk-done">
-            <p><b>Almost there: check your email.</b></p>
-            <p>We sent you a link to confirm your address. After that we review your listing by hand, usually within a day, and email you when it’s live.</p>
+            {done === 'verified' ? <>
+              <p><b>Thanks, we got your listing.</b></p>
+              <p>You’re a verified seller, so there’s no email to confirm. We’ll review it shortly and email you when it’s live.</p>
+            </> : <>
+              <p><b>Almost there: check your email.</b></p>
+              <p>We sent you a link to confirm your address. After that we review your listing by hand, usually within a day, and email you when it’s live.</p>
+            </>}
             <button className="shop" onClick={onClose}>Close</button>
           </div>
         ) : (
@@ -388,7 +397,7 @@ function WantedForm({ cardId, cardLabel, onClose }: { cardId: string; cardLabel:
   const [cond, setCond] = useState<'any' | 'raw' | 'graded'>('any')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [done, setDone] = useState(false)
+  const [done, setDone] = useState<false | 'email' | 'verified'>(false)
   const [note, setNote] = useState('')
   useEscape(onClose)
   const ts = useTurnstile(setError)
@@ -399,9 +408,9 @@ function WantedForm({ cardId, cardLabel, onClose }: { cardId: string; cardLabel:
     const fd = new FormData(e.currentTarget)
     fd.set('cardId', cardId)
     setBusy(true)
-    const err = await send('/api/wanted', fd)
+    const { error: err, verified } = await sendFull('/api/wanted', fd)
     setBusy(false)
-    if (err) { setError(err); ts.reset() } else setDone(true)
+    if (err) { setError(err); ts.reset() } else setDone(verified ? 'verified' : 'email')
   }
 
   return (
@@ -412,8 +421,13 @@ function WantedForm({ cardId, cardLabel, onClose }: { cardId: string; cardLabel:
         <p className="mk-card">{cardLabel}</p>
         {done ? (
           <div className="mk-done">
-            <p><b>Almost there: check your email.</b></p>
-            <p>We sent you a link to confirm your address. After that we review your request by hand, usually within a day, and email you when it’s live. When a seller answers, we’ll get in touch.</p>
+            {done === 'verified' ? <>
+              <p><b>Thanks, we got your request.</b></p>
+              <p>You’re a verified member, so there’s no email to confirm. We’ll review it shortly and email you when it’s live. When a seller answers, we’ll get in touch.</p>
+            </> : <>
+              <p><b>Almost there: check your email.</b></p>
+              <p>We sent you a link to confirm your address. After that we review your request by hand, usually within a day, and email you when it’s live. When a seller answers, we’ll get in touch.</p>
+            </>}
             <button className="shop" onClick={onClose}>Close</button>
           </div>
         ) : (

@@ -385,13 +385,13 @@ function marketListPage(kind: 'sale' | 'wanted'): SitePage {
       + '<span class="ml-price">' + (x.price === null ? 'Price on request' : esc(money(x.price, x.currency))) + '</span>'
       + '<span class="ml-cond">' + esc(x.condition === 'graded' ? x.grader + ' ' + x.grade : 'Raw') + '</span>'
       + '<span class="t-name">' + esc(c.label) + '</span><span class="t-desc">' + esc(x.description) + '</span>'
-      + '<span class="t-meta">Listed by ' + esc(x.seller) + ' · ' + day(x.listedAt) + '</span></a></li>'
+      + '<span class="t-meta">Listed by ' + esc(x.seller) + (x.verified ? ' <span class="ml-ver">✓ Verified</span>' : '') + ' · ' + day(x.listedAt) + '</span></a></li>'
     const cond = x.condition === 'raw' ? 'Raw' : x.condition === 'graded' ? (x.grader || 'Graded') + (x.minGrade ? ' ' + x.minGrade + ' or better' : '') : 'Any condition'
     return '<li><a href="' + esc(href(c)) + '">' + (c.image ? '<img src="' + esc(c.image) + '" alt="' + esc(c.label) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' : '<span class="noimg"></span>')
       + '<span class="ml-price">' + (x.maxPrice === null ? 'Open to offers' : 'Up to ' + esc(money(x.maxPrice, x.currency))) + '</span>'
       + '<span class="ml-cond">' + esc(cond) + '</span>'
       + '<span class="t-name">' + esc(c.label) + '</span>' + (x.note ? '<span class="t-desc">' + esc(x.note) + '</span>' : '')
-      + '<span class="t-meta">Wanted by ' + esc(x.buyer) + ' · ' + day(x.postedAt) + '</span></a></li>'
+      + '<span class="t-meta">Wanted by ' + esc(x.buyer) + (x.verified ? ' <span class="ml-ver">✓ Verified</span>' : '') + ' · ' + day(x.postedAt) + '</span></a></li>'
   }
   const draw = () => {
     const t = q.value.trim().toLowerCase()

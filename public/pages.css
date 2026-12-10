@@ -48,3 +48,4 @@ td small,th small{display:block;font-weight:400;color:var(--mute);font-size:12px
 .mm[open] summary,.mm summary:hover{color:var(--gold)}
 .mm-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:10;display:grid;min-width:180px;padding:6px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 28px rgb(0 0 0/.3)}
 .top nav .mm-pop a{color:var(--ink);padding:8px 10px;border-radius:6px}.top nav .mm-pop a:hover{background:var(--bg);color:var(--ink)}
+.ml-ver{font-size:11px;font-weight:700;padding:0 6px;border-radius:999px;background:light-dark(#e3f4e6,#123a20);color:light-dark(#1b6b34,#8fe0a6);white-space:nowrap}
