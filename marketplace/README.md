@@ -26,6 +26,14 @@ A seller who has the card clicks "I have one" (`POST /api/offers`). That is stor
 
 Migration 0004 rebuilds `inquiries` (and `messages`, which points at it) so an inquiry can belong to a listing or a request.
 
+## Valid seller and chat
+
+On a quote request or offer, **Mark as valid seller…** (Deal row) opens a private chat between the buyer and the seller (migration 0005: `chats`, `chat_messages`). Each side gets an email with its own secret link, `/chat?t=…`, so the chat knows who wrote what. The chat page shows the card, the seller's photo (`/chat/photo`), condition and prices, and polls `/chat/api` every 8 seconds; it also works without JavaScript.
+
+- New messages are emailed to the other side and to info@, at most once every 30 minutes per chat.
+- The control panel shows the chat under the request: write as OPGrails, copy either link, close or reopen it.
+- A chat takes at most 200 messages a day. Chats quiet for 6 months are closed and their messages deleted.
+
 ## Run locally
 ```
 cd marketplace

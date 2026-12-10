@@ -45,6 +45,10 @@ const KEEP_DAYS = 183
 /** A "Reply here" link works this long, for this many replies. */
 const REPLY_DAYS = 90
 const REPLIES_PER_LINK = 10
+/** Buyer–seller chat: longest message, messages a chat can take per day, and minutes between email alerts to one side. */
+const CHAT_MSG_MAX = 2000
+const CHAT_PER_DAY = 200
+const CHAT_ALERT_MINUTES = 30
 
 // ---------- small helpers ----------
 
@@ -441,6 +445,7 @@ async function submitOffer(req: Request, env: Env, ctx: ExecutionContext) {
  * for an offer the sender is the seller and the buyer comes from the wanted request.
  */
 const INQ_SELECT = `SELECT i.*, l.card_id AS l_card, l.photo_key, l.price_cents AS l_price, l.status AS listing_status, l.seller_name AS l_name, l.seller_email AS l_email, l.seller_phone AS l_phone,
+  l.condition AS l_condition, l.grader AS l_grader, l.grade AS l_grade, l.description AS l_desc,
   w.card_id AS w_card, w.status AS wanted_status, w.max_price_cents AS w_price, w.condition AS w_condition, w.grader AS w_grader, w.min_grade AS w_min_grade, w.note AS w_note,
   w.buyer_name AS w_name, w.buyer_email AS w_email, w.buyer_phone AS w_phone
   FROM inquiries i LEFT JOIN listings l ON l.id = i.listing_id LEFT JOIN wanted w ON w.id = i.wanted_id`
@@ -457,6 +462,7 @@ function sides(r: Record<string, unknown>) {
     wanted_id: r.wanted_id as string | null, wanted_status: r.wanted_status as string | null,
     wanted_text: offer ? `${wantedCondition({ condition: r.w_condition as WantedRow['condition'], grader: r.w_grader as string | null, min_grade: r.w_min_grade as string | null })}, ${centsText(r.w_price as number | null, (r.currency as string) ?? 'EUR', 'no budget given')}` : null,
     price_cents: (offer ? r.w_price : r.l_price) as number | null,
+    listing_text: offer ? null : `${r.l_condition === 'graded' ? `${r.l_grader} ${r.l_grade}` : 'Raw'}`, listing_desc: (offer ? null : r.l_desc) as string | null,
     buyer_name: buyer.name, buyer_email: buyer.email, buyer_phone: buyer.phone, seller_name: seller.name, seller_email: seller.email, seller_phone: seller.phone,
   }
 }
@@ -502,6 +508,228 @@ async function replyPage(req: Request, env: Env, ctx: ExecutionContext) {
   return page('Thanks, we got your reply', `<p>We'll get back to you soon.</p><p><a href="${esc(env.SITE_URL)}">Back to OPGrails</a></p>`)
 }
 
+// ---------- buyer–seller chat ----------
+
+type ChatSide = 'buyer' | 'seller'
+interface ChatRow {
+  id: string; inquiry_id: string; buyer_token: string; seller_token: string; status: 'open' | 'closed'; verified_by: string; created_at: string
+  closed_at: string | null; last_message_at: string | null; buyer_notified_at: string | null; seller_notified_at: string | null; admin_notified_at: string | null
+  buyer_seen_at: string | null; seller_seen_at: string | null
+}
+interface ChatMessage { id: number; chat_id: string; author: ChatSide | 'opgrails'; body: string; created_at: string }
+const chatLink = (origin: string, token: string) => `${origin}/chat?t=${token}`
+const otherSide = (s: ChatSide): ChatSide => s === 'buyer' ? 'seller' : 'buyer'
+
+/** "Mark as valid seller": opens the chat for a quote request or offer and emails each side its own link. */
+async function openChat(env: Env, origin: string, admin: string, q: Sides, note: string): Promise<ChatRow> {
+  const existing = await env.DB.prepare(`SELECT * FROM chats WHERE inquiry_id = ?`).bind(q.id).first<ChatRow>()
+  if (existing) return existing
+  const t = now()
+  const chat: ChatRow = {
+    id: randomId(8), inquiry_id: q.id, buyer_token: randomId(24), seller_token: randomId(24), status: 'open', verified_by: admin, created_at: t,
+    closed_at: null, last_message_at: t, buyer_notified_at: null, seller_notified_at: null, admin_notified_at: null, buyer_seen_at: null, seller_seen_at: null,
+  }
+  await env.DB.prepare(`INSERT INTO chats (id, inquiry_id, buyer_token, seller_token, status, verified_by, created_at, last_message_at) VALUES (?, ?, ?, ?, 'open', ?, ?, ?)`)
+    .bind(chat.id, q.id, chat.buyer_token, chat.seller_token, admin, t, t).run()
+  const welcome = note || 'OPGrails has checked this seller. You can now talk directly here: agree on the price, payment and how to hand over the card. Tip: meeting at a big event is the safest way.'
+  await env.DB.prepare(`INSERT INTO chat_messages (chat_id, author, body, created_at) VALUES (?, 'opgrails', ?, ?)`).bind(chat.id, welcome, t).run()
+  if (q.status === 'new') await env.DB.prepare(`UPDATE inquiries SET status = 'replied' WHERE id = ?`).bind(q.id).run()
+  const label = (await cardList(env))?.get(q.card_id)?.label ?? q.card_id
+  const mail = (side: ChatSide) => {
+    const name = side === 'buyer' ? q.buyer_name : q.seller_name
+    const other = side === 'buyer' ? `the seller, ${q.seller_name}` : `the buyer, ${q.buyer_name}`
+    return sendMail(env, side === 'buyer' ? q.buyer_email : q.seller_email, `Your chat about ${label} is open`,
+      `<p>Hi ${esc(name)},</p><p>OPGrails has checked the ${side === 'buyer' ? 'seller' : 'request'} for <b>${esc(label)}</b>, and you can now talk with ${esc(other)} directly in a private chat.</p>
+<p><a href="${chatLink(origin, side === 'buyer' ? chat.buyer_token : chat.seller_token)}" style="display:inline-block;background:#1f7a4d;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open the chat</a></p>
+<p>This link is only for you: anyone with it can read and write in the chat, so please don't share it. We'll email you when there's a new message.</p>
+<p style="color:#5f6675;font-size:13px">OPGrails only puts buyers and sellers in touch and takes no fee or responsibility for the deal. Meeting in person at a big event is the safest way to buy or sell.</p><p>OPGrails</p>`)
+  }
+  const [b, se] = await Promise.all([mail('buyer'), mail('seller')])
+  await log(env, admin, 'valid seller, chat opened', q.id, { chat: chat.id, emailed: { buyer: b, seller: se } })
+  return chat
+}
+
+/** Emails whoever should hear about a new chat message: the other side(s) and OPGrails, each at most every 30 minutes. */
+async function chatAlerts(env: Env, origin: string, chat: ChatRow, q: Sides, author: ChatSide | 'opgrails', body: string) {
+  const t = now(), quiet = addDays(t, -CHAT_ALERT_MINUTES / 1440)
+  const label = (await cardList(env))?.get(q.card_id)?.label ?? q.card_id
+  const who = author === 'opgrails' ? 'OPGrails' : author === 'buyer' ? `the buyer (${q.buyer_name})` : `the seller (${q.seller_name})`
+  const snippet = `<p style="white-space:pre-wrap;background:#f6f7f9;padding:8px 10px;border-radius:6px">${esc(body.slice(0, 600))}${body.length > 600 ? '…' : ''}</p>`
+  const jobs: Promise<unknown>[] = []
+  for (const side of ['buyer', 'seller'] as const) {
+    if (side === author) continue
+    const email = side === 'buyer' ? q.buyer_email : q.seller_email
+    const last = chat[`${side}_notified_at`]
+    if (email === 'deleted' || (last && last > quiet)) continue
+    await env.DB.prepare(`UPDATE chats SET ${side}_notified_at = ? WHERE id = ?`).bind(t, chat.id).run()
+    jobs.push(sendMail(env, email, `New message about ${label}`, `<p>New message from ${esc(who)} about <b>${esc(label)}</b>:</p>${snippet}
+<p><a href="${chatLink(origin, side === 'buyer' ? chat.buyer_token : chat.seller_token)}">Open the chat to reply</a></p><p style="color:#5f6675;font-size:13px">We send at most one email every ${CHAT_ALERT_MINUTES} minutes per chat.</p>`))
+  }
+  if (author !== 'opgrails' && !(chat.admin_notified_at && chat.admin_notified_at > quiet)) {
+    await env.DB.prepare(`UPDATE chats SET admin_notified_at = ? WHERE id = ?`).bind(t, chat.id).run()
+    jobs.push(sendMail(env, env.ALERT_EMAIL, `Chat message from the ${author}: ${label}`, `<p>New chat message from ${esc(who)} about <b>${esc(label)}</b>:</p>${snippet}<p><a href="${origin}/admin/#quotes">Open the control panel</a></p>`))
+  }
+  await Promise.all(jobs)
+}
+
+/** Stores one chat message; returns an error message or null. */
+async function addChatMessage(env: Env, ctx: ExecutionContext, origin: string, chat: ChatRow, author: ChatSide | 'opgrails', raw: unknown): Promise<string | null> {
+  if (chat.status !== 'open') return 'This chat is closed.'
+  const body = String(raw ?? '').replace(/\r/g, '').replace(/\n{4,}/g, '\n\n\n').trim().slice(0, CHAT_MSG_MAX)
+  if (!body) return 'Please write a message.'
+  const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM chat_messages WHERE chat_id = ? AND created_at > ?`).bind(chat.id, addDays(now(), -1)).first<{ n: number }>()
+  if ((n?.n ?? 0) >= CHAT_PER_DAY) return 'This chat has had a lot of messages today. Please try again tomorrow.'
+  const t = now()
+  await env.DB.prepare(`INSERT INTO chat_messages (chat_id, author, body, created_at) VALUES (?, ?, ?, ?)`).bind(chat.id, author, body, t).run()
+  await env.DB.prepare(`UPDATE chats SET last_message_at = ? WHERE id = ?`).bind(t, chat.id).run()
+  const q = await inquiry(env, chat.inquiry_id)
+  if (q) ctx.waitUntil(chatAlerts(env, origin, chat, q, author, body))
+  return null
+}
+
+async function chatByToken(env: Env, token: string): Promise<{ chat: ChatRow; side: ChatSide } | null> {
+  if (!/^[0-9a-f]{48}$/.test(token)) return null
+  const chat = await env.DB.prepare(`SELECT * FROM chats WHERE buyer_token = ? OR seller_token = ?`).bind(token, token).first<ChatRow>()
+  return chat ? { chat, side: chat.buyer_token === token ? 'buyer' : 'seller' } : null
+}
+const chatHeaders = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY' }
+const publicMessages = (rows: ChatMessage[]) => rows.map(m => ({ id: m.id, author: m.author, body: m.body, at: m.created_at }))
+
+/** The chat page (/chat?t=...), its messages as JSON (/chat/api), and the listing photo (/chat/photo). */
+async function chatRoute(req: Request, env: Env, ctx: ExecutionContext, path: string) {
+  const url = new URL(req.url)
+  const form = req.method === 'POST' ? await req.formData().catch(() => null) : null
+  const token = String(form?.get('t') ?? url.searchParams.get('t') ?? '')
+  const found = await chatByToken(env, token)
+  if (!found) return page('Chat not found', `<p>This chat link is not valid or has been removed. Write to <a href="mailto:${esc(env.ALERT_EMAIL)}">${esc(env.ALERT_EMAIL)}</a> if you need help.</p>`, 404)
+  const { chat, side } = found
+  const q = await inquiry(env, chat.inquiry_id)
+  if (!q) return page('Chat not found', '<p>This chat is no longer available.</p>', 404)
+
+  if (path === '/chat/photo') {
+    if (!q.photo_key) return new Response('Not found', { status: 404 })
+    const obj = await env.PHOTOS.get(q.photo_key)
+    return obj ? new Response(obj.body, { headers: { 'Content-Type': obj.httpMetadata?.contentType ?? 'image/webp', ...chatHeaders, 'X-Content-Type-Options': 'nosniff' } }) : new Response('Not found', { status: 404 })
+  }
+  if (path === '/chat/api') {
+    if (req.method === 'POST') {
+      const err = await addChatMessage(env, ctx, url.origin, chat, side, form?.get('body'))
+      if (err) return json({ error: err }, 400, chatHeaders)
+    }
+    const after = Number(url.searchParams.get('after') ?? form?.get('after') ?? 0) || 0
+    const { results } = await env.DB.prepare(`SELECT * FROM chat_messages WHERE chat_id = ? AND id > ? ORDER BY id LIMIT 500`).bind(chat.id, after).all<ChatMessage>()
+    if (results.length) await env.DB.prepare(`UPDATE chats SET ${side}_seen_at = ? WHERE id = ?`).bind(now(), chat.id).run()
+    const fresh = await env.DB.prepare(`SELECT status FROM chats WHERE id = ?`).bind(chat.id).first<{ status: string }>()
+    return json({ messages: publicMessages(results), status: fresh?.status ?? chat.status }, 200, chatHeaders)
+  }
+  // Without JavaScript the form posts here and comes back to the page.
+  let error = ''
+  if (req.method === 'POST') {
+    error = (await addChatMessage(env, ctx, url.origin, chat, side, form?.get('body'))) ?? ''
+    if (!error) return new Response(null, { status: 303, headers: { Location: `/chat?t=${token}#end`, ...chatHeaders } })
+  }
+  await env.DB.prepare(`UPDATE chats SET ${side}_seen_at = ? WHERE id = ?`).bind(now(), chat.id).run()
+  const { results } = await env.DB.prepare(`SELECT * FROM chat_messages WHERE chat_id = ? ORDER BY id LIMIT 1000`).bind(chat.id).all<ChatMessage>()
+  const card = (await cardList(env))?.get(q.card_id)
+  return new Response(chatPage({ q, card, side, chat, token, messages: results, error }), { status: error ? 400 : 200, headers: { 'Content-Type': 'text/html; charset=utf-8', ...chatHeaders } })
+}
+
+function chatPage(o: { q: Sides; card: CardInfo | undefined; side: ChatSide; chat: ChatRow; token: string; messages: ChatMessage[]; error: string }) {
+  const { q, card, side, chat, token } = o
+  const label = card?.label ?? q.card_id
+  const me = side === 'buyer' ? q.buyer_name : q.seller_name
+  const them = side === 'buyer' ? q.seller_name : q.buyer_name
+  const money = (c: number | null) => centsText(c, q.currency, '')
+  const facts: [string, string][] = q.kind === 'quote'
+    ? [['Condition', q.listing_text ?? ''], ['Listed at', money(q.price_cents) || 'Price on request'], ...(q.offer_cents !== null ? [['Buyer offered', money(q.offer_cents)] as [string, string]] : [])]
+    : [['Wanted', q.wanted_text ?? ''], ...(q.offer_cents !== null ? [['Seller’s price', money(q.offer_cents)] as [string, string]] : [])]
+  const author = (a: string) => a === 'opgrails' ? 'OPGrails' : a === side ? 'You' : a === 'buyer' ? `${q.buyer_name} (buyer)` : `${q.seller_name} (seller)`
+  const bubble = (m: ChatMessage) => `<li class="m ${m.author === 'opgrails' ? 'sys' : m.author === side ? 'me' : 'them'}" data-id="${m.id}"><b>${esc(author(m.author))}</b><span>${esc(m.body)}</span><time datetime="${m.created_at}">${esc(new Date(m.created_at).toUTCString().slice(5, 22))} UTC</time></li>`
+  const closed = chat.status !== 'open'
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Chat: ${esc(label)} · OPGrails</title>
+<style>
+:root{--ink:#1d2330;--quiet:#5f6675;--line:#e2e4ea;--bg:#f6f7f9;--buyer:#2a62c9;--seller:#1f8a46;--gold:#b8860b}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0d2a4a;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px}header a{color:#fff;text-decoration:none;font-weight:700}header a span{color:#e8b43c}header small{margin-left:auto;color:#c9d3e0}
+.wrap{max-width:820px;margin:0 auto;padding:16px;display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;position:sticky;top:12px}
+.card .imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.card img{width:100%;border-radius:6px;background:var(--bg);border:1px solid var(--line)}.card .imgs img:only-child{grid-column:1/-1}
+.card h1{font-size:16px;margin:10px 0 6px}.card h1 a{color:inherit}.card dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:0;font-size:13.5px}.card dt{color:var(--quiet)}.card dd{margin:0}
+.card .desc{font-size:13px;color:var(--quiet);margin:8px 0 0;white-space:pre-wrap}
+.who{font-size:13px;margin:10px 0 0;display:grid;gap:4px}.who span{padding:3px 8px;border-radius:6px}.who .buyer{background:#f2f6fe;color:var(--buyer)}.who .seller{background:#f0f9f2;color:var(--seller)}
+.chat{background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:70vh}
+ol{list-style:none;margin:0;padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:auto;max-height:68vh}
+.m{max-width:85%;padding:8px 12px;border-radius:12px;display:grid;gap:2px;white-space:pre-wrap;word-break:break-word}.m b{font-size:12px}.m time{font-size:11px;color:var(--quiet)}
+.m.me{align-self:flex-end;background:${side === 'buyer' ? '#e3ecfc' : '#e0f3e6'}}.m.them{align-self:flex-start;background:${side === 'buyer' ? '#e0f3e6' : '#e3ecfc'}}
+.m.sys{align-self:center;background:#fff8e6;border:1px solid #f0d9a0;max-width:95%;font-size:14px}
+form{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;align-items:flex-end}textarea{flex:1;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;min-height:44px}
+button{font:inherit;font-weight:600;background:#1f7a4d;color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer}button[disabled]{opacity:.6}
+.err{color:#b3261e;margin:0 10px 8px;font-size:14px}.closed{padding:12px;text-align:center;color:var(--quiet);border-top:1px solid var(--line)}
+.tips{font-size:12.5px;color:var(--quiet);margin:10px 0 0}
+@media(max-width:700px){.wrap{grid-template-columns:1fr}.card{position:static;display:grid;grid-template-columns:90px 1fr;gap:10px}.card .imgs{grid-template-columns:1fr}.card .imgs img:nth-child(2){display:none}.card h1{margin-top:0}.chat{min-height:60vh}ol{max-height:60vh}}
+</style></head><body>
+<header><a href="https://opgrails.com/"><span>OP</span>Grails</a><small>Private chat · you are the ${side}</small></header>
+<div class="wrap">
+<aside class="card">
+  <div class="imgs">${q.photo_key ? `<img src="/chat/photo?t=${token}" alt="Seller’s photo">` : ''}${card?.image ? `<img src="${esc(card.image)}" alt="Official image" referrerpolicy="no-referrer">` : ''}</div>
+  <div>
+  <h1>${card ? `<a href="${esc(card.url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : esc(label)}</h1>
+  <dl>${facts.filter(f => f[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+  ${q.listing_desc ? `<p class="desc">${esc(q.listing_desc)}</p>` : ''}
+  <div class="who"><span class="buyer">Buyer: ${esc(q.buyer_name)}${side === 'buyer' ? ' (you)' : ''}</span><span class="seller">Seller: ${esc(q.seller_name)}${side === 'seller' ? ' (you)' : ''} · checked by OPGrails</span></div>
+  <p class="tips">Meet at a big event if you can, and check the card before paying. OPGrails takes no fee and no responsibility for the deal. <a href="https://opgrails.com/marketplace/" target="_blank" rel="noopener noreferrer">How it works</a></p>
+  </div>
+</aside>
+<section class="chat" aria-label="Chat with ${esc(them)}">
+  <ol id="log">${o.messages.map(bubble).join('')}</ol><span id="end"></span>
+  ${closed ? '<p class="closed">This chat has been closed by OPGrails. Write to info@opgrails.com if you need it reopened.</p>' : `
+  ${o.error ? `<p class="err" role="alert">${esc(o.error)}</p>` : '<p class="err" role="alert" hidden></p>'}
+  <form method="post" action="/chat" id="f"><input type="hidden" name="t" value="${token}">
+    <textarea name="body" rows="2" maxlength="${CHAT_MSG_MAX}" required placeholder="Write to ${esc(them)}…" aria-label="Message"></textarea><button>Send</button></form>`}
+</section>
+</div>
+<script>
+(() => {
+  const T = ${JSON.stringify(token)}, SIDE = ${JSON.stringify(side)}, NAMES = ${JSON.stringify({ buyer: q.buyer_name, seller: q.seller_name }).replace(/</g, '\\u003c')}
+  const log = document.getElementById('log'), f = document.getElementById('f'), err = document.querySelector('.err')
+  const last = () => Number(log.lastElementChild?.dataset.id || 0)
+  const who = a => a === 'opgrails' ? 'OPGrails' : a === SIDE ? 'You' : NAMES[a] + ' (' + a + ')'
+  const add = m => {
+    if (log.querySelector('[data-id="' + m.id + '"]')) return
+    const li = document.createElement('li'); li.className = 'm ' + (m.author === 'opgrails' ? 'sys' : m.author === SIDE ? 'me' : 'them'); li.dataset.id = m.id
+    const b = document.createElement('b'); b.textContent = who(m.author); const s = document.createElement('span'); s.textContent = m.body
+    const t = document.createElement('time'); t.textContent = new Date(m.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    li.append(b, s, t); log.append(li)
+  }
+  for (const t of log.querySelectorAll('time')) t.textContent = new Date(t.getAttribute('datetime')).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  const down = () => { log.scrollTop = log.scrollHeight }
+  down()
+  const sync = async (fd) => {
+    const r = await fetch('/chat/api?t=' + T + '&after=' + last(), fd ? { method: 'POST', body: fd } : {})
+    const out = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(out.error || 'Could not send. Please try again.')
+    const near = log.scrollHeight - log.scrollTop - log.clientHeight < 80
+    out.messages.forEach(add); if (fd || near) down()
+    if (out.status !== 'open' && f) location.reload()
+  }
+  setInterval(() => { if (!document.hidden) sync().catch(() => {}) }, 8000)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync().catch(() => {}) })
+  if (!f) return
+  const ta = f.querySelector('textarea'), btn = f.querySelector('button')
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) f.requestSubmit() })
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); if (!ta.value.trim()) return
+    btn.disabled = true; err.hidden = true
+    try { const fd = new FormData(); fd.set('body', ta.value); await sync(fd); ta.value = '' }
+    catch (x) { err.textContent = x.message; err.hidden = false }
+    btn.disabled = false; ta.focus()
+  })
+})()
+</script>
+</body></html>`
+}
+
 async function servePhoto(key: string, env: Env, admin: boolean) {
   if (!/^[0-9a-f]{32}\.(webp|jpg|png)$/.test(key)) return new Response('Not found', { status: 404 })
   if (!admin) {
@@ -539,6 +767,13 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     const ids = results.map(r => r.id)
     const msgs = ids.length ? (await env.DB.prepare(`SELECT id, inquiry_id, to_role, to_email, subject, body, admin_email, ok, created_at, direction FROM messages WHERE inquiry_id IN (${ids.map(() => '?').join(',')}) ORDER BY created_at`).bind(...ids).all()).results : []
     for (const r of results) r.messages = msgs.filter(m => (m as { inquiry_id: string }).inquiry_id === r.id)
+    const chats = ids.length ? (await env.DB.prepare(`SELECT * FROM chats WHERE inquiry_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all<ChatRow>()).results : []
+    const chatMsgs = chats.length ? (await env.DB.prepare(`SELECT * FROM chat_messages WHERE chat_id IN (${chats.map(() => '?').join(',')}) ORDER BY id`).bind(...chats.map(c => c.id)).all<ChatMessage>()).results : []
+    for (const r of results as (Sides & { chat?: unknown })[]) {
+      const c = chats.find(x => x.inquiry_id === r.id)
+      if (c) r.chat = { id: c.id, status: c.status, created_at: c.created_at, verified_by: c.verified_by, last_message_at: c.last_message_at, buyer_seen_at: c.buyer_seen_at, seller_seen_at: c.seller_seen_at,
+        buyer_link: chatLink(url.origin, c.buyer_token), seller_link: chatLink(url.origin, c.seller_token), messages: publicMessages(chatMsgs.filter(m => m.chat_id === c.id)) }
+    }
     const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM inquiries GROUP BY status`).all<{ status: string; n: number }>()
     return json({ inquiries: results, counts: Object.fromEntries(counts.results.map(r => [r.status, r.n])) })
   }
@@ -566,6 +801,31 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     if (!value) return json({ error: 'Nothing to block' }, 400)
     await env.DB.prepare(`INSERT OR REPLACE INTO blocked (value, reason, created_at) VALUES (?, ?, ?)`).bind(value, String(body.reason ?? '').slice(0, 200), now()).run()
     await log(env, admin, 'block', value, { reason: body.reason })
+    return json({ ok: true })
+  }
+
+  const v = path.match(/^inquiries\/([0-9a-f]{16})\/verify$/)
+  if (v) {
+    const q = await inquiry(env, v[1])
+    if (!q) return json({ error: 'Not found' }, 404)
+    if (q.buyer_email === 'deleted' || q.seller_email === 'deleted') return json({ error: 'The contact details of one side were deleted, so a chat can’t be opened.' }, 400)
+    if (q.status === 'spam') return json({ error: 'This request is marked as spam.' }, 400)
+    const chat = await openChat(env, url.origin, admin, q, String(body.note ?? '').replace(/\r/g, '').trim().slice(0, CHAT_MSG_MAX))
+    return json({ ok: true, chat: chat.id })
+  }
+  const cm = path.match(/^chats\/([0-9a-f]{16})\/(message|close|reopen)$/)
+  if (cm) {
+    const chat = await env.DB.prepare(`SELECT * FROM chats WHERE id = ?`).bind(cm[1]).first<ChatRow>()
+    if (!chat) return json({ error: 'Not found' }, 404)
+    if (cm[2] === 'message') {
+      const err = await addChatMessage(env, ctx, url.origin, chat, 'opgrails', body.body)
+      if (err) return json({ error: err }, 400)
+      await log(env, admin, 'chat message', chat.inquiry_id)
+    } else {
+      const open = cm[2] === 'reopen'
+      await env.DB.prepare(`UPDATE chats SET status = ?, closed_at = ? WHERE id = ?`).bind(open ? 'open' : 'closed', open ? null : now(), chat.id).run()
+      await log(env, admin, open ? 'chat reopened' : 'chat closed', chat.inquiry_id)
+    }
     return json({ ok: true })
   }
 
@@ -717,6 +977,10 @@ async function cleanUp(env: Env) {
   await env.DB.prepare(`UPDATE wanted SET buyer_email = 'deleted', buyer_phone = NULL, private_comments = NULL, ip_hash = NULL, confirm_token = NULL
     WHERE status IN ('found', 'expired', 'rejected', 'removed') AND buyer_email != 'deleted' AND COALESCE(expires_at, created_at) < ?`).bind(addDays(t, -KEEP_DAYS)).run()
   await env.DB.prepare(`UPDATE messages SET to_email = 'deleted' WHERE to_email != 'deleted' AND created_at < ?`).bind(addDays(t, -KEEP_DAYS)).run()
+  // Chats quiet for about 6 months: close them and delete the messages.
+  const old = addDays(t, -KEEP_DAYS)
+  await env.DB.prepare(`DELETE FROM chat_messages WHERE chat_id IN (SELECT id FROM chats WHERE COALESCE(last_message_at, created_at) < ?)`).bind(old).run()
+  await env.DB.prepare(`UPDATE chats SET status = 'closed', closed_at = COALESCE(closed_at, ?) WHERE status = 'open' AND COALESCE(last_message_at, created_at) < ?`).bind(t, old).run()
 }
 
 // ---------- router ----------
@@ -734,6 +998,8 @@ export default {
       if (path === '/api/wanted' && req.method === 'POST') return await submitWanted(req, env, ctx)
       if (path === '/api/offers' && req.method === 'POST') return await submitOffer(req, env, ctx)
       if (path === '/reply' && (req.method === 'GET' || req.method === 'POST')) return await replyPage(req, env, ctx)
+      if ((path === '/chat' || path === '/chat/api') && (req.method === 'GET' || req.method === 'POST')) return await chatRoute(req, env, ctx, path)
+      if (path === '/chat/photo' && req.method === 'GET') return await chatRoute(req, env, ctx, path)
       if (path === '/api/confirm' && req.method === 'GET') return await confirmListing(req, env, ctx)
       if (path.startsWith('/photos/') && req.method === 'GET') return await servePhoto(path.slice(8), env, false)
       if (path === '/admin' || path.startsWith('/admin/')) {
