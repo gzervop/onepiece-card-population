@@ -54,7 +54,23 @@
   .dlg > div { background: #fff; border-radius: 10px; padding: 20px; width: min(480px, 92vw); display: grid; gap: 10px; }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 8px; z-index: 6; }
   table.log { width: 100%; border-collapse: collapse; background: #fff; } table.log td, table.log th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
-  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } }
+  /* Quote requests: steps, next step, grouped actions, chat */
+  .steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; padding: 0; list-style: none; font-size: 12px; }
+  .steps li { padding: 3px 10px; border-radius: 999px; background: var(--bg); color: var(--quiet); border: 1px solid var(--line); }
+  .steps li.done { background: #e7f5ee; color: var(--ok); border-color: #bfe3cf; } .steps li.now { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
+  .next { background: #fff8e6; border: 1px solid #f0d9a0; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 13.5px; }
+  .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .parties .private { margin: 0; }
+  .groups { display: grid; gap: 6px; margin-top: 12px; } .groups .actions { margin: 0; } .groups .actions > .lbl { width: 72px; color: var(--quiet); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .badge.valid { background: #e7f5ee; border-color: #1f8a46; color: #1f8a46; font-weight: 600; }
+  .chatbox { border: 1px solid #c9b6f0; background: #faf7ff; border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+  .chatbox h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #6b3fc4; display: flex; gap: 8px; align-items: center; }
+  .chatbox ol { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; max-height: 360px; overflow: auto; }
+  .chatbox li { padding: 6px 10px; border-radius: 8px; white-space: pre-wrap; word-break: break-word; border-left: 4px solid; background: #fff; }
+  .chatbox li.buyer { border-color: #2a62c9; } .chatbox li.seller { border-color: #1f8a46; } .chatbox li.opgrails { border-color: var(--gold); background: #fff8e6; }
+  .chatbox li small { display: block; color: var(--quiet); font-size: 11.5px; }
+  .chatbox .say { display: flex; gap: 6px; } .chatbox .say textarea { flex: 1; }
+  nav .sep { color: var(--quiet); font-size: 12px; align-self: center; margin: 0 2px 0 8px; }
+  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } .parties { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -85,8 +101,8 @@ async function api(path, body) {
 }
 async function act(path, body, done) { try { await api(path, body); toast(done); load() } catch (e) { alert(e.message) } }
 
-function ask(title, fields, onOk) {
-  const box = h('div', {}, h('b', {}, title), ...fields, h('div', { class: 'actions' }, h('button', { class: 'primary', on: { click: () => { onOk(); d.remove() } } }, 'Save'), h('button', { on: { click: () => d.remove() } }, 'Cancel')))
+function ask(title, fields, onOk, okText = 'Save') {
+  const box = h('div', {}, h('b', {}, title), ...fields, h('div', { class: 'actions' }, h('button', { class: 'primary', on: { click: () => { onOk(); d.remove() } } }, okText), h('button', { on: { click: () => d.remove() } }, 'Cancel')))
   const d = h('div', { class: 'dlg', on: { click: e => { if (e.target === d) d.remove() } } }, box)
   document.body.append(d)
 }
@@ -151,16 +167,35 @@ function quote(q) {
   const offer = q.kind === 'offer'
   // Whoever wrote in: the buyer for a quote, the seller for an offer on a wanted request.
   const [sender, other] = offer ? ['seller', 'buyer'] : ['buyer', 'seller']
-  const actions = []
-  if (q[`${sender}_email`] !== 'deleted') actions.push(h('button', { class: `primary to-${sender}`, on: { click: () => emailDialog(q, sender, label) } }, `Email the ${sender}…`))
-  if (q[`${other}_email`] !== 'deleted') actions.push(h('button', { class: `to-${other}`, on: { click: () => emailDialog(q, other, label) } }, `Inform ${other}…`))
-  if (q.status === 'new') actions.push(btn('Mark replied', '', 'replied', 'Marked replied'))
-  if (q.status === 'new' || q.status === 'replied') actions.push(btn('Close', '', 'closed', 'Closed'), btn('Spam', 'danger', 'spam', 'Marked spam'))
-  else actions.push(btn('Reopen', '', 'replied', 'Reopened'))
+  const chat = q.chat, open = q.status === 'new' || q.status === 'replied'
+  const talked = (q.messages || []).length > 0 || q.status !== 'new'
+  // Where this request is, and what to do next.
+  const stage = !open ? 4 : chat ? 3 : talked ? 2 : 1
+  const steps = h('ol', { class: 'steps' }, ['Request in', 'Talking to both sides', 'Seller valid · chat open', q.status === 'spam' ? 'Spam' : 'Closed'].map((t, i) =>
+    h('li', { class: i + 1 < stage ? 'done' : i + 1 === stage ? 'now' : '' }, `${i + 1}. ${t}`)))
+  const next = !open ? null
+    : chat ? (chat.status === 'open' ? 'The buyer and seller are talking in the chat below. Join in if needed, and close the request when the deal is done.' : 'The chat is closed. Reopen it, or close the request.')
+    : q.status === 'new' ? `Next: ${offer ? 'tell the buyer a seller has the card (Inform buyer…) and check the seller' : 'check with the seller that the card is available (Inform seller…) and answer the buyer'}.`
+    : 'Next: when you are happy the seller is genuine, press “Mark as valid seller” to open a chat between them.'
+  const emails = []
+  if (q[`${sender}_email`] !== 'deleted') emails.push(h('button', { class: `primary to-${sender}`, on: { click: () => emailDialog(q, sender, label) } }, `Email the ${sender}…`))
+  if (q[`${other}_email`] !== 'deleted') emails.push(h('button', { class: `to-${other}`, on: { click: () => emailDialog(q, other, label) } }, `Inform ${other}…`))
+  const deal = []
+  if (!chat && open && q.buyer_email !== 'deleted' && q.seller_email !== 'deleted') deal.push(h('button', { class: 'primary', on: { click: () => verifyDialog(q, label) } }, '✓ Mark as valid seller…'))
+  if (chat) deal.push(h('span', { class: 'badge valid' }, `✓ Valid seller · chat ${chat.status}`))
+  const status = []
+  if (q.status === 'new') status.push(btn('Mark replied', '', 'replied', 'Marked replied'))
+  if (open) status.push(btn('Close (deal done or dropped)', '', 'closed', 'Closed'), btn('Spam', 'danger', 'spam', 'Marked spam'))
+  else status.push(btn('Reopen', '', 'replied', 'Reopened'))
   const from = q[`${sender}_email`]
-  if (q.status === 'spam' && from !== 'deleted') actions.push(h('button', { class: 'danger', on: { click: () => { if (confirm(`Block ${from}?`)) act('block', { value: from, reason: `${q.kind} ${q.id}` }, 'Blocked') } } }, 'Block this email'))
+  if (q.status === 'spam' && from !== 'deleted') status.push(h('button', { class: 'danger', on: { click: () => { if (confirm(`Block ${from}?`)) act('block', { value: from, reason: `${q.kind} ${q.id}` }, 'Blocked') } } }, 'Block this email'))
   const notes = h('textarea', { rows: 2, placeholder: 'Internal notes (only admins see these)' }); notes.value = q.admin_notes || ''
   notes.addEventListener('change', () => act(`inquiries/${q.id}/update`, { admin_notes: notes.value }, 'Notes saved'))
+  const party = (role, title) => h('div', { class: `private ${role}` }, h('h3', {}, title),
+    h('dl', {},
+      h('dt', {}, 'Name'), h('dd', {}, q[`${role}_name`]),
+      h('dt', {}, 'Email'), h('dd', {}, q[`${role}_email`] === 'deleted' ? 'deleted (older than 6 months)' : h('a', { href: `mailto:${q[`${role}_email`]}` }, q[`${role}_email`])),
+      h('dt', {}, 'Phone'), h('dd', {}, q[`${role}_phone`] || '—')))
   return h('article', { class: 'item' },
     h('div', { class: 'pics' }, q.photo_key
       ? h('a', { class: 'seller-photo', href: `/admin/photos/${q.photo_key}`, target: '_blank' }, h('figure', {}, h('img', { src: `/admin/photos/${q.photo_key}`, alt: 'Seller photo', loading: 'lazy' }), h('figcaption', {}, `Listing ${q.listing_id}`)))
@@ -168,26 +203,47 @@ function quote(q) {
     h('div', {},
       h('h2', {}, card ? h('a', { href: card.url, target: '_blank' }, label) : label),
       h('div', { class: 'meta' }, h('span', { class: `badge ${q.status}` }, q.status),
-        offer ? [h('span', { class: 'badge kind' }, 'offer for a wanted request'), h('span', { class: `badge ${q.wanted_status}` }, `request ${q.wanted_status}`), ` Sent ${date(q.created_at)} · they want: ${q.wanted_text}`]
-          : [h('span', { class: `badge ${q.listing_status}` }, `listing ${q.listing_status}`), ` Asked ${date(q.created_at)} · listed at ${cents(q.price_cents, q.currency, 'Price on request')}`]),
+        offer ? [h('span', { class: 'badge kind' }, 'seller answered a Wanted request'), h('span', { class: `badge ${q.wanted_status}` }, `request ${q.wanted_status}`), ` Sent ${date(q.created_at)} · they want: ${q.wanted_text}`]
+          : [h('span', { class: 'badge kind' }, 'buyer asked about a listing'), h('span', { class: `badge ${q.listing_status}` }, `listing ${q.listing_status}`), ` Asked ${date(q.created_at)} · listed at ${cents(q.price_cents, q.currency, 'Price on request')}`]),
+      steps,
+      next ? h('div', { class: 'next' }, next) : null,
       h('div', { class: 'price' }, offer ? `Seller's price: ${cents(q.offer_cents, q.currency, 'not given')}` : q.offer_cents === null ? 'No offer given' : `Offer: ${cents(q.offer_cents, q.currency)}`),
       h('div', { class: 'desc' }, q.message),
-      h('div', { class: 'private buyer' }, h('h3', {}, 'Buyer'),
-        h('dl', {},
-          h('dt', {}, 'Name'), h('dd', {}, q.buyer_name),
-          h('dt', {}, 'Email'), h('dd', {}, q.buyer_email === 'deleted' ? 'deleted (older than 6 months)' : h('a', { href: `mailto:${q.buyer_email}` }, q.buyer_email)),
-          h('dt', {}, 'Phone'), h('dd', {}, q.buyer_phone || '—'))),
-      h('div', { class: 'private seller' }, h('h3', {}, 'Seller'),
-        h('dl', {},
-          h('dt', {}, 'Name'), h('dd', {}, q.seller_name),
-          h('dt', {}, 'Email'), h('dd', {}, q.seller_email === 'deleted' ? 'deleted' : h('a', { href: `mailto:${q.seller_email}` }, q.seller_email)),
-          h('dt', {}, 'Phone'), h('dd', {}, q.seller_phone || '—'))),
-      q.messages && q.messages.length ? h('div', { class: 'thread' }, h('h3', {}, 'Messages'),
+      h('div', { class: 'parties' }, party('buyer', 'Buyer'), party('seller', 'Seller')),
+      q.messages && q.messages.length ? h('div', { class: 'thread' }, h('h3', {}, 'Emails'),
         q.messages.map(m => m.direction === 'in'
           ? h('details', { class: `in ${m.to_role}`, open: true }, h('summary', {}, `${date(m.created_at)} · ↩ reply from the ${m.to_role}`), h('div', { class: 'desc' }, m.body))
           : h('details', { class: `${m.to_role}${m.ok ? '' : ' failed'}` }, h('summary', {}, `${date(m.created_at)} · → to the ${m.to_role}${m.ok ? '' : ' · NOT SENT'} · ${m.subject}`), h('div', { class: 'desc' }, m.body), h('small', {}, `by ${m.admin_email}`)))) : null,
+      chat ? chatBox(q, chat) : null,
       h('div', { class: 'notes' }, notes),
-      h('div', { class: 'actions' }, actions)))
+      h('div', { class: 'groups' },
+        emails.length ? h('div', { class: 'actions' }, h('span', { class: 'lbl' }, 'Email'), emails) : null,
+        deal.length ? h('div', { class: 'actions' }, h('span', { class: 'lbl' }, 'Deal'), deal) : null,
+        h('div', { class: 'actions' }, h('span', { class: 'lbl' }, 'Request'), status))))
+}
+
+function verifyDialog(q, label) {
+  const note = h('textarea', { rows: 4, maxlength: 2000 })
+  note.value = `Hi ${q.buyer_name} and ${q.seller_name}, OPGrails has checked this seller. You can now talk directly here about the ${label}: agree on the price, payment and how to hand over the card. Tip: meeting at a big event is the safest way.`
+  ask('Mark as valid seller and open a chat', [
+    h('div', {}, `This opens a private chat between `, h('b', { style: 'color:#2a62c9' }, `${q.buyer_name} (buyer)`), ' and ', h('b', { style: 'color:#1f8a46' }, `${q.seller_name} (seller)`),
+      '. Each gets an email with their own chat link. The chat shows the card, the photo and the price.'),
+    h('label', {}, 'First message in the chat, from OPGrails', note),
+  ], () => act(`inquiries/${q.id}/verify`, { note: note.value }, 'Chat opened, both sides emailed'), 'Open chat and email both')
+}
+
+function chatBox(q, chat) {
+  const who = a => a === 'opgrails' ? 'OPGrails' : a === 'buyer' ? `${q.buyer_name} (buyer)` : `${q.seller_name} (seller)`
+  const say = h('textarea', { rows: 2, maxlength: 2000, placeholder: 'Write in the chat as OPGrails (both sides see it)' })
+  const copy = (role, link) => h('button', { class: `to-${role}`, on: { click: () => navigator.clipboard.writeText(link).then(() => toast(`${role} chat link copied`)) } }, `Copy ${role} link`)
+  const seen = role => chat[`${role}_seen_at`] ? `${role} last read ${date(chat[`${role}_seen_at`])}` : `${role} has not opened it yet`
+  return h('div', { class: 'chatbox' },
+    h('h3', {}, `Chat · ${chat.status}`, h('span', { style: 'text-transform:none;letter-spacing:0;color:var(--quiet);font-weight:400' }, `opened ${date(chat.created_at)} by ${chat.verified_by} · ${seen('buyer')} · ${seen('seller')}`)),
+    h('ol', {}, chat.messages.map(m => h('li', { class: m.author }, h('small', {}, `${who(m.author)} · ${date(m.at)}`), m.body))),
+    chat.status === 'open' ? h('div', { class: 'say' }, say, h('button', { class: 'primary', on: { click: () => { if (say.value.trim()) act(`chats/${chat.id}/message`, { body: say.value }, 'Sent in the chat') } } }, 'Send')) : null,
+    h('div', { class: 'actions' }, copy('buyer', chat.buyer_link), copy('seller', chat.seller_link),
+      chat.status === 'open' ? h('button', { class: 'danger', on: { click: () => { if (confirm('Close this chat? Both sides can still read it but not write.')) act(`chats/${chat.id}/close`, {}, 'Chat closed') } } }, 'Close chat')
+        : h('button', { on: { click: () => act(`chats/${chat.id}/reopen`, {}, 'Chat reopened') } }, 'Reopen chat')))
 }
 
 function emailDialog(q, to, label) {
@@ -267,8 +323,9 @@ function wantedItem(w) {
 function drawTabs() {
   $('#tabs').replaceChildren(...TABS.map(([k, t]) => {
     const n = k === 'all' ? Object.values(counts).reduce((a, b) => a + b, 0) : k === 'quotes' ? (quoteCounts.new || 0) : k === 'wanted' ? (wantedCounts.pending || 0) : counts[k]
-    return h('button', { class: k === tab ? 'on' : '', on: { click: () => { tab = k; location.hash = k; load() } } }, t, n !== undefined && k !== 'log' ? h('span', { class: 'n' }, n) : null)
-  }))
+    const b = h('button', { class: k === tab ? 'on' : '', on: { click: () => { tab = k; location.hash = k; load() } } }, t, n !== undefined && k !== 'log' ? h('span', { class: 'n' }, n) : null)
+    return k === 'live' ? [h('span', { class: 'sep' }, 'Listings:'), b] : k === 'log' ? [h('span', { class: 'sep' }, '·'), b] : b
+  }).flat())
 }
 
 async function load() {
