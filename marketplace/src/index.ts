@@ -5,6 +5,8 @@
 //          GET  /api/confirm?token=...    the link in the seller's email; moves the listing to review
 //          GET  /photos/<key>             photo of a live listing
 //          POST /api/inquiries            a buyer asks for a quote on a live listing (Turnstile checked)
+//          POST /api/wanted               a buyer asks for a card ("wanted" request; email confirm + review, like listings)
+//          POST /api/offers               a seller answers a live wanted request ("I have one")
 //          GET|POST /reply?t=...          private reply page linked from emails sent in the control panel
 // Admin:   /admin/...                     control panel and its API, behind Cloudflare Access
 // Cron:    daily clean-up (expiry, unconfirmed listings, old contact details)
@@ -35,12 +37,18 @@ const MAX_PHOTO = 5 * 1024 * 1024
 const OPEN_PER_EMAIL = 3
 const SUBMITS_PER_HOUR = 5
 const QUOTES_PER_HOUR = 8
+const OPEN_WANTED_PER_EMAIL = 3
+const WANTED_STATUSES = ['unverified', 'pending', 'live', 'found', 'expired', 'rejected', 'removed']
 const INQUIRY_STATUSES = ['new', 'replied', 'closed', 'spam']
 /** Contact details are wiped this many days after a listing closes. */
 const KEEP_DAYS = 183
 /** A "Reply here" link works this long, for this many replies. */
 const REPLY_DAYS = 90
 const REPLIES_PER_LINK = 10
+/** Buyer–seller chat: longest message, messages a chat can take per day, and minutes between email alerts to one side. */
+const CHAT_MSG_MAX = 2000
+const CHAT_PER_DAY = 200
+const CHAT_ALERT_MINUTES = 30
 
 // ---------- small helpers ----------
 
@@ -150,6 +158,20 @@ interface ListingRow {
   private_comments: string | null; admin_notes: string | null; status: Status; created_at: string; confirmed_at: string | null
   approved_at: string | null; expires_at: string | null; reject_reason: string | null; ip_hash: string | null; confirm_token: string | null
 }
+interface WantedRow {
+  id: string; card_id: string; condition: 'any' | 'raw' | 'graded'; grader: string | null; min_grade: string | null; max_price_cents: number | null; currency: string
+  note: string | null; buyer_name: string; buyer_email: string; buyer_phone: string | null; private_comments: string | null; admin_notes: string | null
+  status: string; reject_reason: string | null; confirm_token: string | null; ip_hash: string | null; created_at: string; confirmed_at: string | null; approved_at: string | null; expires_at: string | null
+}
+const publicWanted = (r: WantedRow) => ({
+  id: r.id, cardId: r.card_id, condition: r.condition, grader: r.grader, minGrade: r.min_grade, maxPrice: r.max_price_cents === null ? null : r.max_price_cents / 100,
+  currency: r.currency, note: r.note, buyer: r.buyer_name, postedAt: r.approved_at,
+})
+/** "PSA 9 or better", "Raw", "Any condition". */
+const wantedCondition = (r: Pick<WantedRow, 'condition' | 'grader' | 'min_grade'>) =>
+  r.condition === 'raw' ? 'Raw' : r.condition === 'graded' ? `${r.grader ?? 'Graded'}${r.min_grade ? ` ${r.min_grade} or better` : ''}` : 'Any condition'
+const centsText = (c: number | null, cur: string, none = 'Make an offer') => c === null ? none : `${(c / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 })} ${cur}`
+
 const publicListing = (r: ListingRow, base: string) => ({
   id: r.id, cardId: r.card_id, photo: `${base}/photos/${r.photo_key}`, description: r.description, condition: r.condition,
   grader: r.grader, grade: r.grade, price: r.price_cents === null ? null : r.price_cents / 100, currency: r.currency,
@@ -161,7 +183,16 @@ async function listForCard(req: Request, env: Env) {
   const card = url.searchParams.get('card') ?? ''
   if (!/^[\w.-]{1,80}$/.test(card)) return json({ error: 'Unknown card' }, 400, cors(req, env))
   const { results } = await env.DB.prepare(`SELECT * FROM listings WHERE card_id = ? AND status = 'live' ORDER BY approved_at DESC LIMIT 50`).bind(card).all<ListingRow>()
-  return json({ listings: results.map(r => publicListing(r, url.origin)) }, 200, { ...cors(req, env), 'Cache-Control': 'public, max-age=60' })
+  const { results: wanted } = await env.DB.prepare(`SELECT * FROM wanted WHERE card_id = ? AND status = 'live' ORDER BY approved_at DESC LIMIT 50`).bind(card).all<WantedRow>()
+  return json({ listings: results.map(r => publicListing(r, url.origin)), wanted: wanted.map(publicWanted) }, 200, { ...cors(req, env), 'Cache-Control': 'public, max-age=60' })
+}
+
+/** Everything live, for the site-wide "For sale" and "Wanted" pages. */
+async function listAll(req: Request, env: Env) {
+  const base = new URL(req.url).origin
+  const { results } = await env.DB.prepare(`SELECT * FROM listings WHERE status = 'live' ORDER BY approved_at DESC LIMIT 500`).all<ListingRow>()
+  const { results: wanted } = await env.DB.prepare(`SELECT * FROM wanted WHERE status = 'live' ORDER BY approved_at DESC LIMIT 500`).all<WantedRow>()
+  return json({ listings: results.map(r => publicListing(r, base)), wanted: wanted.map(publicWanted) }, 200, { ...cors(req, env), 'Cache-Control': 'public, max-age=60' })
 }
 
 async function submitListing(req: Request, env: Env, ctx: ExecutionContext) {
@@ -229,6 +260,18 @@ async function confirmListing(req: Request, env: Env, ctx: ExecutionContext) {
   const token = new URL(req.url).searchParams.get('token') ?? ''
   if (!/^[0-9a-f]{48}$/.test(token)) return page('Link not valid', '<p>This confirmation link is not valid.</p>', 400)
   const row = await env.DB.prepare(`SELECT * FROM listings WHERE confirm_token = ?`).bind(token).first<ListingRow>()
+  if (!row) {
+    const w = await env.DB.prepare(`SELECT * FROM wanted WHERE confirm_token = ?`).bind(token).first<WantedRow>()
+    if (w) {
+      if (w.status === 'unverified') {
+        await env.DB.prepare(`UPDATE wanted SET status = 'pending', confirmed_at = ? WHERE id = ?`).bind(now(), w.id).run()
+        const label = (await cardList(env))?.get(w.card_id)?.label ?? w.card_id
+        ctx.waitUntil(sendMail(env, env.ALERT_EMAIL, `New card request to review: ${label}`,
+          `<p><b>${esc(w.buyer_name)}</b> (${esc(w.buyer_email)}) wants <b>${esc(label)}</b>: ${esc(wantedCondition(w))}, ${esc(centsText(w.max_price_cents, w.currency, 'no price given'))}.</p>${w.note ? `<p>${esc(w.note)}</p>` : ''}<p><a href="${new URL(req.url).origin}/admin/#wanted">Open the wanted requests</a></p>`))
+      }
+      return page('Thanks, your request is waiting for review', `<p>We check every request by hand, usually within a day, and email you when it's live. When a seller has one, we'll get in touch.</p><p><a href="${esc(env.SITE_URL)}">Back to OPGrails</a></p>`)
+    }
+  }
   if (!row) return page('Link not valid', '<p>This link has expired or was already used. You can list your card again from its page on OPGrails.</p>', 404)
   if (row.status === 'unverified') {
     await env.DB.prepare(`UPDATE listings SET status = 'pending', confirmed_at = ? WHERE id = ?`).bind(now(), row.id).run()
@@ -273,8 +316,8 @@ async function submitInquiry(req: Request, env: Env, ctx: ExecutionContext) {
   if ((recent?.n ?? 0) >= QUOTES_PER_HOUR) return bad('Too many requests in a short time. Please try again in an hour.', 429)
 
   const id = randomId(8)
-  await env.DB.prepare(`INSERT INTO inquiries (id, listing_id, buyer_name, buyer_email, buyer_phone, message, offer_cents, status, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)`)
-    .bind(id, listingId, name, email, phone || null, message, offer === null ? null : Math.round(offer * 100), ip, now()).run()
+  await env.DB.prepare(`INSERT INTO inquiries (id, kind, listing_id, buyer_name, buyer_email, buyer_phone, message, offer_cents, currency, status, ip_hash, created_at) VALUES (?, 'quote', ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)`)
+    .bind(id, listingId, name, email, phone || null, message, offer === null ? null : Math.round(offer * 100), row.currency, ip, now()).run()
 
   const card = (await cardList(env))?.get(row.card_id)
   const label = card?.label ?? row.card_id
@@ -291,6 +334,144 @@ async function submitInquiry(req: Request, env: Env, ctx: ExecutionContext) {
   return json({ ok: true }, 200, h)
 }
 
+/** Shared checks for the public forms: origin, Turnstile, block list. Returns the parsed form or an error response. */
+async function publicForm(req: Request, env: Env): Promise<{ form: FormData; ip: string; h: Record<string, string> } | Response> {
+  const h = cors(req, env)
+  if (!h['Access-Control-Allow-Origin']) return json({ error: 'Not allowed from this site' }, 403, h)
+  let form: FormData
+  try { form = await req.formData() } catch { return json({ error: 'Could not read the form' }, 400, h) }
+  if (!(await turnstileOk(clean(form.get('cf-turnstile-response'), 2048), req, env))) return json({ error: 'The spam check failed. Please try again.' }, 400, h)
+  return { form, ip: await ipHash(req, env), h }
+}
+
+async function submitWanted(req: Request, env: Env, ctx: ExecutionContext) {
+  const pf = await publicForm(req, env)
+  if (pf instanceof Response) return pf
+  const { form, ip, h } = pf
+  const bad = (error: string, status = 400) => json({ error }, status, h)
+  const cardId = clean(form.get('cardId'), 80)
+  const condition = (['any', 'raw', 'graded'] as const).find(c => c === clean(form.get('condition'), 10)) ?? 'any'
+  const graderRaw = condition === 'graded' ? clean(form.get('grader'), 20) : ''
+  const grader = graderRaw && graderRaw !== 'Any' ? graderRaw : ''
+  const minGrade = condition === 'graded' ? clean(form.get('minGrade'), 10) : ''
+  const priceRaw = clean(form.get('maxPrice'), 12).replace(',', '.')
+  const currency = clean(form.get('currency'), 3).toUpperCase() || 'EUR'
+  const note = cleanText(form.get('note'), 200)
+  const name = clean(form.get('name'), 40)
+  const email = clean(form.get('email'), 120).toLowerCase()
+  const phone = clean(form.get('phone'), 30)
+  const comments = cleanText(form.get('comments'), 1000)
+
+  if (!/^[\w.-]{1,80}$/.test(cardId)) return bad('Unknown card')
+  const cards = await cardList(env)
+  if (cards && !cards.has(cardId)) return bad('Unknown card')
+  if (grader && !GRADERS.includes(grader)) return bad('Please pick the grading company.')
+  if (minGrade && !/^[\w. +-]{1,10}$/.test(minGrade)) return bad('Please enter a grade like 9 or 10.')
+  const price = priceRaw ? Number(priceRaw) : null
+  if (price !== null && (!Number.isFinite(price) || price <= 0 || price > 10_000_000)) return bad('Please enter your budget as a number, or leave it empty.')
+  if (!CURRENCIES.includes(currency)) return bad('Unknown currency')
+  if (hasContact(note) || hasContact(name)) return bad('Please leave links, emails and phone numbers out of the public text. Put them in the private fields instead.')
+  if (name.length < 2) return bad('Please enter a name or nickname to show on the request.')
+  if (!EMAIL_RE.test(email)) return bad('Please enter a valid email address.')
+  if (phone && !/^[+\d][\d\s().-]{5,28}$/.test(phone)) return bad('Please enter a valid phone number, or leave it empty.')
+  if (form.get('consent') !== 'yes') return bad('Please accept the terms to post your request.')
+
+  const blocked = await env.DB.prepare(`SELECT 1 FROM blocked WHERE value IN (?, ?)`).bind(email, ip).first()
+  if (blocked) return bad('We can’t take requests from this address. Contact info@opgrails.com if you think this is a mistake.', 403)
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString()
+  const recent = await env.DB.prepare(`SELECT COUNT(*) AS n FROM wanted WHERE ip_hash = ? AND created_at > ?`).bind(ip, hourAgo).first<{ n: number }>()
+  if ((recent?.n ?? 0) >= SUBMITS_PER_HOUR) return bad('Too many requests in a short time. Please try again in an hour.', 429)
+  const open = await env.DB.prepare(`SELECT COUNT(*) AS n FROM wanted WHERE buyer_email = ? AND status IN ('unverified', 'pending', 'live')`).bind(email).first<{ n: number }>()
+  if ((open?.n ?? 0) >= OPEN_WANTED_PER_EMAIL) return bad(`You already have ${OPEN_WANTED_PER_EMAIL} open requests. Wait until one is found or ends, or contact info@opgrails.com.`, 429)
+
+  const id = randomId(8)
+  const token = randomId(24)
+  await env.DB.prepare(`INSERT INTO wanted (id, card_id, condition, grader, min_grade, max_price_cents, currency, note, buyer_name, buyer_email, buyer_phone, private_comments, status, confirm_token, ip_hash, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'unverified', ?, ?, ?)`)
+    .bind(id, cardId, condition, grader || null, minGrade || null, price === null ? null : Math.round(price * 100), currency, note || null, name, email, phone || null, comments || null, token, ip, now()).run()
+  const label = cards?.get(cardId)?.label ?? cardId
+  const link = `${new URL(req.url).origin}/api/confirm?token=${token}`
+  ctx.waitUntil(sendMail(env, email, 'Confirm your OPGrails card request',
+    `<p>Hi ${esc(name)},</p><p>Thanks for asking for <b>${esc(label)}</b> on OPGrails. Please confirm your email so we can review your request:</p><p><a href="${link}">Confirm my request</a></p><p>We check every request by hand and email you when it's live. If you didn't do this, ignore this email and the request is deleted in 2 days.</p><p>OPGrails</p>`))
+  return json({ ok: true }, 200, h)
+}
+
+async function submitOffer(req: Request, env: Env, ctx: ExecutionContext) {
+  const pf = await publicForm(req, env)
+  if (pf instanceof Response) return pf
+  const { form, ip, h } = pf
+  const bad = (error: string, status = 400) => json({ error }, status, h)
+  const wantedId = clean(form.get('wantedId'), 16)
+  const name = clean(form.get('name'), 60)
+  const email = clean(form.get('email'), 120).toLowerCase()
+  const phone = clean(form.get('phone'), 30)
+  const message = cleanText(form.get('message'), 1500)
+  const priceRaw = clean(form.get('price'), 12).replace(',', '.')
+
+  if (!/^[0-9a-f]{16}$/.test(wantedId)) return bad('Unknown request')
+  const w = await env.DB.prepare(`SELECT * FROM wanted WHERE id = ?`).bind(wantedId).first<WantedRow>()
+  if (!w || w.status !== 'live') return bad('This request is no longer open.', 404)
+  if (name.length < 2) return bad('Please enter your name.')
+  if (!EMAIL_RE.test(email)) return bad('Please enter a valid email address.')
+  if (phone && !/^[+\d][\d\s().-]{5,28}$/.test(phone)) return bad('Please enter a valid phone number, or leave it empty.')
+  if (message.length < 5) return bad('Please describe your copy in a few words.')
+  const price = priceRaw ? Number(priceRaw) : null
+  if (price !== null && (!Number.isFinite(price) || price <= 0 || price > 10_000_000)) return bad('Please enter your price as a number, or leave it empty.')
+
+  const blocked = await env.DB.prepare(`SELECT 1 FROM blocked WHERE value IN (?, ?)`).bind(email, ip).first()
+  if (blocked) return bad('We can’t take messages from this address. Contact info@opgrails.com if you think this is a mistake.', 403)
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString()
+  const recent = await env.DB.prepare(`SELECT COUNT(*) AS n FROM inquiries WHERE ip_hash = ? AND created_at > ?`).bind(ip, hourAgo).first<{ n: number }>()
+  if ((recent?.n ?? 0) >= QUOTES_PER_HOUR) return bad('Too many messages in a short time. Please try again in an hour.', 429)
+
+  const id = randomId(8)
+  await env.DB.prepare(`INSERT INTO inquiries (id, kind, wanted_id, buyer_name, buyer_email, buyer_phone, message, offer_cents, currency, status, ip_hash, created_at) VALUES (?, 'offer', ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)`)
+    .bind(id, wantedId, name, email, phone || null, message, price === null ? null : Math.round(price * 100), w.currency, ip, now()).run()
+  const card = (await cardList(env))?.get(w.card_id)
+  const label = card?.label ?? w.card_id
+  const origin = new URL(req.url).origin
+  ctx.waitUntil(sendMail(env, env.ALERT_EMAIL, `A seller has one: ${label}`,
+    `<p><b>${esc(name)}</b> (${esc(email)}${phone ? `, ${esc(phone)}` : ''}) has <b>${esc(label)}</b> for the request from ${esc(w.buyer_name)} (${esc(wantedCondition(w))}, ${esc(centsText(w.max_price_cents, w.currency, 'no budget given'))}).</p>
+<p>Their price: ${esc(centsText(price === null ? null : Math.round(price * 100), w.currency, '—'))}</p><p style="white-space:pre-wrap;background:#f6f7f9;padding:8px 10px">${esc(message)}</p>
+<p>Buyer: ${esc(w.buyer_name)} (${esc(w.buyer_email)}${w.buyer_phone ? `, ${esc(w.buyer_phone)}` : ''})</p>
+<p>Reply to this email to answer the seller. <a href="${origin}/admin/#quotes">Open the inbox</a></p>`, email))
+  ctx.waitUntil(sendMail(env, email, `We got your message about ${label}`,
+    `<p>Hi ${esc(name)},</p><p>Thanks for answering the request for <b>${esc(label)}</b>${card ? ` (<a href="${esc(card.url)}">see the card</a>)` : ''}. We'll pass it on to the buyer and get back to you, usually within a day or two.</p><p>Your message:</p><p style="white-space:pre-wrap">${esc(message)}</p><p>OPGrails</p>`, env.ALERT_EMAIL))
+  return json({ ok: true }, 200, h)
+}
+
+/**
+ * One inquiry with both sides resolved. For a quote the sender is the buyer and the seller comes from the listing;
+ * for an offer the sender is the seller and the buyer comes from the wanted request.
+ */
+const INQ_SELECT = `SELECT i.*, l.card_id AS l_card, l.photo_key, l.price_cents AS l_price, l.status AS listing_status, l.seller_name AS l_name, l.seller_email AS l_email, l.seller_phone AS l_phone,
+  l.condition AS l_condition, l.grader AS l_grader, l.grade AS l_grade, l.description AS l_desc,
+  w.card_id AS w_card, w.status AS wanted_status, w.max_price_cents AS w_price, w.condition AS w_condition, w.grader AS w_grader, w.min_grade AS w_min_grade, w.note AS w_note,
+  w.buyer_name AS w_name, w.buyer_email AS w_email, w.buyer_phone AS w_phone
+  FROM inquiries i LEFT JOIN listings l ON l.id = i.listing_id LEFT JOIN wanted w ON w.id = i.wanted_id`
+type Party = { name: string; email: string; phone: string | null }
+function sides(r: Record<string, unknown>) {
+  const sender: Party = { name: r.buyer_name as string, email: r.buyer_email as string, phone: r.buyer_phone as string | null }
+  const offer = r.kind === 'offer'
+  const other: Party = offer ? { name: r.w_name as string, email: r.w_email as string, phone: r.w_phone as string | null } : { name: r.l_name as string, email: r.l_email as string, phone: r.l_phone as string | null }
+  const buyer = offer ? other : sender, seller = offer ? sender : other
+  return {
+    id: r.id as string, kind: (offer ? 'offer' : 'quote') as 'offer' | 'quote', status: r.status as string, card_id: (offer ? r.w_card : r.l_card) as string,
+    message: r.message as string, offer_cents: r.offer_cents as number | null, currency: (r.currency as string | null) ?? 'EUR', admin_notes: r.admin_notes as string | null, created_at: r.created_at as string,
+    listing_id: r.listing_id as string | null, photo_key: r.photo_key as string | null, listing_status: r.listing_status as string | null,
+    wanted_id: r.wanted_id as string | null, wanted_status: r.wanted_status as string | null,
+    wanted_text: offer ? `${wantedCondition({ condition: r.w_condition as WantedRow['condition'], grader: r.w_grader as string | null, min_grade: r.w_min_grade as string | null })}, ${centsText(r.w_price as number | null, (r.currency as string) ?? 'EUR', 'no budget given')}` : null,
+    price_cents: (offer ? r.w_price : r.l_price) as number | null,
+    listing_text: offer ? null : `${r.l_condition === 'graded' ? `${r.l_grader} ${r.l_grade}` : 'Raw'}`, listing_desc: (offer ? null : r.l_desc) as string | null,
+    buyer_name: buyer.name, buyer_email: buyer.email, buyer_phone: buyer.phone, seller_name: seller.name, seller_email: seller.email, seller_phone: seller.phone,
+  }
+}
+type Sides = ReturnType<typeof sides>
+async function inquiry(env: Env, id: string): Promise<Sides | null> {
+  const r = await env.DB.prepare(`${INQ_SELECT} WHERE i.id = ?`).bind(id).first<Record<string, unknown>>()
+  return r ? sides(r) : null
+}
+
 interface MessageRow { id: number; inquiry_id: string; to_role: string; to_email: string; subject: string; body: string; created_at: string; reply_token: string | null }
 
 /** The private reply page behind the "Reply here" link in emails sent from the control panel. */
@@ -302,7 +483,7 @@ async function replyPage(req: Request, env: Env, ctx: ExecutionContext) {
   if (!/^[0-9a-f]{48}$/.test(token)) return gone()
   const m = await env.DB.prepare(`SELECT * FROM messages WHERE reply_token = ? AND direction = 'out'`).bind(token).first<MessageRow>()
   if (!m || m.created_at < addDays(now(), -REPLY_DAYS)) return gone()
-  const inq = await env.DB.prepare(`SELECT i.status, l.card_id FROM inquiries i JOIN listings l ON l.id = i.listing_id WHERE i.id = ?`).bind(m.inquiry_id).first<{ status: string; card_id: string }>()
+  const inq = await inquiry(env, m.inquiry_id)
   if (!inq) return gone()
   const label = (await cardList(env))?.get(inq.card_id)?.label ?? inq.card_id
   const quote = `<div style="background:#f6f7f9;border-left:3px solid #b8860b;padding:8px 12px;margin:12px 0;white-space:pre-wrap;font-size:14px">${esc(m.body)}</div>`
@@ -325,6 +506,228 @@ async function replyPage(req: Request, env: Env, ctx: ExecutionContext) {
   ctx.waitUntil(sendMail(env, env.ALERT_EMAIL, `Reply from the ${m.to_role}: ${label}`,
     `<p>The ${esc(m.to_role)} (${esc(m.to_email)}) replied about <b>${esc(label)}</b>:</p><p style="white-space:pre-wrap;background:#f6f7f9;padding:8px 10px">${esc(text)}</p><p><a href="${url.origin}/admin/#quotes">Open the quotes inbox</a></p>`, m.to_email))
   return page('Thanks, we got your reply', `<p>We'll get back to you soon.</p><p><a href="${esc(env.SITE_URL)}">Back to OPGrails</a></p>`)
+}
+
+// ---------- buyer–seller chat ----------
+
+type ChatSide = 'buyer' | 'seller'
+interface ChatRow {
+  id: string; inquiry_id: string; buyer_token: string; seller_token: string; status: 'open' | 'closed'; verified_by: string; created_at: string
+  closed_at: string | null; last_message_at: string | null; buyer_notified_at: string | null; seller_notified_at: string | null; admin_notified_at: string | null
+  buyer_seen_at: string | null; seller_seen_at: string | null
+}
+interface ChatMessage { id: number; chat_id: string; author: ChatSide | 'opgrails'; body: string; created_at: string }
+const chatLink = (origin: string, token: string) => `${origin}/chat?t=${token}`
+const otherSide = (s: ChatSide): ChatSide => s === 'buyer' ? 'seller' : 'buyer'
+
+/** "Mark as valid seller": opens the chat for a quote request or offer and emails each side its own link. */
+async function openChat(env: Env, origin: string, admin: string, q: Sides, note: string): Promise<ChatRow> {
+  const existing = await env.DB.prepare(`SELECT * FROM chats WHERE inquiry_id = ?`).bind(q.id).first<ChatRow>()
+  if (existing) return existing
+  const t = now()
+  const chat: ChatRow = {
+    id: randomId(8), inquiry_id: q.id, buyer_token: randomId(24), seller_token: randomId(24), status: 'open', verified_by: admin, created_at: t,
+    closed_at: null, last_message_at: t, buyer_notified_at: null, seller_notified_at: null, admin_notified_at: null, buyer_seen_at: null, seller_seen_at: null,
+  }
+  await env.DB.prepare(`INSERT INTO chats (id, inquiry_id, buyer_token, seller_token, status, verified_by, created_at, last_message_at) VALUES (?, ?, ?, ?, 'open', ?, ?, ?)`)
+    .bind(chat.id, q.id, chat.buyer_token, chat.seller_token, admin, t, t).run()
+  const welcome = note || 'OPGrails has checked this seller. You can now talk directly here: agree on the price, payment and how to hand over the card. Tip: meeting at a big event is the safest way.'
+  await env.DB.prepare(`INSERT INTO chat_messages (chat_id, author, body, created_at) VALUES (?, 'opgrails', ?, ?)`).bind(chat.id, welcome, t).run()
+  if (q.status === 'new') await env.DB.prepare(`UPDATE inquiries SET status = 'replied' WHERE id = ?`).bind(q.id).run()
+  const label = (await cardList(env))?.get(q.card_id)?.label ?? q.card_id
+  const mail = (side: ChatSide) => {
+    const name = side === 'buyer' ? q.buyer_name : q.seller_name
+    const other = side === 'buyer' ? `the seller, ${q.seller_name}` : `the buyer, ${q.buyer_name}`
+    return sendMail(env, side === 'buyer' ? q.buyer_email : q.seller_email, `Your chat about ${label} is open`,
+      `<p>Hi ${esc(name)},</p><p>OPGrails has checked the ${side === 'buyer' ? 'seller' : 'request'} for <b>${esc(label)}</b>, and you can now talk with ${esc(other)} directly in a private chat.</p>
+<p><a href="${chatLink(origin, side === 'buyer' ? chat.buyer_token : chat.seller_token)}" style="display:inline-block;background:#1f7a4d;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Open the chat</a></p>
+<p>This link is only for you: anyone with it can read and write in the chat, so please don't share it. We'll email you when there's a new message.</p>
+<p style="color:#5f6675;font-size:13px">OPGrails only puts buyers and sellers in touch and takes no fee or responsibility for the deal. Meeting in person at a big event is the safest way to buy or sell.</p><p>OPGrails</p>`)
+  }
+  const [b, se] = await Promise.all([mail('buyer'), mail('seller')])
+  await log(env, admin, 'valid seller, chat opened', q.id, { chat: chat.id, emailed: { buyer: b, seller: se } })
+  return chat
+}
+
+/** Emails whoever should hear about a new chat message: the other side(s) and OPGrails, each at most every 30 minutes. */
+async function chatAlerts(env: Env, origin: string, chat: ChatRow, q: Sides, author: ChatSide | 'opgrails', body: string) {
+  const t = now(), quiet = addDays(t, -CHAT_ALERT_MINUTES / 1440)
+  const label = (await cardList(env))?.get(q.card_id)?.label ?? q.card_id
+  const who = author === 'opgrails' ? 'OPGrails' : author === 'buyer' ? `the buyer (${q.buyer_name})` : `the seller (${q.seller_name})`
+  const snippet = `<p style="white-space:pre-wrap;background:#f6f7f9;padding:8px 10px;border-radius:6px">${esc(body.slice(0, 600))}${body.length > 600 ? '…' : ''}</p>`
+  const jobs: Promise<unknown>[] = []
+  for (const side of ['buyer', 'seller'] as const) {
+    if (side === author) continue
+    const email = side === 'buyer' ? q.buyer_email : q.seller_email
+    const last = chat[`${side}_notified_at`]
+    if (email === 'deleted' || (last && last > quiet)) continue
+    await env.DB.prepare(`UPDATE chats SET ${side}_notified_at = ? WHERE id = ?`).bind(t, chat.id).run()
+    jobs.push(sendMail(env, email, `New message about ${label}`, `<p>New message from ${esc(who)} about <b>${esc(label)}</b>:</p>${snippet}
+<p><a href="${chatLink(origin, side === 'buyer' ? chat.buyer_token : chat.seller_token)}">Open the chat to reply</a></p><p style="color:#5f6675;font-size:13px">We send at most one email every ${CHAT_ALERT_MINUTES} minutes per chat.</p>`))
+  }
+  if (author !== 'opgrails' && !(chat.admin_notified_at && chat.admin_notified_at > quiet)) {
+    await env.DB.prepare(`UPDATE chats SET admin_notified_at = ? WHERE id = ?`).bind(t, chat.id).run()
+    jobs.push(sendMail(env, env.ALERT_EMAIL, `Chat message from the ${author}: ${label}`, `<p>New chat message from ${esc(who)} about <b>${esc(label)}</b>:</p>${snippet}<p><a href="${origin}/admin/#quotes">Open the control panel</a></p>`))
+  }
+  await Promise.all(jobs)
+}
+
+/** Stores one chat message; returns an error message or null. */
+async function addChatMessage(env: Env, ctx: ExecutionContext, origin: string, chat: ChatRow, author: ChatSide | 'opgrails', raw: unknown): Promise<string | null> {
+  if (chat.status !== 'open') return 'This chat is closed.'
+  const body = String(raw ?? '').replace(/\r/g, '').replace(/\n{4,}/g, '\n\n\n').trim().slice(0, CHAT_MSG_MAX)
+  if (!body) return 'Please write a message.'
+  const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM chat_messages WHERE chat_id = ? AND created_at > ?`).bind(chat.id, addDays(now(), -1)).first<{ n: number }>()
+  if ((n?.n ?? 0) >= CHAT_PER_DAY) return 'This chat has had a lot of messages today. Please try again tomorrow.'
+  const t = now()
+  await env.DB.prepare(`INSERT INTO chat_messages (chat_id, author, body, created_at) VALUES (?, ?, ?, ?)`).bind(chat.id, author, body, t).run()
+  await env.DB.prepare(`UPDATE chats SET last_message_at = ? WHERE id = ?`).bind(t, chat.id).run()
+  const q = await inquiry(env, chat.inquiry_id)
+  if (q) ctx.waitUntil(chatAlerts(env, origin, chat, q, author, body))
+  return null
+}
+
+async function chatByToken(env: Env, token: string): Promise<{ chat: ChatRow; side: ChatSide } | null> {
+  if (!/^[0-9a-f]{48}$/.test(token)) return null
+  const chat = await env.DB.prepare(`SELECT * FROM chats WHERE buyer_token = ? OR seller_token = ?`).bind(token, token).first<ChatRow>()
+  return chat ? { chat, side: chat.buyer_token === token ? 'buyer' : 'seller' } : null
+}
+const chatHeaders = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY' }
+const publicMessages = (rows: ChatMessage[]) => rows.map(m => ({ id: m.id, author: m.author, body: m.body, at: m.created_at }))
+
+/** The chat page (/chat?t=...), its messages as JSON (/chat/api), and the listing photo (/chat/photo). */
+async function chatRoute(req: Request, env: Env, ctx: ExecutionContext, path: string) {
+  const url = new URL(req.url)
+  const form = req.method === 'POST' ? await req.formData().catch(() => null) : null
+  const token = String(form?.get('t') ?? url.searchParams.get('t') ?? '')
+  const found = await chatByToken(env, token)
+  if (!found) return page('Chat not found', `<p>This chat link is not valid or has been removed. Write to <a href="mailto:${esc(env.ALERT_EMAIL)}">${esc(env.ALERT_EMAIL)}</a> if you need help.</p>`, 404)
+  const { chat, side } = found
+  const q = await inquiry(env, chat.inquiry_id)
+  if (!q) return page('Chat not found', '<p>This chat is no longer available.</p>', 404)
+
+  if (path === '/chat/photo') {
+    if (!q.photo_key) return new Response('Not found', { status: 404 })
+    const obj = await env.PHOTOS.get(q.photo_key)
+    return obj ? new Response(obj.body, { headers: { 'Content-Type': obj.httpMetadata?.contentType ?? 'image/webp', ...chatHeaders, 'X-Content-Type-Options': 'nosniff' } }) : new Response('Not found', { status: 404 })
+  }
+  if (path === '/chat/api') {
+    if (req.method === 'POST') {
+      const err = await addChatMessage(env, ctx, url.origin, chat, side, form?.get('body'))
+      if (err) return json({ error: err }, 400, chatHeaders)
+    }
+    const after = Number(url.searchParams.get('after') ?? form?.get('after') ?? 0) || 0
+    const { results } = await env.DB.prepare(`SELECT * FROM chat_messages WHERE chat_id = ? AND id > ? ORDER BY id LIMIT 500`).bind(chat.id, after).all<ChatMessage>()
+    if (results.length) await env.DB.prepare(`UPDATE chats SET ${side}_seen_at = ? WHERE id = ?`).bind(now(), chat.id).run()
+    const fresh = await env.DB.prepare(`SELECT status FROM chats WHERE id = ?`).bind(chat.id).first<{ status: string }>()
+    return json({ messages: publicMessages(results), status: fresh?.status ?? chat.status }, 200, chatHeaders)
+  }
+  // Without JavaScript the form posts here and comes back to the page.
+  let error = ''
+  if (req.method === 'POST') {
+    error = (await addChatMessage(env, ctx, url.origin, chat, side, form?.get('body'))) ?? ''
+    if (!error) return new Response(null, { status: 303, headers: { Location: `/chat?t=${token}#end`, ...chatHeaders } })
+  }
+  await env.DB.prepare(`UPDATE chats SET ${side}_seen_at = ? WHERE id = ?`).bind(now(), chat.id).run()
+  const { results } = await env.DB.prepare(`SELECT * FROM chat_messages WHERE chat_id = ? ORDER BY id LIMIT 1000`).bind(chat.id).all<ChatMessage>()
+  const card = (await cardList(env))?.get(q.card_id)
+  return new Response(chatPage({ q, card, side, chat, token, messages: results, error }), { status: error ? 400 : 200, headers: { 'Content-Type': 'text/html; charset=utf-8', ...chatHeaders } })
+}
+
+function chatPage(o: { q: Sides; card: CardInfo | undefined; side: ChatSide; chat: ChatRow; token: string; messages: ChatMessage[]; error: string }) {
+  const { q, card, side, chat, token } = o
+  const label = card?.label ?? q.card_id
+  const me = side === 'buyer' ? q.buyer_name : q.seller_name
+  const them = side === 'buyer' ? q.seller_name : q.buyer_name
+  const money = (c: number | null) => centsText(c, q.currency, '')
+  const facts: [string, string][] = q.kind === 'quote'
+    ? [['Condition', q.listing_text ?? ''], ['Listed at', money(q.price_cents) || 'Price on request'], ...(q.offer_cents !== null ? [['Buyer offered', money(q.offer_cents)] as [string, string]] : [])]
+    : [['Wanted', q.wanted_text ?? ''], ...(q.offer_cents !== null ? [['Seller’s price', money(q.offer_cents)] as [string, string]] : [])]
+  const author = (a: string) => a === 'opgrails' ? 'OPGrails' : a === side ? 'You' : a === 'buyer' ? `${q.buyer_name} (buyer)` : `${q.seller_name} (seller)`
+  const bubble = (m: ChatMessage) => `<li class="m ${m.author === 'opgrails' ? 'sys' : m.author === side ? 'me' : 'them'}" data-id="${m.id}"><b>${esc(author(m.author))}</b><span>${esc(m.body)}</span><time datetime="${m.created_at}">${esc(new Date(m.created_at).toUTCString().slice(5, 22))} UTC</time></li>`
+  const closed = chat.status !== 'open'
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Chat: ${esc(label)} · OPGrails</title>
+<style>
+:root{--ink:#1d2330;--quiet:#5f6675;--line:#e2e4ea;--bg:#f6f7f9;--buyer:#2a62c9;--seller:#1f8a46;--gold:#b8860b}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0d2a4a;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px}header a{color:#fff;text-decoration:none;font-weight:700}header a span{color:#e8b43c}header small{margin-left:auto;color:#c9d3e0}
+.wrap{max-width:820px;margin:0 auto;padding:16px;display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;position:sticky;top:12px}
+.card .imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.card img{width:100%;border-radius:6px;background:var(--bg);border:1px solid var(--line)}.card .imgs img:only-child{grid-column:1/-1}
+.card h1{font-size:16px;margin:10px 0 6px}.card h1 a{color:inherit}.card dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:0;font-size:13.5px}.card dt{color:var(--quiet)}.card dd{margin:0}
+.card .desc{font-size:13px;color:var(--quiet);margin:8px 0 0;white-space:pre-wrap}
+.who{font-size:13px;margin:10px 0 0;display:grid;gap:4px}.who span{padding:3px 8px;border-radius:6px}.who .buyer{background:#f2f6fe;color:var(--buyer)}.who .seller{background:#f0f9f2;color:var(--seller)}
+.chat{background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:70vh}
+ol{list-style:none;margin:0;padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:auto;max-height:68vh}
+.m{max-width:85%;padding:8px 12px;border-radius:12px;display:grid;gap:2px;white-space:pre-wrap;word-break:break-word}.m b{font-size:12px}.m time{font-size:11px;color:var(--quiet)}
+.m.me{align-self:flex-end;background:${side === 'buyer' ? '#e3ecfc' : '#e0f3e6'}}.m.them{align-self:flex-start;background:${side === 'buyer' ? '#e0f3e6' : '#e3ecfc'}}
+.m.sys{align-self:center;background:#fff8e6;border:1px solid #f0d9a0;max-width:95%;font-size:14px}
+form{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;align-items:flex-end}textarea{flex:1;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;min-height:44px}
+button{font:inherit;font-weight:600;background:#1f7a4d;color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer}button[disabled]{opacity:.6}
+.err{color:#b3261e;margin:0 10px 8px;font-size:14px}.closed{padding:12px;text-align:center;color:var(--quiet);border-top:1px solid var(--line)}
+.tips{font-size:12.5px;color:var(--quiet);margin:10px 0 0}
+@media(max-width:700px){.wrap{grid-template-columns:1fr}.card{position:static;display:grid;grid-template-columns:90px 1fr;gap:10px}.card .imgs{grid-template-columns:1fr}.card .imgs img:nth-child(2){display:none}.card h1{margin-top:0}.chat{min-height:60vh}ol{max-height:60vh}}
+</style></head><body>
+<header><a href="https://opgrails.com/"><span>OP</span>Grails</a><small>Private chat · you are the ${side}</small></header>
+<div class="wrap">
+<aside class="card">
+  <div class="imgs">${q.photo_key ? `<img src="/chat/photo?t=${token}" alt="Seller’s photo">` : ''}${card?.image ? `<img src="${esc(card.image)}" alt="Official image" referrerpolicy="no-referrer">` : ''}</div>
+  <div>
+  <h1>${card ? `<a href="${esc(card.url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : esc(label)}</h1>
+  <dl>${facts.filter(f => f[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+  ${q.listing_desc ? `<p class="desc">${esc(q.listing_desc)}</p>` : ''}
+  <div class="who"><span class="buyer">Buyer: ${esc(q.buyer_name)}${side === 'buyer' ? ' (you)' : ''}</span><span class="seller">Seller: ${esc(q.seller_name)}${side === 'seller' ? ' (you)' : ''} · checked by OPGrails</span></div>
+  <p class="tips">Meet at a big event if you can, and check the card before paying. OPGrails takes no fee and no responsibility for the deal. <a href="https://opgrails.com/marketplace/" target="_blank" rel="noopener noreferrer">How it works</a></p>
+  </div>
+</aside>
+<section class="chat" aria-label="Chat with ${esc(them)}">
+  <ol id="log">${o.messages.map(bubble).join('')}</ol><span id="end"></span>
+  ${closed ? '<p class="closed">This chat has been closed by OPGrails. Write to info@opgrails.com if you need it reopened.</p>' : `
+  ${o.error ? `<p class="err" role="alert">${esc(o.error)}</p>` : '<p class="err" role="alert" hidden></p>'}
+  <form method="post" action="/chat" id="f"><input type="hidden" name="t" value="${token}">
+    <textarea name="body" rows="2" maxlength="${CHAT_MSG_MAX}" required placeholder="Write to ${esc(them)}…" aria-label="Message"></textarea><button>Send</button></form>`}
+</section>
+</div>
+<script>
+(() => {
+  const T = ${JSON.stringify(token)}, SIDE = ${JSON.stringify(side)}, NAMES = ${JSON.stringify({ buyer: q.buyer_name, seller: q.seller_name }).replace(/</g, '\\u003c')}
+  const log = document.getElementById('log'), f = document.getElementById('f'), err = document.querySelector('.err')
+  const last = () => Number(log.lastElementChild?.dataset.id || 0)
+  const who = a => a === 'opgrails' ? 'OPGrails' : a === SIDE ? 'You' : NAMES[a] + ' (' + a + ')'
+  const add = m => {
+    if (log.querySelector('[data-id="' + m.id + '"]')) return
+    const li = document.createElement('li'); li.className = 'm ' + (m.author === 'opgrails' ? 'sys' : m.author === SIDE ? 'me' : 'them'); li.dataset.id = m.id
+    const b = document.createElement('b'); b.textContent = who(m.author); const s = document.createElement('span'); s.textContent = m.body
+    const t = document.createElement('time'); t.textContent = new Date(m.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    li.append(b, s, t); log.append(li)
+  }
+  for (const t of log.querySelectorAll('time')) t.textContent = new Date(t.getAttribute('datetime')).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  const down = () => { log.scrollTop = log.scrollHeight }
+  down()
+  const sync = async (fd) => {
+    const r = await fetch('/chat/api?t=' + T + '&after=' + last(), fd ? { method: 'POST', body: fd } : {})
+    const out = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(out.error || 'Could not send. Please try again.')
+    const near = log.scrollHeight - log.scrollTop - log.clientHeight < 80
+    out.messages.forEach(add); if (fd || near) down()
+    if (out.status !== 'open' && f) location.reload()
+  }
+  setInterval(() => { if (!document.hidden) sync().catch(() => {}) }, 8000)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync().catch(() => {}) })
+  if (!f) return
+  const ta = f.querySelector('textarea'), btn = f.querySelector('button')
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) f.requestSubmit() })
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); if (!ta.value.trim()) return
+    btn.disabled = true; err.hidden = true
+    try { const fd = new FormData(); fd.set('body', ta.value); await sync(fd); ta.value = '' }
+    catch (x) { err.textContent = x.message; err.hidden = false }
+    btn.disabled = false; ta.focus()
+  })
+})()
+</script>
+</body></html>`
 }
 
 async function servePhoto(key: string, env: Env, admin: boolean) {
@@ -359,14 +762,30 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
   if (req.method === 'GET' && path === 'inquiries') {
     const status = url.searchParams.get('status') ?? 'open'
     const where = status === 'all' ? '' : status === 'open' ? `WHERE i.status IN ('new', 'replied')` : 'WHERE i.status = ?'
-    const stmt = env.DB.prepare(`SELECT i.*, l.card_id, l.photo_key, l.price_cents, l.currency, l.condition, l.grader, l.grade, l.status AS listing_status,
-      l.seller_name, l.seller_email, l.seller_phone FROM inquiries i JOIN listings l ON l.id = i.listing_id ${where} ORDER BY i.created_at DESC LIMIT 200`)
-    const { results } = await (status === 'all' || status === 'open' ? stmt : stmt.bind(status)).all()
-    const ids = results.map(r => (r as { id: string }).id)
+    const stmt = env.DB.prepare(`${INQ_SELECT} ${where} ORDER BY i.created_at DESC LIMIT 200`)
+    const results: (Sides & { messages?: unknown[] })[] = (await (status === 'all' || status === 'open' ? stmt : stmt.bind(status)).all<Record<string, unknown>>()).results.map(sides)
+    const ids = results.map(r => r.id)
     const msgs = ids.length ? (await env.DB.prepare(`SELECT id, inquiry_id, to_role, to_email, subject, body, admin_email, ok, created_at, direction FROM messages WHERE inquiry_id IN (${ids.map(() => '?').join(',')}) ORDER BY created_at`).bind(...ids).all()).results : []
-    for (const r of results as Record<string, unknown>[]) r.messages = msgs.filter(m => (m as { inquiry_id: string }).inquiry_id === r.id)
+    for (const r of results) r.messages = msgs.filter(m => (m as { inquiry_id: string }).inquiry_id === r.id)
+    const chats = ids.length ? (await env.DB.prepare(`SELECT * FROM chats WHERE inquiry_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all<ChatRow>()).results : []
+    const chatMsgs = chats.length ? (await env.DB.prepare(`SELECT * FROM chat_messages WHERE chat_id IN (${chats.map(() => '?').join(',')}) ORDER BY id`).bind(...chats.map(c => c.id)).all<ChatMessage>()).results : []
+    for (const r of results as (Sides & { chat?: unknown })[]) {
+      const c = chats.find(x => x.inquiry_id === r.id)
+      if (c) r.chat = { id: c.id, status: c.status, created_at: c.created_at, verified_by: c.verified_by, last_message_at: c.last_message_at, buyer_seen_at: c.buyer_seen_at, seller_seen_at: c.seller_seen_at,
+        buyer_link: chatLink(url.origin, c.buyer_token), seller_link: chatLink(url.origin, c.seller_token), messages: publicMessages(chatMsgs.filter(m => m.chat_id === c.id)) }
+    }
     const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM inquiries GROUP BY status`).all<{ status: string; n: number }>()
     return json({ inquiries: results, counts: Object.fromEntries(counts.results.map(r => [r.status, r.n])) })
+  }
+  if (req.method === 'GET' && path === 'wanted') {
+    const status = url.searchParams.get('status') ?? 'pending'
+    const where = status === 'all' ? '' : status === 'closed' ? `WHERE w.status IN ('found', 'expired', 'rejected', 'removed')` : 'WHERE w.status = ?'
+    const stmt = env.DB.prepare(`SELECT w.*, (SELECT COUNT(*) FROM inquiries i WHERE i.wanted_id = w.id) AS offers,
+      (SELECT COUNT(*) FROM listings l WHERE l.card_id = w.card_id AND l.status = 'live') AS live_listings
+      FROM wanted w ${where} ORDER BY ${status === 'pending' ? 'w.confirmed_at ASC' : 'w.created_at DESC'} LIMIT 200`)
+    const { results } = await (status === 'all' || status === 'closed' ? stmt : stmt.bind(status)).all()
+    const counts = await env.DB.prepare(`SELECT status, COUNT(*) AS n FROM wanted GROUP BY status`).all<{ status: string; n: number }>()
+    return json({ wanted: results, counts: Object.fromEntries(counts.results.map(r => [r.status, r.n])) })
   }
   if (req.method === 'GET' && path === 'log') {
     const { results } = await env.DB.prepare(`SELECT * FROM admin_log ORDER BY id DESC LIMIT 200`).all()
@@ -385,14 +804,38 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     return json({ ok: true })
   }
 
+  const v = path.match(/^inquiries\/([0-9a-f]{16})\/verify$/)
+  if (v) {
+    const q = await inquiry(env, v[1])
+    if (!q) return json({ error: 'Not found' }, 404)
+    if (q.buyer_email === 'deleted' || q.seller_email === 'deleted') return json({ error: 'The contact details of one side were deleted, so a chat can’t be opened.' }, 400)
+    if (q.status === 'spam') return json({ error: 'This request is marked as spam.' }, 400)
+    const chat = await openChat(env, url.origin, admin, q, String(body.note ?? '').replace(/\r/g, '').trim().slice(0, CHAT_MSG_MAX))
+    return json({ ok: true, chat: chat.id })
+  }
+  const cm = path.match(/^chats\/([0-9a-f]{16})\/(message|close|reopen)$/)
+  if (cm) {
+    const chat = await env.DB.prepare(`SELECT * FROM chats WHERE id = ?`).bind(cm[1]).first<ChatRow>()
+    if (!chat) return json({ error: 'Not found' }, 404)
+    if (cm[2] === 'message') {
+      const err = await addChatMessage(env, ctx, url.origin, chat, 'opgrails', body.body)
+      if (err) return json({ error: err }, 400)
+      await log(env, admin, 'chat message', chat.inquiry_id)
+    } else {
+      const open = cm[2] === 'reopen'
+      await env.DB.prepare(`UPDATE chats SET status = ?, closed_at = ? WHERE id = ?`).bind(open ? 'open' : 'closed', open ? null : now(), chat.id).run()
+      await log(env, admin, open ? 'chat reopened' : 'chat closed', chat.inquiry_id)
+    }
+    return json({ ok: true })
+  }
+
   const e = path.match(/^inquiries\/([0-9a-f]{16})\/email$/)
   if (e) {
     const to = body.to === 'seller' ? 'seller' : 'buyer'
     const subject = String(body.subject ?? '').replace(/\s+/g, ' ').trim().slice(0, 200)
     const text = String(body.body ?? '').replace(/\r/g, '').trim().slice(0, 5000)
     if (!subject || text.length < 2) return json({ error: 'Please write a subject and a message' }, 400)
-    const q = await env.DB.prepare(`SELECT i.*, l.seller_email, l.seller_name FROM inquiries i JOIN listings l ON l.id = i.listing_id WHERE i.id = ?`).bind(e[1])
-      .first<{ status: string; buyer_email: string; seller_email: string }>()
+    const q = await inquiry(env, e[1])
     if (!q) return json({ error: 'Request not found' }, 404)
     const address = to === 'seller' ? q.seller_email : q.buyer_email
     if (!EMAIL_RE.test(address)) return json({ error: 'That email address was deleted' }, 400)
@@ -405,8 +848,53 @@ async function adminApi(req: Request, env: Env, ctx: ExecutionContext, admin: st
     await env.DB.prepare(`INSERT INTO messages (inquiry_id, to_role, to_email, subject, body, admin_email, ok, created_at, direction, reply_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'out', ?)`)
       .bind(e[1], to, address, subject, text, admin, ok ? 1 : 0, now(), ok ? token : null).run()
     if (!ok) return json({ error: 'The mail service refused this email. Please try again in a minute.' }, 502)
-    if (to === 'buyer' && q.status === 'new') await env.DB.prepare(`UPDATE inquiries SET status = 'replied' WHERE id = ?`).bind(e[1]).run()
+    // Answering whoever wrote in moves a new request to replied.
+    if ((to === 'buyer') === (q.kind === 'quote') && q.status === 'new') await env.DB.prepare(`UPDATE inquiries SET status = 'replied' WHERE id = ?`).bind(e[1]).run()
     await log(env, admin, `email ${to}`, e[1], { subject })
+    return json({ ok: true })
+  }
+
+  const wm = path.match(/^wanted\/([0-9a-f]{16})\/(approve|reject|update)$/)
+  if (wm) {
+    const [, id, action] = wm
+    const w = await env.DB.prepare(`SELECT * FROM wanted WHERE id = ?`).bind(id).first<WantedRow>()
+    if (!w) return json({ error: 'Request not found' }, 404)
+    const card = (await cardList(env))?.get(w.card_id)
+    const label = card?.label ?? w.card_id
+    if (action === 'approve') {
+      if (!['pending', 'rejected', 'removed', 'expired', 'found'].includes(w.status)) return json({ error: `Can't approve a request that is ${w.status}` }, 400)
+      const t = now()
+      await env.DB.prepare(`UPDATE wanted SET status = 'live', approved_at = ?, expires_at = ?, reject_reason = NULL WHERE id = ?`).bind(t, addDays(t, Number(env.LISTING_DAYS) || 60), id).run()
+      await log(env, admin, 'approve wanted', id)
+      if (w.status === 'pending') ctx.waitUntil(sendMail(env, w.buyer_email, 'Your OPGrails card request is live',
+        `<p>Hi ${esc(w.buyer_name)},</p><p>Your request for <b>${esc(label)}</b> is now live${card ? ` on <a href="${esc(card.url)}">its card page</a>` : ''}. When a seller has one, we'll get in touch with you.</p><p>It stays up for ${Number(env.LISTING_DAYS) || 60} days. Reply to this email if you find the card elsewhere or want to change it.</p><p>OPGrails</p>`, env.ALERT_EMAIL))
+      return json({ ok: true })
+    }
+    if (action === 'reject') {
+      const reason = String(body.reason ?? '').trim().slice(0, 500)
+      if (!reason) return json({ error: 'Please give a reason' }, 400)
+      await env.DB.prepare(`UPDATE wanted SET status = 'rejected', reject_reason = ? WHERE id = ?`).bind(reason, id).run()
+      await log(env, admin, 'reject wanted', id, { reason })
+      if (body.notify !== false) ctx.waitUntil(sendMail(env, w.buyer_email, 'About your OPGrails card request',
+        `<p>Hi ${esc(w.buyer_name)},</p><p>We couldn't publish your request for <b>${esc(label)}</b>:</p><p>${esc(reason)}</p><p>You're welcome to post it again from the card's page. Reply to this email with any questions.</p><p>OPGrails</p>`, env.ALERT_EMAIL))
+      return json({ ok: true })
+    }
+    const sets: string[] = [], vals: unknown[] = [], changed: Record<string, unknown> = {}
+    const put = (col: string, v: unknown) => { sets.push(`${col} = ?`); vals.push(v); changed[col] = v }
+    if (typeof body.note === 'string') put('note', body.note.trim().slice(0, 200) || null)
+    if (typeof body.buyer_name === 'string') put('buyer_name', body.buyer_name.trim().slice(0, 40))
+    if (typeof body.admin_notes === 'string') put('admin_notes', body.admin_notes.slice(0, 2000))
+    if (body.max_price !== undefined) {
+      const p = body.max_price === null || body.max_price === '' ? null : Number(body.max_price)
+      if (p !== null && (!Number.isFinite(p) || p <= 0)) return json({ error: 'Bad price' }, 400)
+      put('max_price_cents', p === null ? null : Math.round(p * 100))
+    }
+    if (typeof body.currency === 'string') { if (!CURRENCIES.includes(body.currency)) return json({ error: 'Bad currency' }, 400); put('currency', body.currency) }
+    if (typeof body.status === 'string') { if (!WANTED_STATUSES.includes(body.status) || body.status === 'unverified') return json({ error: 'Bad status' }, 400); put('status', body.status) }
+    if (typeof body.extend_days === 'number' && body.extend_days > 0 && body.extend_days <= 365) put('expires_at', addDays(w.expires_at && w.expires_at > now() ? w.expires_at : now(), body.extend_days))
+    if (!sets.length) return json({ error: 'Nothing to change' }, 400)
+    await env.DB.prepare(`UPDATE wanted SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, id).run()
+    await log(env, admin, 'update wanted', id, changed)
     return json({ ok: true })
   }
 
@@ -484,7 +972,15 @@ async function cleanUp(env: Env) {
     WHERE status IN ('sold', 'expired', 'rejected', 'removed') AND seller_email != 'deleted' AND COALESCE(expires_at, created_at) < ?`).bind(addDays(t, -KEEP_DAYS)).run()
   await env.DB.prepare(`UPDATE inquiries SET buyer_email = 'deleted', buyer_phone = NULL, ip_hash = NULL
     WHERE buyer_email != 'deleted' AND created_at < ?`).bind(addDays(t, -KEEP_DAYS)).run()
+  await env.DB.prepare(`UPDATE wanted SET status = 'expired' WHERE status = 'live' AND expires_at < ?`).bind(t).run()
+  await env.DB.prepare(`DELETE FROM wanted WHERE status = 'unverified' AND created_at < ?`).bind(addDays(t, -2)).run()
+  await env.DB.prepare(`UPDATE wanted SET buyer_email = 'deleted', buyer_phone = NULL, private_comments = NULL, ip_hash = NULL, confirm_token = NULL
+    WHERE status IN ('found', 'expired', 'rejected', 'removed') AND buyer_email != 'deleted' AND COALESCE(expires_at, created_at) < ?`).bind(addDays(t, -KEEP_DAYS)).run()
   await env.DB.prepare(`UPDATE messages SET to_email = 'deleted' WHERE to_email != 'deleted' AND created_at < ?`).bind(addDays(t, -KEEP_DAYS)).run()
+  // Chats quiet for about 6 months: close them and delete the messages.
+  const old = addDays(t, -KEEP_DAYS)
+  await env.DB.prepare(`DELETE FROM chat_messages WHERE chat_id IN (SELECT id FROM chats WHERE COALESCE(last_message_at, created_at) < ?)`).bind(old).run()
+  await env.DB.prepare(`UPDATE chats SET status = 'closed', closed_at = COALESCE(closed_at, ?) WHERE status = 'open' AND COALESCE(last_message_at, created_at) < ?`).bind(t, old).run()
 }
 
 // ---------- router ----------
@@ -495,10 +991,15 @@ export default {
     const path = url.pathname
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors(req, env), 'Access-Control-Max-Age': '86400' } })
     try {
+      if (path === '/api/market' && req.method === 'GET') return await listAll(req, env)
       if (path === '/api/listings' && req.method === 'GET') return await listForCard(req, env)
       if (path === '/api/listings' && req.method === 'POST') return await submitListing(req, env, ctx)
       if (path === '/api/inquiries' && req.method === 'POST') return await submitInquiry(req, env, ctx)
+      if (path === '/api/wanted' && req.method === 'POST') return await submitWanted(req, env, ctx)
+      if (path === '/api/offers' && req.method === 'POST') return await submitOffer(req, env, ctx)
       if (path === '/reply' && (req.method === 'GET' || req.method === 'POST')) return await replyPage(req, env, ctx)
+      if ((path === '/chat' || path === '/chat/api') && (req.method === 'GET' || req.method === 'POST')) return await chatRoute(req, env, ctx, path)
+      if (path === '/chat/photo' && req.method === 'GET') return await chatRoute(req, env, ctx, path)
       if (path === '/api/confirm' && req.method === 'GET') return await confirmListing(req, env, ctx)
       if (path.startsWith('/photos/') && req.method === 'GET') return await servePhoto(path.slice(8), env, false)
       if (path === '/admin' || path.startsWith('/admin/')) {

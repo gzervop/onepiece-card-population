@@ -10,7 +10,7 @@ import { gradedFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
 import { shareImage, type ShareStat } from './lib/share-image'
-import { ForSale, useMarket } from './Market'
+import { BuyTab, MarketBadges, MarketMenu, SellTab, useMarket, useMarketCounts } from './Market'
 import { COLLECTION_PATH, WISHLIST_PATH, ListsContext, cardCode, readShared, shareHash, useLists, useListsState, type ListKind } from './lib/collection'
 
 const MIRROR = mirrored as Record<string, string>
@@ -278,6 +278,8 @@ function searchQuery(c: CardView): string {
   const num = /^(OP|ST|EB|PRB|P)\d*-\d+$/.test(c.cardNumber) ? c.cardNumber : ''
   return [num, c.name, c.name.toLowerCase().includes(tag) ? '' : tag].filter(Boolean).join(' ')
 }
+type DetailTab = 'info' | 'buy' | 'sell'
+
 /** Marketplace links: the exact product page when we have a confident match, otherwise a search. */
 const SHOPS: { name: string; url: (q: string, id: string) => { href: string; direct: boolean } }[] = [
   { name: 'eBay', url: q => ({ href: `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent('one piece ' + q)}`, direct: false }) },
@@ -300,9 +302,25 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
     return () => { window.removeEventListener('keydown', k); document.body.style.overflow = '' }
   }, [onClose])
   const market = useMarket(card.id)
-  const [tabFor, setTabFor] = useState<{ card: string; tab: 'info' | 'sale' }>({ card: card.id, tab: 'info' })
+  const [tabFor, setTabFor] = useState<{ card: string; tab: DetailTab }>(() => ({ card: card.id, tab: location.hash === '#for-sale' || location.hash === '#buy' ? 'buy' : location.hash === '#sell' || location.hash === '#wanted' ? 'sell' : 'info' }))
   const tab = market.visible && tabFor.card === card.id ? tabFor.tab : 'info'
-  const forSale = market.listings?.length ?? 0
+  const nSale = market.listings?.length ?? 0
+  const nWanted = market.wanted.length
+  const label = LABELS.get(card.id) ?? card.name
+  const tabBtn = (t: DetailTab, text: string, n = 0) => (
+    <button role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} data-umami-event={t === 'info' ? undefined : `${text} tab`} onClick={() => setTabFor({ card: card.id, tab: t })}>
+      {text}{n > 0 && <span className="d-tab-n">{n}</span>}
+    </button>
+  )
+  const shops = (
+            <section className="d-sec shops">
+              <h3>Find it on</h3>
+              <div className="shop-row">
+                {SHOPS.map(sh => { const l = sh.url(searchQuery(card), card.id); return <a key={sh.name} className={`shop${l.direct ? ' shop-direct' : ''}`} href={l.href} data-umami-event="Find it on" data-umami-event-store={sh.name} data-umami-event-card={LABELS.get(card.id) ?? card.id} target="_blank" rel="noreferrer noopener" title={l.direct ? 'Opens this exact card' : 'Opens a search'}>{sh.name}{l.direct ? ' · card page' : ''} ↗</a> })}
+              </div>
+              <p className="shop-q">{SHOPS.some(sh => sh.url('', card.id).direct) ? 'Buttons marked “card page” open this exact card; the others search' : 'Searches'} for “{searchQuery(card)}”. Listings vary; check the stamp and language before buying.</p>
+            </section>
+  )
   const counted = card.obtain.filter(o => o.copies !== null)
   const sorted = [...card.obtain].sort((x, y) => (y.copies ?? y.est?.mid ?? -1) - (x.copies ?? x.est?.mid ?? -1))
   const ways = card.obtain.length + (card.otherSources?.length ?? 0) + (card.boosterEstimate ? 1 : 0)
@@ -336,13 +354,11 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
           <div className="d-main">
             {market.visible && (
               <div className="d-tabs" role="tablist">
-                <button role="tab" aria-selected={tab === 'info'} className={tab === 'info' ? 'on' : ''} onClick={() => setTabFor({ card: card.id, tab: 'info' })}>Card info</button>
-                <button role="tab" aria-selected={tab === 'sale'} className={tab === 'sale' ? 'on' : ''} data-umami-event="For sale tab" onClick={() => setTabFor({ card: card.id, tab: 'sale' })}>
-                  For sale{forSale > 0 && <span className="d-tab-n">{forSale}</span>}
-                </button>
+                {tabBtn('info', 'Card info')}{tabBtn('buy', 'Buy', nSale)}{tabBtn('sell', 'Sell', nWanted)}
               </div>
             )}
-            {tab === 'sale' ? <ForSale cardId={card.id} cardLabel={LABELS.get(card.id) ?? card.name} listings={market.listings} open={market.open} /> : <>
+            {tab === 'buy' ? <BuyTab cardId={card.id} cardLabel={label} listings={market.listings} open={market.open}>{shops}</BuyTab>
+              : tab === 'sell' ? <SellTab cardId={card.id} cardLabel={label} wanted={market.wanted} open={market.open} /> : <>
             {card.description && <p className="d-desc">{card.description}</p>}
             {card.artist && <p className="d-artist">Illustrated by <b>{card.artist}</b></p>}
             {(() => { const hs = hubsForCard(card, HUBS); return hs.length > 0 && <p className="d-hubs">{hs.map(h => <a key={h.path} href={ROOT + h.path}>{hubLabel(h)}</a>)}</p> })()}
@@ -378,13 +394,7 @@ function Detail({ card, onClose, onPick }: { card: CardView; onClose: () => void
             {card.boosterEstimate
               ? <p className="est">Pulled at random from {card.boosterEstimate.set} booster packs. Bandai doesn’t publish print runs, so this is estimated from the PSA population: {card.boosterEstimate.graded.toLocaleString()} English copies graded, divided by the share of copies that usually get graded{card.boosterEstimate.basis ? `, ${card.boosterEstimate.basis}` : card.boosterEstimate.ownOdds ? '. This card looks rarer or more common than the other manga rares in its set, so it is estimated on its own' : ', averaged across the manga rares in the set'}. It is rough, not an official count.</p>
               : card.estimate && <p className="est">Estimates cover events whose number isn’t published, like Store Championships, side events and random packs. They are rough, not official counts.</p>}
-            <section className="d-sec shops">
-              <h3>Find it on</h3>
-              <div className="shop-row">
-                {SHOPS.map(sh => { const l = sh.url(searchQuery(card), card.id); return <a key={sh.name} className={`shop${l.direct ? ' shop-direct' : ''}`} href={l.href} data-umami-event="Find it on" data-umami-event-store={sh.name} data-umami-event-card={LABELS.get(card.id) ?? card.id} target="_blank" rel="noreferrer noopener" title={l.direct ? 'Opens this exact card' : 'Opens a search'}>{sh.name}{l.direct ? ' · card page' : ''} ↗</a> })}
-              </div>
-              <p className="shop-q">{SHOPS.some(sh => sh.url('', card.id).direct) ? 'Buttons marked “card page” open this exact card; the others search' : 'Searches'} for “{searchQuery(card)}”. Listings vary; check the stamp and language before buying.</p>
-            </section>
+            {!market.visible && shops}
             <section className="d-sec">
               <h3>How to get it</h3>
               <ul className="obtain">
@@ -668,6 +678,7 @@ function WishButton({ id, compact = false }: { id: string; compact?: boolean }) 
 }
 
 function CardTile({ c, f, onOpen }: { c: CardView; f: Filters; onOpen: (c: CardView) => void }) {
+  const counts = useMarketCounts()
   return (
     <>
     <a className="card" href={cardHref(c)} onClick={pickHandler(c, onOpen)}>
@@ -677,6 +688,7 @@ function CardTile({ c, f, onOpen }: { c: CardView; f: Filters; onOpen: (c: CardV
         <span className="name" title={c.name}>{c.name.split(/(?<=[.\-"])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)}</span>
         <span className="pop">{c.population === null && c.estimate ? <><b>≈{c.estimate.mid.toLocaleString()}</b> copies, estimate</> : <><b>{fmt(c.population)}{c.partial && c.population !== null ? '+' : ''}</b> {c.populationOverride ? (c.populationOverride.note.startsWith('Serial print run') ? 'copies, serial print run' : 'copies, set by hand') : c.population !== null && (c.population === 1 && !c.partial ? 'copy' : 'copies')}</>}</span>
         {c.printRun && <span className="pnote">of {c.printRun.toLocaleString()} printed</span>}
+        <MarketBadges n={counts?.get(c.id)} />
         {(() => { const g = gradedFor(c.id)[0]; return g && <span className="psa">{g.grader} 10: {(g.grades['10'] ?? 0).toLocaleString()} of {g.total.toLocaleString()} graded</span> })()}
         {c.estimate && c.population !== null && <span className="est">≈{c.estimate.mid.toLocaleString()} with estimates</span>}
         {narrowed(f) && (() => { const sp = selectionPopulation(c, f); return <span className="sel">{sp.est ? '≈' : ''}{fmt(sp.n)} in this selection{sp.est ? ' (estimate)' : ''}</span> })()}
@@ -700,6 +712,8 @@ function ArtGroupTile({ cards, f, onOpen }: { cards: CardView[]; f: Filters; onO
   const sel = narrowed(f) ? cards.map(c => selectionPopulation(c, f)) : []
   const selN = sel.some(x => x.n !== null) ? sel.reduce((n, x) => n + (x.n ?? 0), 0) : null
   const selEst = sel.some(x => x.est)
+  const counts = useMarketCounts()
+  const market = counts && cards.reduce((t, c) => { const n = counts.get(c.id); return n ? { sale: t.sale + n.sale, wanted: t.wanted + n.wanted } : t }, { sale: 0, wanted: 0 })
   return (
     <div className="card card-group">
       <a className="card-hit" href={cardHref(lead)} onClick={pickHandler(lead, onOpen)}>
@@ -709,6 +723,7 @@ function ArtGroupTile({ cards, f, onOpen }: { cards: CardView[]; f: Filters; onO
           <span className="name" title={lead.name}>{lead.name.split(/(?<=[.\-"])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)}</span>
           <span className="pop"><b>{approx && total !== null ? '≈' : ''}{fmt(total)}{plus ? '+' : ''}</b> {total !== null && (approx ? 'copies in all, estimate' : 'copies in all')}</span>
           {narrowed(f) && <span className="sel">{selEst ? '≈' : ''}{fmt(selN)} in this selection{selEst ? ' (estimate)' : ''}</span>}
+          <MarketBadges n={market ?? undefined} />
         </div>
       </a>
       <ul className="versions" aria-label={`Versions of ${lead.cardNumber} ${lead.name}`}>
@@ -1027,6 +1042,7 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
         </div>
         <nav className="col-crumbs tl-links">
           <a href={ROOT}>← All cards</a>
+          <MarketMenu className="tl-mm" />
           {mine && <a href={LIST_HREF[other]}>{other === 'wishlist' ? `♡ Wishlist (${l.wishlist.ids.size})` : `★ My collection (${l.collection.ids.size})`}</a>}
         </nav>
       </div>
@@ -1230,6 +1246,7 @@ export default function App() {
             <p className="lede">How many copies of each One Piece prize card were given out, counted from the official event pages.</p>
           </div>
           <nav className="head-lists" aria-label="My lists">
+            <MarketMenu className="head-col" />
             <a className="head-col" href={COLLECTION_HREF}>
               <span aria-hidden="true">★</span> My collection{lists.collection.ids.size > 0 && <b> {lists.collection.ids.size}</b>}
             </a>
@@ -1265,6 +1282,7 @@ export default function App() {
             </>
           ) : <span className="sb-gap" />}
           <nav className="sb-lists" aria-label="My lists">
+            <MarketMenu className="sb-mm" />
             <a href={COLLECTION_HREF} title="My collection" aria-current={page === 'collection' ? 'page' : undefined}><span aria-hidden="true">★</span><span className="sb-t"> My collection</span>{lists.collection.ids.size > 0 && <b>{lists.collection.ids.size}</b>}</a>
             <a href={WISHLIST_HREF} title="Wishlist" aria-current={page === 'wishlist' ? 'page' : undefined}><span aria-hidden="true">♡</span><span className="sb-t"> Wishlist</span>{lists.wishlist.ids.size > 0 && <b>{lists.wishlist.ids.size}</b>}</a>
           </nav>
