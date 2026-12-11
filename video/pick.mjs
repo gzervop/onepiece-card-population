@@ -113,12 +113,129 @@ export const stories = {
       '#onepiececardgame #onepiecetcg #optcg #onepiece #errorcard #misprint #psa #cardcollector #monkeydluffy',
     ].join('\n'),
   },
+  // Source: facts.ts (official Deck Limited Battles page) and the site's count for this card: 618 counted
+  // plus about 7 estimated from the 25-26 Finals prize walls, of a print run of 700 (December 2026).
+  'ST01-001_serial': {
+    hook: { top: 'The very first', big: 'SERIAL', bottom: 'card in English' },
+    stat: { num: '~625/700', unit: 'given out<br>so far', count: false },
+    fact: 'The first copies went to the Top 2 of the online Deck Limited Battles in October 2022. About 625 of the 700 are out, so roughly 75 are still to come.',
+    factSource: 'Official event pages · OPGrails count',
+    voice: {
+      hook: 'Okay, this is the very first serial card ever given out in English!',
+      card: 'Meet the S T 1 Luffy, numbered out of only seven hundred!',
+      fact: 'The first copies went to the top two of the Deck Limited Battles, back in October 2022. About six hundred and twenty five are out there now... so around seventy five are still missing!',
+    },
+    cta: {
+      text: 'When will they give out the remaining ~75?',
+      voice: 'So... when do you believe they are gonna give the remaining? Tell me in the comments!',
+    },
+    caption: [
+      'The very first serial card ever given out in English 🔢',
+      '',
+      'The ST01-001 Luffy is numbered out of 700. The first copies went to the Top 2 of the online Deck Limited Battles in October 2022. About 625 have been handed out so far, so roughly 75 are still to come.',
+      '',
+      'When do you believe they are gonna give the remaining? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #serialcard #tcg #cardcollector #monkeydluffy',
+    ].join('\n'),
+  },
+  // Source: the site's count. Treasure Cup May 2025 gave the Top 8 alt art at 6 online events listed on the
+  // official page (8 each = 48). Side-event Treasure Cups at Regionals aren't listed, so they aren't counted.
+  // The only lower Top 8 count (ST32-003 Mihawk, Dec 2026) is still being given out and will reach about 104.
+  'OP09-069_tc25': {
+    hook: { top: 'The rarest', big: 'TOP 8', bottom: 'prize card we count' },
+    stat: { num: '48', unit: 'copies<br>counted', count: false },
+    fact: 'It was given only at the six online Treasure Cups of May 2025, 8 copies each. That makes 48 counted copies, the fewest of any Top 8 card on the site.',
+    factSource: 'Official event page · OPGrails count',
+    voice: {
+      hook: 'Okay, this is the rarest Top 8 prize card we have ever counted!',
+      card: 'Meet Trafalgar Law, the Top 8 alt art from Treasure Cup May 2025!',
+      fact: 'Only six Treasure Cups gave it out, all online, eight copies each. That is just forty eight copies!',
+    },
+    cta: {
+      text: 'Do you own one?',
+      voice: 'So... do you own one, or are you still hunting for it? Tell me in the comments!',
+    },
+    caption: [
+      'The rarest Top 8 prize card we count: only 48 copies 🏆',
+      '',
+      'The OP09-069 Trafalgar Law Top 8 alt art was given only at the six online Treasure Cups of May 2025, 8 copies each. That makes 48 counted copies, the fewest of any Top 8 card on OPGrails.',
+      '',
+      'Do you own one, or are you still hunting for it? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #tcg #cardcollector #trafalgarlaw',
+    ].join('\n'),
+  },
+  // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
+  // The rarest final count is the OP09-069 Law (48); the Dec 2026 Mihawk shows 40 but is still being given out.
+  // Not tied to one card's own facts, so it has its own key; "card" is the card shown.
+  'top8-count': {
+    card: 'OP09-069_tc25',
+    hook: { top: 'There are', big: '21', bottom: 'Top 8 prize cards' },
+    stat: { num: '48', unit: 'copies:<br>the rarest', count: false },
+    fact: 'All 21 Top 8 alt arts together come to about 3,445 copies. The rarest is this OP09-069 Law from Treasure Cup May 2025: just 48 counted.',
+    factSource: 'OPGrails count, December 2026',
+    voice: {
+      hook: 'Okay! There are twenty one Top 8 prize cards in English... but which one is the rarest?',
+      card: 'It is this one! Trafalgar Law, from Treasure Cup May 2025!',
+      fact: 'All twenty one together come to about three thousand four hundred copies... and this Law has just forty eight!',
+    },
+    cta: {
+      text: 'Which Top 8 card do you own?',
+      voice: 'So... which Top 8 card do you have? Tell me in the comments!',
+    },
+    caption: [
+      '21 Top 8 prize cards... which one is the rarest? 🏆',
+      '',
+      'There are 21 Top 8 alt art prize cards in English so far, about 3,445 copies in total. The rarest is the OP09-069 Trafalgar Law from Treasure Cup May 2025: just 48 counted copies.',
+      '',
+      'Which Top 8 card do you own? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #tcg #cardcollector #trafalgarlaw',
+    ].join('\n'),
+  },
+  // Source: events.ts notes for the 2023 and 2024 World Finals (top 3 cards made in English, Japanese and
+  // Simplified Chinese; each player got their region's language) and facts.ts (CGC: an English gold
+  // OP05-119, never handed out at the event, sold for $315,600 at Alt on December 4, 2025).
+  'wf-languages': {
+    card: 'OP05-119_wf23-1st',
+    hook: { top: 'Printed in 3 languages', big: '1', bottom: 'handed out' },
+    stat: { num: '3', unit: 'languages<br>printed', count: false },
+    fact: 'Each World Final winner got only their own region\'s version. The other copies were never handed out... yet an English gold one sold for $315,600 in 2025.',
+    factSource: 'Official event page · CGC',
+    voice: {
+      hook: 'The World Final prize cards were printed in three languages... but only one was handed out!',
+      card: 'Like this gold O P 5 Luffy, from the 2023 World Final!',
+      fact: 'Each winner got their own region\'s version. The rest were never given out... yet an English one sold for over three hundred thousand dollars!',
+    },
+    cta: {
+      text: 'Who has the other copies?',
+      voice: 'So... who owns the other copies? Comment below!',
+    },
+    caption: [
+      'Printed in 3 languages. Only 1 handed out. So who has the rest? 🤔',
+      '',
+      'The top 3 prize cards of the 2023 and 2024 One Piece World Finals were made in English, Japanese and Simplified Chinese. Each player got the version for their own region, so the other copies were never handed out at the event. Yet an English gold OP05-119 Luffy sold for $315,600 in December 2025.',
+      '',
+      'Who do you think owns the other copies? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #worldfinal #tcg #cardcollector #monkeydluffy',
+    ].join('\n'),
+  },
 }
 
 /** The text shown in the video and posted with it. */
-export function videoText(c) {
+export function videoText(c, key = c.id) {
   const t = baseText(c)
-  const story = stories[c.id]
+  const story = stories[key]
   return story ? { ...t, ...story, story: true } : t
 }
 
@@ -241,7 +358,7 @@ export function voiceLines(t) {
     { id: 'hook', text: say.hook ?? speak(hook) },
     { id: 'card', text: say.card ?? speak(card) },
     { id: 'fact', text: say.fact ?? speak(t.fact) },
-    { id: 'cta', text: speak('So... how rare are your cards? Check at opgrails.com!') },
+    { id: 'cta', text: t.cta?.voice ?? speak('So... how rare are your cards? Check at opgrails.com!') },
   ]
 }
 
