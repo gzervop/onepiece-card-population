@@ -200,6 +200,36 @@ export const stories = {
       '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #tcg #cardcollector #trafalgarlaw',
     ].join('\n'),
   },
+  // Source: events.ts notes for the 2023 and 2024 World Finals (top 3 cards made in English, Japanese and
+  // Simplified Chinese; each player got their region's language) and facts.ts (CGC: an English gold
+  // OP05-119, never handed out at the event, sold for $315,600 at Alt on December 4, 2025).
+  'wf-languages': {
+    card: 'OP05-119_wf23-1st',
+    hook: { top: 'Printed in 3 languages', big: '1', bottom: 'handed out' },
+    stat: { num: '3', unit: 'languages<br>printed', count: false },
+    fact: 'Each World Final winner got only their own region\'s version. The other copies were never handed out... yet an English gold one sold for $315,600 in 2025.',
+    factSource: 'Official event page · CGC',
+    voice: {
+      hook: 'Okay, here is a weird one! The World Final prize cards were printed in three languages... but only one was given out!',
+      card: 'Meet the gold O P 5 Luffy, the first place prize of the 2023 World Final!',
+      fact: 'Each winner got the version for their own region. So the other copies were never handed out... and yet, an English gold one sold for over three hundred thousand dollars!',
+    },
+    cta: {
+      text: 'Who has the other copies?',
+      voice: 'So... who do you think owns the other copies? Tell me in the comments!',
+    },
+    caption: [
+      'Printed in 3 languages. Only 1 handed out. So who has the rest? 🤔',
+      '',
+      'The top 3 prize cards of the 2023 and 2024 One Piece World Finals were made in English, Japanese and Simplified Chinese. Each player got the version for their own region, so the other copies were never handed out at the event. Yet an English gold OP05-119 Luffy sold for $315,600 in December 2025.',
+      '',
+      'Who do you think owns the other copies? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #worldfinal #tcg #cardcollector #monkeydluffy',
+    ].join('\n'),
+  },
 }
 
 /** The text shown in the video and posted with it. */
