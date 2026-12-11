@@ -210,13 +210,13 @@ export const stories = {
     fact: 'Each World Final winner got only their own region\'s version. The other copies were never handed out... yet an English gold one sold for $315,600 in 2025.',
     factSource: 'Official event page · CGC',
     voice: {
-      hook: 'Okay, here is a weird one! The World Final prize cards were printed in three languages... but only one was given out!',
-      card: 'Meet the gold O P 5 Luffy, the first place prize of the 2023 World Final!',
-      fact: 'Each winner got the version for their own region. So the other copies were never handed out... and yet, an English gold one sold for over three hundred thousand dollars!',
+      hook: 'The World Final prize cards were printed in three languages... but only one was handed out!',
+      card: 'Like this gold O P 5 Luffy, from the 2023 World Final!',
+      fact: 'Each winner got their own region\'s version. The rest were never given out... yet an English one sold for over three hundred thousand dollars!',
     },
     cta: {
       text: 'Who has the other copies?',
-      voice: 'So... who do you think owns the other copies? Tell me in the comments!',
+      voice: 'So... who owns the other copies? Comment below!',
     },
     caption: [
       'Printed in 3 languages. Only 1 handed out. So who has the rest? 🤔',
