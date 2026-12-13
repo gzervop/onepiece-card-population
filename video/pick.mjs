@@ -173,6 +173,39 @@ export const stories = {
   // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
   // The rarest final count is the OP09-069 Law (48); the Dec 2026 Mihawk shows 40 but is still being given out.
   // Not tied to one card's own facts, so it has its own key; "card" is the card shown.
+  'zoro-vs-zoro': {
+    card: 'OP15-113_tc-aug26',
+    hook: { top: 'Same Zoro, same prize', big: '5X', bottom: 'the price?' },
+    versus: {
+      card: 'OP09-076_rs1-25',
+      left: { badge: 'Rarer', tag: 'Treasure Cup Aug 2026', copies: '292', price: '$1.5K' },
+      right: { badge: '5x the price', tag: 'Regionals 2025', copies: '688', price: '$8.5K' },
+    },
+    fact: 'More than twice the copies, yet about $7,000 more. Rarity is not everything.',
+    factSource: 'OPGrails counts; PriceCharting, recent PSA 10 eBay sales, Nov-Dec 2026',
+    voice: {
+      hook: 'Same Zoro, same Top 16 prize... but one costs five times more!',
+      card: 'This Treasure Cup Zoro? Only two hundred ninety two copies!',
+      fact: 'The Regionals Zoro has six hundred eighty eight, more than double! Yet PSA tens sell for about eight and a half thousand dollars. The rarer one? Around fifteen hundred!',
+    },
+    cta: {
+      text: 'Which one would you buy?',
+      voice: 'So... which one would you buy? Tell me in the comments!',
+    },
+    caption: [
+      'Same Zoro, same Top 16 prize... 5x the price? 🤔',
+      '',
+      'OP15-113 Zoro (Treasure Cup Aug 2026, Top 16): 292 copies given out. Recent PSA 10 sales: about $1,500.',
+      'OP09-076 Zoro (CS 25-26 Regionals, Top 16): 688 copies given out. Recent PSA 10 sales: about $8,500.',
+      '',
+      'Which one would you buy? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      'Prices: PriceCharting, eBay PSA 10 sales Nov-Dec 2026.',
+      '',
+      '#onepiececardgame #onepiecetcg #zoro #psa10 #tcgcollector #onepiece #opgrails',
+    ].join('\n'),
+  },
   'top8-count': {
     card: 'OP09-069_tc25',
     hook: { top: 'There are', big: '21', bottom: 'Top 8 prize cards' },
