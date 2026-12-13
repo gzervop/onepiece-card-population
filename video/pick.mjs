@@ -179,16 +179,16 @@ export const stories = {
     hook: { top: '2026 is almost over', big: '3', bottom: 'rarest Top 8, 16 & 64 cards' },
     items: [
       { card: 'OP13-016_tc-mar26', rank: 3, tier: 'Rarest Top 64', short: 'Top 64', name: 'Monkey.D.Garp', sub: 'OP13-016 · Treasure Cup March 2026', count: 576, atLeast: true, unit: 'copies<br>or more',
-        voice: 'Number three! The rarest Top 64: Garp, from Treasure Cup March. At least five hundred seventy six copies!' },
+        voice: 'Number three, the rarest Top 64: Garp! At least five hundred seventy six copies!' },
       { card: 'OP13-119_tc-mar26', rank: 2, tier: 'Rarest Top 16', short: 'Top 16', name: 'Portgas.D.Ace', sub: 'OP13-119 · Treasure Cup March 2026', count: 176, atLeast: true, unit: 'copies<br>or more',
-        voice: 'Number two! The rarest Top 16: Ace, from the same Treasure Cup. At least one hundred seventy six!' },
+        voice: 'Number two, the rarest Top 16: Ace! At least one hundred seventy six!' },
       { card: 'OP13-118_tc-mar26', rank: 1, tier: 'Rarest Top 8', short: 'Top 8', name: 'Monkey.D.Luffy', sub: 'OP13-118 · Treasure Cup March 2026', count: 72, unit: 'copies<br>given out',
-        voice: 'And number one... the rarest Top 8: Luffy! Only seventy two copies!' },
+        voice: 'And number one, the rarest Top 8: Luffy! Only seventy two copies!' },
     ],
     end: { note: 'All 3 from Treasure Cup March 2026: only 7 events', text: 'Did you get any of them?' },
     voice: {
-      hook: 'Twenty twenty six is almost over... so here are its rarest prize cards!',
-      cta: 'All three come from one Treasure Cup! Did you get any of them? Tell me in the comments!',
+      hook: 'Twenty twenty six is almost over! Here are its rarest prize cards!',
+      cta: 'All three from one Treasure Cup! Did you get any of them?',
     },
     caption: [
       '2026 is almost over... here are its rarest prize cards 🏆',
