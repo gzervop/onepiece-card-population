@@ -173,6 +173,39 @@ export const stories = {
   // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
   // The rarest final count is the OP09-069 Law (48); the Dec 2026 Mihawk shows 40 but is still being given out.
   // Not tied to one card's own facts, so it has its own key; "card" is the card shown.
+  'rarest-2026': {
+    card: 'OP13-118_tc-mar26',
+    countdown: true,
+    hook: { top: '2026 is almost over', big: '3', bottom: 'rarest Top 8, 16 & 64 cards' },
+    items: [
+      { card: 'OP13-016_tc-mar26', rank: 3, tier: 'Rarest Top 64', short: 'Top 64', name: 'Monkey.D.Garp', sub: 'OP13-016 · Treasure Cup March 2026', count: 576, atLeast: true, unit: 'copies<br>or more',
+        voice: 'Number three! The rarest Top 64: Garp, from Treasure Cup March. At least five hundred seventy six copies!' },
+      { card: 'OP13-119_tc-mar26', rank: 2, tier: 'Rarest Top 16', short: 'Top 16', name: 'Portgas.D.Ace', sub: 'OP13-119 · Treasure Cup March 2026', count: 176, atLeast: true, unit: 'copies<br>or more',
+        voice: 'Number two! The rarest Top 16: Ace, from the same Treasure Cup. At least one hundred seventy six!' },
+      { card: 'OP13-118_tc-mar26', rank: 1, tier: 'Rarest Top 8', short: 'Top 8', name: 'Monkey.D.Luffy', sub: 'OP13-118 · Treasure Cup March 2026', count: 72, unit: 'copies<br>given out',
+        voice: 'And number one... the rarest Top 8: Luffy! Only seventy two copies!' },
+    ],
+    end: { note: 'All 3 from Treasure Cup March 2026: only 7 events', text: 'Did you get any of them?' },
+    voice: {
+      hook: 'Twenty twenty six is almost over... so here are its rarest prize cards!',
+      cta: 'All three come from one Treasure Cup! Did you get any of them? Tell me in the comments!',
+    },
+    caption: [
+      '2026 is almost over... here are its rarest prize cards 🏆',
+      '',
+      '#3 Rarest Top 64: OP13-016 Monkey.D.Garp, 576+ copies',
+      '#2 Rarest Top 16: OP13-119 Portgas.D.Ace, 176+ copies',
+      '#1 Rarest Top 8: OP13-118 Monkey.D.Luffy, only 72 copies',
+      '',
+      'All three come from Treasure Cup March 2026, which had only 7 events (plus the Red Bull Double DON!! Finals).',
+      '',
+      'Did you get any of them? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #luffy #ace #garp #tcgcollector #opgrails',
+    ].join('\n'),
+  },
   'zoro-vs-zoro': {
     card: 'OP15-113_tc-aug26',
     hook: { top: 'Same Zoro, same prize', big: '5X', bottom: 'the price?' },

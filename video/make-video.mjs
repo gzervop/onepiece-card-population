@@ -15,6 +15,7 @@ import { spawn, execFileSync } from 'node:child_process'
 import { chromium } from 'playwright'
 import { pickCard, videoText, pool, introText, voiceLines, introLines, stories } from './pick.mjs'
 import { introPage, introTimes } from './intro.mjs'
+import { countdownPage, countdownTimes } from './countdown.mjs'
 import { FONTS, WHEEL, esc, W, H } from './shared.mjs'
 
 const here = import.meta.dirname
@@ -230,6 +231,30 @@ async function render(browser, date, card, dir) {
   return t
 }
 
+/** A countdown story: several cards one after another, then all of them with a question. */
+async function renderCountdown(browser, date, t, dir) {
+  const { cards } = pool(date)
+  const imgs = []
+  for (const x of t.items) {
+    const c = cards.find(c => c.id === x.card)
+    if (!c) throw new Error(`no card ${x.card}`)
+    imgs.push(await cardImage(c.imageUrl).catch(e => { if (args.placeholder) return cardImage('owner/csw1-01.webp'); throw e }))
+  }
+  const tab = await browser.newPage({ viewport: { width: W, height: H } })
+  mkdirSync(dir, { recursive: true })
+  const lines = [{ id: 'hook', text: t.voice.hook }, ...t.items.map((x, i) => ({ id: 'item' + i, text: x.voice })), { id: 'cta', text: t.voice.cta }]
+  const v = speakLines(lines, dir)
+  const { S, at, D } = countdownTimes(v.lengths, t.items.length)
+  await tab.setContent(countdownPage(t, imgs, S), { waitUntil: 'load' })
+  await film(tab, D, dir, S.E + 1.5, { clips: clipsFor(v, at) })
+  writeFileSync(join(dir, 'voice-over.txt'), lines.map(l => l.text).join('\n') + '\n')
+  await tab.close()
+  writeFileSync(join(dir, 'caption.txt'), t.caption + '\n')
+  const { caption, ...info } = t
+  writeFileSync(join(dir, 'info.json'), JSON.stringify({ date, ...info }, null, 2) + '\n')
+  return t
+}
+
 async function renderIntro(browser, dir) {
   const t = await introText()
   const imgs = []
@@ -266,7 +291,7 @@ try {
       if (voice) { const [name, speed] = voice.split('@'); process.env.VOICE = name; if (speed) process.env.VOICE_SPEED = speed; else delete process.env.VOICE_SPEED }
       const dir = join(outRoot, (args.story ? `${date}-${args.story}` : args.card ? `${date}-${card.id}` : date) + (voice ? `-${voice.replace(/[^\w.]+/g, '_')}` : ''))
       if (existsSync(join(dir, 'video.mp4')) && !args.force) { console.log(date, 'already made'); continue }
-      const t = await render(browser, date, card, dir)
+      const t = stories[args.story]?.countdown ? await renderCountdown(browser, date, stories[args.story], dir) : await render(browser, date, card, dir)
       made.push(dir)
       console.log(`${date}  ${card.id}  "${t.hook.top} ${t.hook.big} ${t.hook.bottom}"  ->  ${dir}`)
     }
