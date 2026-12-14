@@ -30,6 +30,7 @@ export type Variant =
   | 'Manga rare'
   | 'Gold SP'
   | 'Silver SP'
+  | 'SP'
   | 'Crew parallel'
 
 export type Category = 'Leader' | 'Character' | 'Event' | 'Stage'
@@ -67,7 +68,11 @@ export interface Printing {
    * Booster pack cards (manga rares): Bandai doesn't publish print runs, so the population is an
    * estimate from the PSA population (graded copies / assumed share that gets graded). See manga.ts.
    */
-  boosterEstimate?: { mid: number; low: number; high: number; set: string; graded: number; ownOdds?: boolean
+  boosterEstimate?: { mid: number; low: number; high: number; set: string
+    /** English PSA graded copies when read; left out when there are too few to go by. */
+    graded?: number; ownOdds?: boolean
+    /** Young sets: months since the English release, and how much the PSA count is scaled up to where it should end up. */
+    growth?: { months: number; factor: number }
     /** How the number was reached when it isn't the usual set average, e.g. "averaged across the gold and silver versions". */
     basis?: string }
 }
