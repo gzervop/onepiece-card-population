@@ -173,6 +173,39 @@ export const stories = {
   // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
   // The rarest final count is the OP09-069 Law (48); the Dec 2026 Mihawk shows 40 but is still being given out.
   // Not tied to one card's own facts, so it has its own key; "card" is the card shown.
+  'rarest-2025': {
+    card: 'OP09-069_tc25',
+    countdown: true,
+    hook: { top: 'Looking back at 2025', big: '3', bottom: 'rarest Top 8, 16 & 64 cards' },
+    items: [
+      { card: 'EB01-048_tc25', rank: 3, tier: 'Rarest Top 64', short: 'Top 64', name: 'Laboon', sub: 'EB01-048 · Treasure Cup May 2025', count: 384, atLeast: true, unit: 'copies<br>or more',
+        voice: 'Number three, the rarest Top 64: Laboon! At least three hundred eighty four copies!' },
+      { card: 'OP08-067_tc25', rank: 2, tier: 'Rarest Top 16', short: 'Top 16', name: 'Charlotte Pudding', sub: 'OP08-067 · Treasure Cup May 2025', count: 96, unit: 'copies<br>given out',
+        voice: 'Number two, the rarest Top 16: Pudding! Only ninety six!' },
+      { card: 'OP09-069_tc25', rank: 1, tier: 'Rarest Top 8', short: 'Top 8', name: 'Trafalgar Law', sub: 'OP09-069 · Treasure Cup May 2025', count: 48, unit: 'copies<br>given out',
+        voice: 'And number one, the rarest Top 8: Law! Only forty eight copies!' },
+    ],
+    end: { note: 'All 3 from Treasure Cup May 2025: only 6 online events', text: 'Did you get any of them?' },
+    voice: {
+      hook: 'Let us look back at twenty twenty five! Here are its rarest prize cards!',
+      cta: 'All three from one online Treasure Cup! Did you get any of them?',
+    },
+    caption: [
+      'Looking back at 2025... here are its rarest prize cards 🏆',
+      '',
+      '#3 Rarest Top 64: EB01-048 Laboon, 384+ copies',
+      '#2 Rarest Top 16: OP08-067 Charlotte Pudding, only 96 copies',
+      '#1 Rarest Top 8: OP09-069 Trafalgar Law, only 48 copies',
+      '',
+      'All three come from Treasure Cup May 2025, which had only 6 online events.',
+      '',
+      'Did you get any of them? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #law #trafalgarlaw #pudding #laboon #tcgcollector #opgrails',
+    ].join('\n'),
+  },
   'rarest-2026': {
     card: 'OP13-118_tc-mar26',
     countdown: true,
