@@ -235,10 +235,15 @@ async function render(browser, date, card, dir) {
 async function renderCountdown(browser, date, t, dir) {
   const { cards } = pool(date)
   const imgs = []
+  // An item can show two cards (a tie): card and pair.
   for (const x of t.items) {
-    const c = cards.find(c => c.id === x.card)
-    if (!c) throw new Error(`no card ${x.card}`)
-    imgs.push(await cardImage(c.imageUrl).catch(e => { if (args.placeholder) return cardImage('owner/csw1-01.webp'); throw e }))
+    const set = []
+    for (const id of [x.card, x.pair].filter(Boolean)) {
+      const c = cards.find(c => c.id === id)
+      if (!c) throw new Error(`no card ${id}`)
+      set.push(await cardImage(c.imageUrl).catch(e => { if (args.placeholder) return cardImage('owner/csw1-01.webp'); throw e }))
+    }
+    imgs.push(set)
   }
   const tab = await browser.newPage({ viewport: { width: W, height: H } })
   mkdirSync(dir, { recursive: true })

@@ -5,10 +5,10 @@ import { FONTS, WHEEL, esc, W, H } from './shared.mjs'
 export function countdownPage(t, imgs, S) {
   const items = t.items.map((x, i) => `<div class="item" id="it${i}">
   <div class="rank"><b>#${x.rank}</b><span>${esc(x.tier)}</span></div>
-  <div class="cw"><img id="im${i}" src="${imgs[i]}"><div class="shine"><i id="sh${i}"></i></div></div>
+  <div class="cws">${imgs[i].map((src, j) => `<div class="cw"><img class="im${i}" src="${src}"><div class="shine"><i class="sh${i}"></i></div></div>`).join('')}</div>
   <div class="name">${esc(x.name)}</div><div class="sub">${esc(x.sub)}</div>
   <div class="pop"><div class="num" id="n${i}">0</div><div class="unit">${x.unit}</div></div></div>`).join('')
-  const row = t.items.map((x, i) => `<div class="rc" id="rc${i}"><img src="${imgs[i]}"><b>#${x.rank}</b><div class="rt">${esc(x.short)}</div><div class="rn">${esc(x.count.toLocaleString('en-US'))}${x.atLeast ? '+' : ''}</div></div>`).join('')
+  const row = t.items.map((x, i) => `<div class="rc${imgs[i].length > 1 ? ' two' : ''}" id="rc${i}"><div class="ri">${imgs[i].map(src => `<img src="${src}">`).join('')}</div><b>#${x.rank}</b><div class="rt">${esc(x.short)}</div><div class="rn">${esc(x.count.toLocaleString('en-US'))}${x.atLeast ? '+' : ''}</div></div>`).join('')
   return `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
 *{box-sizing:border-box;margin:0}
 html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#efe6d2;font-family:Inter,sans-serif}
@@ -26,7 +26,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 .rank{display:flex;align-items:center;gap:24px;margin-bottom:34px}
 .rank b{font:400 120px/1 Anton,sans-serif;color:#e8b43c}
 .rank span{font:800 46px/1.1 Inter,sans-serif;text-transform:uppercase;background:#ff5a4e;color:#fff;padding:16px 28px;border-radius:40px}
-.cw{position:relative}
+.cws{display:flex;gap:36px}.cw{position:relative}
 .cw img{display:block;border-radius:24px;box-shadow:0 0 0 4px rgba(232,180,60,.85),0 30px 90px rgba(0,0,0,.65),0 0 140px rgba(232,180,60,.3)}
 .shine{position:absolute;inset:0;border-radius:24px;overflow:hidden}
 .shine i{position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:rotate(18deg)}
@@ -37,6 +37,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 .pop .unit{font:800 40px/1.15 Inter,sans-serif;text-transform:uppercase;text-align:left}
 .row{position:absolute;left:40px;right:40px;top:270px;display:flex;justify-content:center;gap:34px}
 .rc{width:310px;text-align:center;position:relative}
+.ri{display:flex;justify-content:center;align-items:center;height:441px}.rc.two .ri img{width:200px;margin:0 -12px}.rc.two .ri img:first-child{transform:rotate(-5deg)}.rc.two .ri img:last-child{transform:rotate(5deg) translateY(10px)}
 .rc img{display:block;width:310px;border-radius:16px;box-shadow:0 0 0 3px rgba(232,180,60,.85),0 20px 60px rgba(0,0,0,.6)}
 .rc b{position:absolute;top:-28px;left:50%;transform:translateX(-50%);font:400 60px/1 Anton,sans-serif;color:#0b1724;background:#e8b43c;padding:6px 20px;border-radius:14px}
 .rc .rt{font:800 32px/1.2 Inter,sans-serif;text-transform:uppercase;margin-top:22px;color:#a9b4c2}
@@ -63,8 +64,8 @@ const track = (id, keys) => anims.push(document.getElementById(id).animate(
   keys.map(([t, k, e]) => ({ ...k, offset: t / D, easing: e ?? 'cubic-bezier(.2,.8,.2,1)' })), { duration: D * 1000, fill: 'both' }))
 const low = y => ({ opacity: 0, transform: 'translateY(' + y + 'px)' }), show = { opacity: 1, transform: 'none' }, off = { opacity: 0 }, on = { opacity: 1 }
 for (let i = 0; i < COUNTS.length; i++) {
-  const img = document.getElementById('im' + i), fit = Math.min(600 / img.naturalWidth, 840 / img.naturalHeight)
-  img.style.width = img.naturalWidth * fit + 'px'; img.style.height = img.naturalHeight * fit + 'px'
+  const ims = [...document.querySelectorAll('.im' + i)], bw = ims.length > 1 ? 440 : 600, bh = ims.length > 1 ? 616 : 840
+  for (const img of ims) { const fit = Math.min(bw / img.naturalWidth, bh / img.naturalHeight); img.style.width = img.naturalWidth * fit + 'px'; img.style.height = img.naturalHeight * fit + 'px' }
 }
 
 track('rays', [[0, { opacity: .1, transform: 'rotate(0deg)' }, 'linear'], [D, { opacity: .16, transform: 'rotate(' + D * 2.6 + 'deg)' }]])
@@ -77,7 +78,7 @@ COUNTS.forEach((_, i) => {
   const at = (x, r, s = 1) => ({ transform: 'translateX(' + x + 'px) rotate(' + r + 'deg) scale(' + s + ')' })
   track('it' + i, [[0, { ...at(1200, 10), opacity: 0 }], [a - 0.05, { ...at(1200, 10), opacity: 0 }], [a + 0.5, { ...at(-20, -1.5), opacity: 1 }], [a + 0.8, { ...at(0, 0), opacity: 1 }],
     [b - 0.25, { ...at(0, 0, 1.02), opacity: 1 }, 'ease-in'], [b + 0.2, { ...at(-1200, -10), opacity: 0 }], [D, { ...at(-1200, -10), opacity: 0 }]])
-  track('sh' + i, [[0, { left: '-60%' }], [a + 0.9, { left: '-60%' }, 'ease-in-out'], [a + 1.8, { left: '130%' }], [D, { left: '130%' }]])
+  document.querySelectorAll('.sh' + i).forEach((el, j) => { el.id = 'sh' + i + '_' + j; track(el.id, [[0, { left: '-60%' }], [a + 0.9, { left: '-60%' }, 'ease-in-out'], [a + 1.8, { left: '130%' }], [D, { left: '130%' }]]) })
 })
 // The end screen: all of them in a row, then the question.
 COUNTS.forEach((_, i) => track('rc' + i, [[0, low(80)], [E + i * 0.15, low(80)], [E + 0.5 + i * 0.15, show], [D, show]]))

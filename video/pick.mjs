@@ -173,6 +173,39 @@ export const stories = {
   // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
   // The rarest final count is the OP09-069 Law (48); the Dec 2026 Mihawk shows 40 but is still being given out.
   // Not tied to one card's own facts, so it has its own key; "card" is the card shown.
+  'rarest-2024': {
+    card: 'OP01-094_tc24',
+    countdown: true,
+    hook: { top: 'Throwback to 2024', big: '3', bottom: 'rarest Top 8, 16 & 64 cards' },
+    items: [
+      { card: 'OP02-098_tc24', rank: 3, tier: 'Rarest Top 64', short: 'Top 64', name: 'Koby', sub: 'OP02-098 · Treasure Cup February 2024', count: 512, atLeast: true, unit: 'copies<br>or more',
+        voice: 'Number three, the rarest Top 64: Koby, from Treasure Cup February! At least five hundred twelve copies!' },
+      { card: 'ST06-012_tc24', rank: 2, tier: 'Rarest Top 16', short: 'Top 16', name: 'Monkey.D.Garp', sub: 'ST06-012 · Treasure Cup February 2024', count: 128, unit: 'copies<br>given out',
+        voice: 'Number two, the rarest Top 16: Garp, same Treasure Cup! Only one hundred twenty eight!' },
+      { card: 'OP01-094_tc24', pair: 'OP01-070_tc24', rank: 1, tier: 'Rarest Top 8: a tie!', short: 'Top 8', name: 'Kaido & Mihawk', sub: 'Treasure Cups May and August 2024', count: 88, unit: 'copies<br>each',
+        voice: 'And number one, the rarest Top 8 is a tie: Kaido and Mihawk! Only eighty eight copies each!' },
+    ],
+    end: { note: 'Treasure Cup February 2024 had only 8 online events', text: 'Which one is your favourite?' },
+    voice: {
+      hook: 'Throwback to twenty twenty four! Here are its rarest prize cards!',
+      cta: 'Which one is your favourite? Tell me in the comments!',
+    },
+    caption: [
+      'Throwback to 2024... here are its rarest prize cards 🏆',
+      '',
+      '#3 Rarest Top 64: OP02-098 Koby, 512+ copies (Treasure Cup February 2024)',
+      '#2 Rarest Top 16: ST06-012 Monkey.D.Garp, only 128 copies (Treasure Cup February 2024)',
+      '#1 Rarest Top 8, a tie: OP01-094 Kaido (Treasure Cup May 2024) and OP01-070 Dracule Mihawk (Treasure Cup August 2024), only 88 copies each',
+      '',
+      'Koby and Garp both come from Treasure Cup February 2024, which had only 8 online events.',
+      '',
+      'Which one is your favourite? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #kaido #mihawk #garp #koby #tcgcollector #opgrails',
+    ].join('\n'),
+  },
   'rarest-2025': {
     card: 'OP09-069_tc25',
     countdown: true,
