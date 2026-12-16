@@ -84,7 +84,7 @@ export const stories = {
       '',
       'Population of every One Piece prize card: link in bio 👉 opgrails.com',
       '',
-      '#onepiececardgame #onepiecetcg #optcg #onepiece #tcg #cardcollector #pullrate #monkeydluffy',
+      '#onepiececardgame #onepiecetcg #optcg #monkeydluffy #opgrails',
     ].join('\n'),
   },
   // Source: PSA grades a separate "Incorrect Text" variety (7 graded as of December 2026, from PSA's
@@ -110,7 +110,7 @@ export const stories = {
       '',
       'Check yours! Population of every One Piece prize card: link in bio 👉 opgrails.com',
       '',
-      '#onepiececardgame #onepiecetcg #optcg #onepiece #errorcard #misprint #psa #cardcollector #monkeydluffy',
+      '#onepiececardgame #onepiecetcg #errorcard #misprint #monkeydluffy',
     ].join('\n'),
   },
   // Source: facts.ts (official Deck Limited Battles page) and the site's count for this card: 618 counted
@@ -138,7 +138,7 @@ export const stories = {
       '',
       'Population of every One Piece prize card: link in bio 👉 opgrails.com',
       '',
-      '#onepiececardgame #onepiecetcg #optcg #onepiece #serialcard #tcg #cardcollector #monkeydluffy',
+      '#onepiececardgame #onepiecetcg #serialcard #monkeydluffy #opgrails',
     ].join('\n'),
   },
   // Source: the site's count. Treasure Cup May 2025 gave the Top 8 alt art at 6 online events listed on the
@@ -167,7 +167,7 @@ export const stories = {
       '',
       'Population of every One Piece prize card: link in bio 👉 opgrails.com',
       '',
-      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #tcg #cardcollector #trafalgarlaw',
+      '#onepiececardgame #onepiecetcg #treasurecup #trafalgarlaw #opgrails',
     ].join('\n'),
   },
   // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
@@ -203,7 +203,7 @@ export const stories = {
       '',
       'Population of every One Piece prize card: link in bio 👉 opgrails.com',
       '',
-      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #kaido #mihawk #garp #koby #tcgcollector #opgrails',
+      '#onepiececardgame #onepiecetcg #treasurecup #kaido #mihawk',
     ].join('\n'),
   },
   'rarest-2025': {
@@ -236,7 +236,7 @@ export const stories = {
       '',
       'Population of every One Piece prize card: link in bio 👉 opgrails.com',
       '',
-      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #law #trafalgarlaw #pudding #laboon #tcgcollector #opgrails',
+      '#onepiececardgame #onepiecetcg #treasurecup #trafalgarlaw #opgrails',
     ].join('\n'),
   },
   'rarest-2026': {
@@ -269,7 +269,7 @@ export const stories = {
       '',
       'Population of every One Piece prize card: link in bio 👉 opgrails.com',
       '',
-      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #luffy #ace #garp #tcgcollector #opgrails',
+      '#onepiececardgame #onepiecetcg #treasurecup #luffy #opgrails',
     ].join('\n'),
   },
   'zoro-vs-zoro': {
@@ -302,7 +302,7 @@ export const stories = {
       'Population of every One Piece prize card: link in bio 👉 opgrails.com',
       'Prices: PriceCharting, eBay PSA 10 sales Nov-Dec 2026.',
       '',
-      '#onepiececardgame #onepiecetcg #zoro #psa10 #tcgcollector #onepiece #opgrails',
+      '#onepiececardgame #onepiecetcg #zoro #psa10 #opgrails',
     ].join('\n'),
   },
   'top8-count': {
@@ -329,7 +329,7 @@ export const stories = {
       '',
       'Population of every One Piece prize card: link in bio 👉 opgrails.com',
       '',
-      '#onepiececardgame #onepiecetcg #optcg #onepiece #treasurecup #tcg #cardcollector #trafalgarlaw',
+      '#onepiececardgame #onepiecetcg #treasurecup #trafalgarlaw #opgrails',
     ].join('\n'),
   },
   // Source: events.ts notes for the 2023 and 2024 World Finals (top 3 cards made in English, Japanese and
@@ -359,7 +359,7 @@ export const stories = {
       '',
       'Population of every One Piece prize card: link in bio 👉 opgrails.com',
       '',
-      '#onepiececardgame #onepiecetcg #optcg #onepiece #worldfinal #tcg #cardcollector #monkeydluffy',
+      '#onepiececardgame #onepiecetcg #worldfinal #monkeydluffy #opgrails',
     ].join('\n'),
   },
 }
@@ -420,7 +420,7 @@ function baseText(c) {
     '',
     `Population of every One Piece prize card: link in bio 👉 opgrails.com`,
     '',
-    ['#onepiececardgame', '#onepiecetcg', '#optcg', '#onepiece', '#tcg', '#cardcollector', '#pullrate', c.category === 'Character' && tag.length > 2 ? `#${tag}` : ''].filter(Boolean).join(' '),
+    ['#onepiececardgame', '#onepiecetcg', '#optcg', '#opgrails', c.category === 'Character' && tag.length > 2 ? `#${tag}` : ''].filter(Boolean).join(' '),
   ].join('\n')
 
   return {
@@ -455,7 +455,7 @@ export async function introText(date = new Date().toISOString().slice(0, 10)) {
     '',
     'Follow for a new card fact every day. Search your cards: link in bio 👉 opgrails.com',
     '',
-    '#onepiececardgame #onepiecetcg #optcg #onepiece #tcg #cardcollector #pullrate',
+    '#onepiececardgame #onepiecetcg #optcg #cardcollector #opgrails',
   ].join('\n')
   return { cards: cards.length, events: held, images, caption }
 }

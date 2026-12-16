@@ -206,6 +206,9 @@ function dailyTimes(d) {
   return { S: { c, f, e, D }, at: { hook: 0.3, card: c + 0.4, fact: f + 0.4, cta: e + 0.2 }, D }
 }
 
+// Instagram allows at most 5 hashtags: keep the first 5.
+const capTags = text => { let n = 0; return text.replace(/#\w+ ?/g, m => (++n <= 5 ? m : '')).replace(/ +$/gm, '') }
+
 const clipsFor = (v, at) => (v.file ? Object.entries(at).map(([id, t]) => ({ file: v.file(id), at: t })) : [])
 
 async function render(browser, date, card, dir) {
@@ -225,7 +228,7 @@ async function render(browser, date, card, dir) {
   await film(tab, D, dir, S.c + 2.6, { clips: clipsFor(v, at) })
   writeFileSync(join(dir, 'voice-over.txt'), lines.map(l => l.text).join('\n') + '\n')
   await tab.close()
-  writeFileSync(join(dir, 'caption.txt'), t.caption + '\n')
+  writeFileSync(join(dir, 'caption.txt'), capTags(t.caption) + '\n')
   const { imageUrl, caption, ...info } = t
   writeFileSync(join(dir, 'info.json'), JSON.stringify({ date, ...info }, null, 2) + '\n')
   return t
@@ -254,7 +257,7 @@ async function renderCountdown(browser, date, t, dir) {
   await film(tab, D, dir, S.E + 1.5, { clips: clipsFor(v, at) })
   writeFileSync(join(dir, 'voice-over.txt'), lines.map(l => l.text).join('\n') + '\n')
   await tab.close()
-  writeFileSync(join(dir, 'caption.txt'), t.caption + '\n')
+  writeFileSync(join(dir, 'caption.txt'), capTags(t.caption) + '\n')
   const { caption, ...info } = t
   writeFileSync(join(dir, 'info.json'), JSON.stringify({ date, ...info }, null, 2) + '\n')
   return t
@@ -275,7 +278,7 @@ async function renderIntro(browser, dir) {
   await film(tab, D, dir, S.L + 1.2, { clips: clipsFor(v, at) })
   writeFileSync(join(dir, 'voice-over.txt'), lines.map(l => l.text).join('\n') + '\n')
   await tab.close()
-  writeFileSync(join(dir, 'caption.txt'), t.caption + '\n')
+  writeFileSync(join(dir, 'caption.txt'), capTags(t.caption) + '\n')
   const { images, caption, ...info } = t
   writeFileSync(join(dir, 'info.json'), JSON.stringify({ intro: true, ...info }, null, 2) + '\n')
 }
