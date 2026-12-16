@@ -35,9 +35,9 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 .pop{display:flex;justify-content:center;align-items:baseline;gap:22px;margin-top:14px}
 .pop .num{font:400 150px/1 Anton,sans-serif;color:#e8b43c}
 .pop .unit{font:800 40px/1.15 Inter,sans-serif;text-transform:uppercase;text-align:left}
-.row{position:absolute;left:40px;right:40px;top:270px;display:flex;justify-content:center;gap:34px}
+.row{position:absolute;left:30px;right:30px;top:270px;display:flex;justify-content:center;gap:34px}.row:has(.two){gap:22px}.row:has(.two) .rc:not(.two){width:300px}.row:has(.two) .rc:not(.two) img{width:300px}
 .rc{width:310px;text-align:center;position:relative}
-.ri{display:flex;justify-content:center;align-items:center;height:441px}.rc.two .ri img{width:200px;margin:0 -12px}.rc.two .ri img:first-child{transform:rotate(-5deg)}.rc.two .ri img:last-child{transform:rotate(5deg) translateY(10px)}
+.ri{display:flex;justify-content:center;align-items:center;height:441px}.rc.two{width:330px}.rc.two .ri img{width:175px;margin:0 -6px}.rc.two .ri img:first-child{transform:rotate(-5deg)}.rc.two .ri img:last-child{transform:rotate(5deg) translateY(10px)}
 .rc img{display:block;width:310px;border-radius:16px;box-shadow:0 0 0 3px rgba(232,180,60,.85),0 20px 60px rgba(0,0,0,.6)}
 .rc b{position:absolute;top:-28px;left:50%;transform:translateX(-50%);font:400 60px/1 Anton,sans-serif;color:#0b1724;background:#e8b43c;padding:6px 20px;border-radius:14px}
 .rc .rt{font:800 32px/1.2 Inter,sans-serif;text-transform:uppercase;margin-top:22px;color:#a9b4c2}

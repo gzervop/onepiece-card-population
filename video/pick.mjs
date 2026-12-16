@@ -179,7 +179,7 @@ export const stories = {
     hook: { top: 'Throwback to 2024', big: '3', bottom: 'rarest Top 8, 16 & 64 cards' },
     items: [
       { card: 'OP02-098_tc24', rank: 3, tier: 'Rarest Top 64', short: 'Top 64', name: 'Koby', sub: 'OP02-098 · Treasure Cup February 2024', count: 512, atLeast: true, unit: 'copies<br>or more',
-        voice: 'Number three, the rarest Top 64: Koby, from Treasure Cup February! At least five hundred twelve copies!' },
+        voice: 'Number three, the rarest Top 64: Koby! At least five hundred twelve copies!' },
       { card: 'ST06-012_tc24', rank: 2, tier: 'Rarest Top 16', short: 'Top 16', name: 'Monkey.D.Garp', sub: 'ST06-012 · Treasure Cup February 2024', count: 128, unit: 'copies<br>given out',
         voice: 'Number two, the rarest Top 16: Garp, same Treasure Cup! Only one hundred twenty eight!' },
       { card: 'OP01-094_tc24', pair: 'OP01-070_tc24', rank: 1, tier: 'Rarest Top 8: a tie!', short: 'Top 8', name: 'Kaido & Mihawk', sub: 'Treasure Cups May and August 2024', count: 88, unit: 'copies<br>each',
@@ -188,7 +188,7 @@ export const stories = {
     end: { note: 'Treasure Cup February 2024 had only 8 online events', text: 'Which one is your favourite?' },
     voice: {
       hook: 'Throwback to twenty twenty four! Here are its rarest prize cards!',
-      cta: 'Which one is your favourite? Tell me in the comments!',
+      cta: 'Which one is your favourite?',
     },
     caption: [
       'Throwback to 2024... here are its rarest prize cards 🏆',
