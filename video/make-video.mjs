@@ -207,7 +207,7 @@ function dailyTimes(d) {
 }
 
 // Instagram allows at most 5 hashtags: keep the first 5.
-const capTags = text => { let n = 0; return text.replace(/#\w+ ?/g, m => (++n <= 5 ? m : '')).replace(/ +$/gm, '') }
+const capTags = text => { let n = 0; return text.replace(/#[A-Za-z]\w* ?/g, m => (++n <= 5 ? m : '')).replace(/ +$/gm, '') }
 
 const clipsFor = (v, at) => (v.file ? Object.entries(at).map(([id, t]) => ({ file: v.file(id), at: t })) : [])
 
