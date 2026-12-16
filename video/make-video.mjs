@@ -13,8 +13,9 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { spawn, execFileSync } from 'node:child_process'
 import { chromium } from 'playwright'
-import { pickCard, videoText, pool, introText, voiceLines, introLines } from './pick.mjs'
+import { pickCard, videoText, pool, introText, voiceLines, introLines, stories } from './pick.mjs'
 import { introPage, introTimes } from './intro.mjs'
+import { countdownPage, countdownTimes } from './countdown.mjs'
 import { FONTS, WHEEL, esc, W, H } from './shared.mjs'
 
 const here = import.meta.dirname
@@ -40,7 +41,7 @@ async function cardImage(url) {
 }
 
 
-function page(t, img, S) {
+function page(t, img, S, img2) {
   const factSize = t.fact.length > 220 ? 44 : t.fact.length > 150 ? 50 : 56
   return `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
 *{box-sizing:border-box;margin:0}
@@ -72,6 +73,13 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 .cmp img{display:block;width:100%;border-radius:22px;box-shadow:0 0 0 4px rgba(232,180,60,.85),0 30px 90px rgba(0,0,0,.65)}
 .cmp b{position:absolute;left:-14px;font:800 34px/1 Inter,sans-serif;text-transform:uppercase;padding:12px 20px;border-radius:30px;background:#e8b43c;color:#0b1724}
 .cmp .l1{top:40px;background:#ff5a4e;color:#fff}.cmp .l2{top:52%}
+.vs{position:absolute;left:60px;right:60px;top:250px;display:flex;justify-content:center;gap:50px}
+.vs .side{width:430px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.vs img{display:block;width:430px;border-radius:20px;box-shadow:0 0 0 4px rgba(232,180,60,.85),0 24px 70px rgba(0,0,0,.6)}
+.vs .badge{position:absolute;top:-26px;font:800 34px/1 Inter,sans-serif;text-transform:uppercase;padding:12px 22px;border-radius:30px;background:#ff5a4e;color:#fff;z-index:2}
+.vs .tag{font:700 32px/1.2 Inter,sans-serif;color:#a9b4c2;margin-top:24px}
+.vs .copies{font:400 84px/1 Anton,sans-serif;margin-top:10px}.vs .copies small{font:800 32px/1 Inter,sans-serif;text-transform:uppercase;margin-left:10px}
+.vs .price{font:400 92px/1 Anton,sans-serif;color:#e8b43c;margin-top:12px}.vs .price small{font:800 28px/1 Inter,sans-serif;color:#a9b4c2;margin-left:10px}
 .zoom{width:100%;border-radius:14px;border:3px solid #e8b43c;margin:6px 0 22px;background-repeat:no-repeat}
 .fact h3{font:400 54px/1 Pirata,serif;color:#e8b43c;margin-bottom:18px}
 .fact p{font:600 ${factSize}px/1.32 Inter,sans-serif}
@@ -89,8 +97,9 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 <div class="info"><div class="label" id="label"><div class="name">${esc(t.name)}</div><div class="sub">${esc(t.cardNumber)} · ${esc(t.variant)}</div></div>
 <div class="pop" id="pop"><div class="num" id="num">${t.stat ? esc(t.stat.num) : 0}</div><div class="unit">${t.stat ? t.stat.unit : t.printRun ? 'given out<br>so far' : t.atLeast ? 'copies or<br>more' : t.population === 1 ? 'copy<br>given out' : 'copies<br>given out'}</div></div></div>
 ${t.compare ? `<div class="cmp" id="cmp"><img src="${fileImage(join(here, t.compare.image))}"><b class="l1">${esc(t.compare.top)}</b><b class="l2">${esc(t.compare.bottom)}</b></div>` : ''}
-<div class="fact" id="fact"${t.compare ? ' style="top:1110px"' : ''}><h3>${t.zoom ? 'Look closer' : 'Did you know?'}</h3>${t.zoom ? `<div class="zoom" style="background-image:url(${img});background-size:${100 / t.zoom.w}% auto;background-position:${t.zoom.w < 1 ? (t.zoom.x / (1 - t.zoom.w)) * 100 : 0}% ${(t.zoom.y / (1 - t.zoom.h)) * 100}%;aspect-ratio:${t.zoom.w} / ${t.zoom.h * (t.ratio ?? 1.4227)}"></div>` : ''}<p>${esc(t.fact)}</p><small>Source: ${esc(t.factSource)}</small></div>
-<div class="cta" id="cta"><div class="q">How rare are your cards?</div><div class="site">OPGRAILS.COM</div><div class="bio">Link in bio</div></div>
+${t.versus ? `<div class="vs" id="cmp">${[[img, t.versus.left], [img2, t.versus.right]].map(([src, x]) => `<div class="side"><b class="badge">${esc(x.badge)}</b><img src="${src}"><div class="tag">${esc(x.tag)}</div><div class="copies">${esc(x.copies)}<small>copies</small></div><div class="price">${esc(x.price)}<small>PSA 10</small></div></div>`).join('')}</div>` : ''}
+<div class="fact" id="fact"${t.versus ? ' style="top:1300px;padding:36px 46px"' : t.compare ? ' style="top:1110px"' : ''}><h3>${t.zoom ? 'Look closer' : 'Did you know?'}</h3>${t.zoom ? `<div class="zoom" style="background-image:url(${img});background-size:${100 / t.zoom.w}% auto;background-position:${t.zoom.w < 1 ? (t.zoom.x / (1 - t.zoom.w)) * 100 : 0}% ${(t.zoom.y / (1 - t.zoom.h)) * 100}%;aspect-ratio:${t.zoom.w} / ${t.zoom.h * (t.ratio ?? 1.4227)}"></div>` : ''}<p>${esc(t.fact)}</p><small>Source: ${esc(t.factSource)}</small></div>
+<div class="cta" id="cta"><div class="q">${esc(t.cta?.text ?? 'How rare are your cards?')}</div><div class="site">OPGRAILS.COM</div><div class="bio">Link in bio</div></div>
 <script>
 window.setup = () => {
 // Scene starts in seconds (card, fact, end screen) and the length, set by the voice-over.
@@ -121,7 +130,7 @@ track('card', [[0, pos(1920, .7, 8)], [c, pos(1920, .7, 8)], [c + 0.6, pos(mid -
 track('shine', [[0, { left: '-60%' }], [c + 1, { left: '-60%' }, 'ease-in-out'], [c + 1.9, { left: '130%' }], [e + 0.1, { left: '-60%' }, 'ease-in-out'], [e + 1, { left: '130%' }], [D, { left: '130%' }]])
 track('label', [[0, low(40)], [c + 0.6, low(40)], [c + 1.1, show], [f - 0.1, show], [f + 0.2, off], [D, off]])
 track('pop', [[0, low(40)], [c + 1, low(40)], [c + 1.5, show], [f - 0.1, show], [f + 0.2, off], [D, off]])
-if (${!!t.compare}) {
+if (${!!(t.compare || t.versus)}) {
   track('cmp', [[0, low(60)], [f + 0.2, low(60)], [f + 0.7, show], [e - 0.2, show], [e + 0.1, off], [D, off]])
   anims.find(a => a.effect.target.id === 'card').cancel()
   anims.splice(anims.findIndex(a => a.effect.target.id === 'card'), 1)
@@ -197,23 +206,59 @@ function dailyTimes(d) {
   return { S: { c, f, e, D }, at: { hook: 0.3, card: c + 0.4, fact: f + 0.4, cta: e + 0.2 }, D }
 }
 
+// Instagram allows at most 5 hashtags: keep the first 5.
+const capTags = text => { let n = 0; return text.replace(/#\w+ ?/g, m => (++n <= 5 ? m : '')).replace(/ +$/gm, '') }
+
 const clipsFor = (v, at) => (v.file ? Object.entries(at).map(([id, t]) => ({ file: v.file(id), at: t })) : [])
 
 async function render(browser, date, card, dir) {
-  const t = videoText(card)
+  const t = videoText(card, args.story ?? card.id)
   // --placeholder: when the official image can't be downloaded (testing offline), use one from the site.
   const img = t.image ? fileImage(join(here, t.image)) : await cardImage(t.imageUrl).catch(e => { if (args.placeholder) return cardImage('owner/csw1-01.webp'); throw e })
+  // A versus story shows a second card beside this one.
+  const other = t.versus && pool(date).cards.find(x => x.id === t.versus.card)
+  if (t.versus && !other) throw new Error(`no card ${t.versus.card}`)
+  const img2 = other && await cardImage(other.imageUrl).catch(e => { if (args.placeholder) return cardImage('owner/csw1-03.webp'); throw e })
   const tab = await browser.newPage({ viewport: { width: W, height: H } })
   mkdirSync(dir, { recursive: true })
   const lines = voiceLines(t)
   const v = speakLines(lines, dir)
   const { S, at, D } = dailyTimes(v.lengths)
-  await tab.setContent(page(t, img, S), { waitUntil: 'load' })
+  await tab.setContent(page(t, img, S, img2), { waitUntil: 'load' })
   await film(tab, D, dir, S.c + 2.6, { clips: clipsFor(v, at) })
   writeFileSync(join(dir, 'voice-over.txt'), lines.map(l => l.text).join('\n') + '\n')
   await tab.close()
-  writeFileSync(join(dir, 'caption.txt'), t.caption + '\n')
+  writeFileSync(join(dir, 'caption.txt'), capTags(t.caption) + '\n')
   const { imageUrl, caption, ...info } = t
+  writeFileSync(join(dir, 'info.json'), JSON.stringify({ date, ...info }, null, 2) + '\n')
+  return t
+}
+
+/** A countdown story: several cards one after another, then all of them with a question. */
+async function renderCountdown(browser, date, t, dir) {
+  const { cards } = pool(date)
+  const imgs = []
+  // An item can show two cards (a tie): card and pair.
+  for (const x of t.items) {
+    const set = []
+    for (const id of [x.card, x.pair].filter(Boolean)) {
+      const c = cards.find(c => c.id === id)
+      if (!c) throw new Error(`no card ${id}`)
+      set.push(await cardImage(c.imageUrl).catch(e => { if (args.placeholder) return cardImage('owner/csw1-01.webp'); throw e }))
+    }
+    imgs.push(set)
+  }
+  const tab = await browser.newPage({ viewport: { width: W, height: H } })
+  mkdirSync(dir, { recursive: true })
+  const lines = [{ id: 'hook', text: t.voice.hook }, ...t.items.map((x, i) => ({ id: 'item' + i, text: x.voice })), { id: 'cta', text: t.voice.cta }]
+  const v = speakLines(lines, dir)
+  const { S, at, D } = countdownTimes(v.lengths, t.items.length)
+  await tab.setContent(countdownPage(t, imgs, S), { waitUntil: 'load' })
+  await film(tab, D, dir, S.E + 1.5, { clips: clipsFor(v, at) })
+  writeFileSync(join(dir, 'voice-over.txt'), lines.map(l => l.text).join('\n') + '\n')
+  await tab.close()
+  writeFileSync(join(dir, 'caption.txt'), capTags(t.caption) + '\n')
+  const { caption, ...info } = t
   writeFileSync(join(dir, 'info.json'), JSON.stringify({ date, ...info }, null, 2) + '\n')
   return t
 }
@@ -233,7 +278,7 @@ async function renderIntro(browser, dir) {
   await film(tab, D, dir, S.L + 1.2, { clips: clipsFor(v, at) })
   writeFileSync(join(dir, 'voice-over.txt'), lines.map(l => l.text).join('\n') + '\n')
   await tab.close()
-  writeFileSync(join(dir, 'caption.txt'), t.caption + '\n')
+  writeFileSync(join(dir, 'caption.txt'), capTags(t.caption) + '\n')
   const { images, caption, ...info } = t
   writeFileSync(join(dir, 'info.json'), JSON.stringify({ intro: true, ...info }, null, 2) + '\n')
 }
@@ -244,15 +289,17 @@ try {
   if (args.intro) { const dir = join(outRoot, 'intro'); await renderIntro(browser, dir); made.push(dir); console.log('intro ->', dir) }
   for (let i = 0; i < (args.intro && !args.days ? 0 : count); i++) {
     const date = new Date(Date.parse(first) + i * 864e5).toISOString().slice(0, 10)
-    const card = args.card ? pool(date).cards.find(c => c.id === args.card) : pickCard(date)
+    // --story <key>: a hand-written story that isn't one card's own (it names the card it shows).
+    const cardId = args.story ? stories[args.story]?.card : args.card
+    const card = cardId ? pool(date).cards.find(c => c.id === cardId) : pickCard(date)
     if (!card) throw new Error(`no card ${args.card}`)
     // --voices a,b,c makes one copy per voice, to compare them.
     for (const voice of args.voices ? String(args.voices).split(',') : [null]) {
       // A voice can carry its own pace: "af_bella@1.25". Blends: "af_bella:0.6+af_heart:0.4".
       if (voice) { const [name, speed] = voice.split('@'); process.env.VOICE = name; if (speed) process.env.VOICE_SPEED = speed; else delete process.env.VOICE_SPEED }
-      const dir = join(outRoot, (args.card ? `${date}-${card.id}` : date) + (voice ? `-${voice.replace(/[^\w.]+/g, '_')}` : ''))
+      const dir = join(outRoot, (args.story ? `${date}-${args.story}` : args.card ? `${date}-${card.id}` : date) + (voice ? `-${voice.replace(/[^\w.]+/g, '_')}` : ''))
       if (existsSync(join(dir, 'video.mp4')) && !args.force) { console.log(date, 'already made'); continue }
-      const t = await render(browser, date, card, dir)
+      const t = stories[args.story]?.countdown ? await renderCountdown(browser, date, stories[args.story], dir) : await render(browser, date, card, dir)
       made.push(dir)
       console.log(`${date}  ${card.id}  "${t.hook.top} ${t.hook.big} ${t.hook.bottom}"  ->  ${dir}`)
     }
