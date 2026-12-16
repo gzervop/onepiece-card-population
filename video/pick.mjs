@@ -173,6 +173,39 @@ export const stories = {
   // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
   // The rarest final count is the OP09-069 Law (48); the Dec 2026 Mihawk shows 40 but is still being given out.
   // Not tied to one card's own facts, so it has its own key; "card" is the card shown.
+  'rarest-2023': {
+    card: 'OP01-025_tc23',
+    countdown: true,
+    hook: { top: 'Back to 2023', big: '3', bottom: 'rarest Top 8, 16 & 64 cards' },
+    items: [
+      { card: 'OP02-018_tc23', rank: 3, tier: 'Rarest Top 64', short: 'Top 64', name: 'Marco', sub: 'OP02-018 · Treasure Cups Aug & Nov 2023', count: 1024, unit: 'copies<br>given out',
+        voice: 'Number three, the rarest Top 64: Marco! One thousand and twenty four copies!' },
+      { card: 'ST04-005_tc23', rank: 2, tier: 'Rarest Top 16', short: 'Top 16', name: 'Queen', sub: 'ST04-005 · Treasure Cups Aug & Nov 2023', count: 256, unit: 'copies<br>given out',
+        voice: 'Number two, the rarest Top 16: Queen! Only two hundred fifty six!' },
+      { card: 'OP01-025_tc23', rank: 1, tier: 'Rarest Top 8', short: 'Top 8', name: 'Roronoa Zoro', sub: 'OP01-025 · Treasure Cups Aug & Nov 2023', count: 128, unit: 'copies<br>given out',
+        voice: 'And number one, the rarest Top 8: Zoro! Only one hundred twenty eight copies!' },
+    ],
+    end: { note: 'All 3 from the August and November 2023 Treasure Cups', text: 'Which one is your favourite?' },
+    voice: {
+      hook: 'Back to twenty twenty three! Here are its rarest prize cards!',
+      cta: 'Which one is your favourite?',
+    },
+    caption: [
+      'Back to 2023... here are its rarest prize cards 🏆',
+      '',
+      '#3 Rarest Top 64: OP02-018 Marco, 1,024 copies',
+      '#2 Rarest Top 16: ST04-005 Queen, only 256 copies',
+      '#1 Rarest Top 8: OP01-025 Roronoa Zoro, only 128 copies',
+      '',
+      'All three were given out at the same two events: Treasure Cup August 2023 and Treasure Cup November – December 2023, 16 events in total.',
+      '',
+      'Which one is your favourite? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #treasurecup #zoro #opgrails',
+    ].join('\n'),
+  },
   'rarest-2024': {
     card: 'OP01-094_tc24',
     countdown: true,
