@@ -30,7 +30,7 @@ export type Variant =
   | 'Manga rare'
   | 'Gold SP'
   | 'Silver SP'
-  | 'SP'
+  | 'SSP'
   | 'Crew parallel'
 
 export type Category = 'Leader' | 'Character' | 'Event' | 'Stage'
