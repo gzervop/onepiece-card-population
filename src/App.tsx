@@ -49,7 +49,7 @@ const TODAY = (() => { const d = new Date(); return `${d.getFullYear()}-${String
 const HELD_CARDS = buildCards(TODAY)
 const KINDS: EventKind[] = ['Treasure Cup', 'Regionals', 'Extra Grand Battle', 'Finals', 'Store Championship', 'Flame-Flame Fruit', 'Special event', 'Side event', 'Random pack', 'Store event']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card', 'Manga rare', 'Gold SP', 'Silver SP', 'SP', 'Crew parallel', 'Other alt art']
+const VARIANT_ORDER: Variant[] = ['Top 8 alt art', 'Top 16 alt art', 'Top 32 alt art', 'Top 64 alt art', 'Serial number', 'Finalist', 'Champion', 'Promo', 'Winner promo', 'Trophy', 'Uncut sheet', 'Jumbo card', 'Manga rare', 'Gold SP', 'Silver SP', 'SSP', 'Crew parallel', 'Other alt art']
 const VARIANTS: Variant[] = [...new Set(ALL_CARDS.map(c => c.variant))].sort((a, b) => VARIANT_ORDER.indexOf(a) - VARIANT_ORDER.indexOf(b))
 const VARIANT_GROUPS: { label: string; match: (v: Variant) => boolean }[] = [
   { label: 'Alt arts', match: v => v.endsWith('alt art') && v !== 'Other alt art' },
@@ -262,7 +262,7 @@ function ObtainRow({ o }: { o: ObtainLine }) {
 /** A marketplace search phrase specific enough to find this version of the card. */
 function searchQuery(c: CardView): string {
   const d = `${c.description ?? ''} ${c.obtain.map(o => o.event.name).join(' ')}`.toLowerCase()
-  const tag = c.variant === 'Gold SP' ? 'gold SP' : c.variant === 'Silver SP' ? 'silver SP' : c.variant === 'SP' ? 'SP' : c.variant === 'Crew parallel' ? 'super parallel'
+  const tag = c.variant === 'Gold SP' ? 'gold SP' : c.variant === 'Silver SP' ? 'silver SP' : c.variant === 'SSP' ? 'SSP' : c.variant === 'Crew parallel' ? 'super parallel'
     : c.variant === 'Manga rare' ? (c.id.endsWith('-red') ? 'red manga' : c.id.endsWith('_prb01') ? 'manga PRB01' : 'manga')
     : c.variant === 'Serial number' ? 'serial'
     : c.variant === 'Trophy' ? 'trophy'
