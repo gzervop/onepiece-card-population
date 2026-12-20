@@ -1,86 +1,91 @@
 // Collector titles for the share picture, like "Top 8 Legend" or "Manga Collector".
-// Each title says when it fits, so a collection only gets titles it has earned; one is picked
-// at random and the collector can roll another or choose from the list.
+// Each title scores how well it describes a collection: how many of its cards earn it, times
+// how hard those cards are to get. The best match is the default; the others are offered too.
 
 import type { Variant } from '../data/types'
 
 export interface TitleCard { name: string; variant: Variant; copies: number }
 
-interface Rule { title: string | ((c: TitleCard[]) => string); when: (c: TitleCard[]) => boolean }
+/** A score above 0 means the title fits; higher fits better. */
+interface Rule { title: string | ((c: TitleCard[]) => string); score: (c: TitleCard[]) => number }
 
-const has = (...v: Variant[]) => (c: TitleCard[]) => c.some(x => v.includes(x.variant))
 const count = (c: TitleCard[], ...v: Variant[]) => c.filter(x => v.includes(x.variant)).length
-const always = () => true
+/** Cards of these kinds, times how prized they are. */
+const kinds = (weight: number, ...v: Variant[]) => (c: TitleCard[]) => count(c, ...v) * weight
+const TOP = /^Top \d+ alt art$/
 
-/** The character with the most cards, when there are at least three of them. */
-function favourite(c: TitleCard[]): string | null {
+/** The character with the most cards, and how many, when at least three. */
+function favourite(c: TitleCard[]): [string, number] | null {
   const n = new Map<string, number>()
   for (const x of c) n.set(x.name, (n.get(x.name) ?? 0) + 1)
   const top = [...n].sort((a, b) => b[1] - a[1])[0]
   // Titles stay short: "Monkey.D.Luffy" becomes "Luffy".
-  return top && top[1] >= 3 ? top[0].split(/[.\s]/).filter(Boolean).pop() ?? null : null
+  return top && top[1] >= 3 ? [top[0].split(/[.\s]/).filter(Boolean).pop() ?? top[0], top[1]] : null
 }
+/** Scores a one-character collection: at least three cards and 30% of the list. */
+const devotion = (c: TitleCard[]) => { const f = favourite(c); return f && f[1] / c.length >= 0.3 ? f[1] * 9 : 0 }
 
 const COLLECTION: Rule[] = [
-  // Earned by what's in the collection
-  { title: 'Top 8 Legend', when: has('Top 8 alt art') },
-  { title: 'Top 8 Hunter', when: c => count(c, 'Top 8 alt art') >= 3 },
-  { title: 'Top 16 Contender', when: has('Top 16 alt art') },
-  { title: 'Top Cut Veteran', when: c => new Set(c.filter(x => /^Top \d+/.test(x.variant)).map(x => x.variant)).size >= 2 },
-  { title: 'Manga Collector', when: has('Manga rare') },
-  { title: 'Serial Hunter', when: has('Serial number') },
-  { title: "Champion's Vault", when: has('Champion') },
-  { title: 'Finalist Fanatic', when: has('Finalist') },
-  { title: 'Trophy Holder', when: has('Trophy') },
-  { title: 'SP Specialist', when: has('Gold SP', 'Silver SP', 'SSP') },
-  { title: 'Gold Rush Collector', when: has('Gold SP') },
-  { title: 'Crew Captain', when: has('Crew parallel') },
-  { title: 'Uncut Connoisseur', when: has('Uncut sheet') },
-  { title: 'Jumbo Enthusiast', when: has('Jumbo card') },
-  { title: 'Promo Pirate', when: has('Promo', 'Winner promo') },
-  { title: 'Alt Art Admiral', when: has('Alt art', 'Other alt art') },
-  { title: 'Low Pop Royalty', when: c => c.some(x => x.copies <= 50) },
-  { title: 'One in a Hundred', when: c => c.some(x => x.copies <= 100) },
-  { title: c => `${favourite(c)} Devotee`, when: c => !!favourite(c) },
-  // Earned by size
-  { title: 'Rookie Pirate', when: c => c.length < 5 },
-  { title: 'Rising Supernova', when: c => c.length >= 5 && c.length < 20 },
-  { title: 'Warlord of the Sea', when: c => c.length >= 20 },
-  { title: 'Yonko Collector', when: c => c.length >= 50 },
-  { title: 'Pirate King Hoard', when: c => c.length >= 100 },
-  // Fit anyone
-  { title: 'Grand Line Collector', when: always },
-  { title: 'Treasure Hunter', when: always },
-  { title: 'New World Navigator', when: always },
-  { title: 'Keeper of Grails', when: always },
-  { title: 'Straw Hat Archivist', when: always },
+  // What the collection is made of
+  { title: 'Trophy Holder', score: kinds(14, 'Trophy') },
+  { title: "Champion's Vault", score: kinds(12, 'Champion') },
+  { title: 'Serial Hunter', score: kinds(11, 'Serial number') },
+  { title: 'Finalist Fanatic', score: kinds(9, 'Finalist') },
+  { title: 'Top 8 Hunter', score: c => count(c, 'Top 8 alt art') >= 3 ? count(c, 'Top 8 alt art') * 9 : 0 },
+  { title: 'Top 8 Legend', score: kinds(8, 'Top 8 alt art') },
+  { title: 'Manga Collector', score: kinds(8, 'Manga rare') },
+  { title: 'Gold Rush Collector', score: kinds(7, 'Gold SP') },
+  { title: 'SP Specialist', score: kinds(6, 'Gold SP', 'Silver SP', 'SSP') },
+  { title: 'Uncut Connoisseur', score: kinds(6, 'Uncut sheet') },
+  { title: 'Top Cut Veteran', score: c => new Set(c.filter(x => TOP.test(x.variant)).map(x => x.variant)).size >= 2 ? c.filter(x => TOP.test(x.variant)).length * 5 : 0 },
+  { title: 'Top 16 Contender', score: kinds(5, 'Top 16 alt art') },
+  { title: 'Crew Captain', score: kinds(5, 'Crew parallel') },
+  { title: 'Jumbo Enthusiast', score: kinds(4, 'Jumbo card') },
+  { title: 'Alt Art Admiral', score: kinds(3, 'Alt art', 'Other alt art', 'Top 32 alt art', 'Top 64 alt art') },
+  { title: 'Promo Pirate', score: kinds(3, 'Promo', 'Winner promo') },
+  { title: 'Low Pop Royalty', score: c => c.filter(x => x.copies <= 50).length * 7 },
+  { title: 'One in a Hundred', score: c => c.filter(x => x.copies <= 100).length * 4 },
+  // A collection built around one character
+  { title: c => `${favourite(c)?.[0]} Devotee`, score: devotion },
+  // Its size
+  { title: 'Pirate King Hoard', score: c => c.length >= 100 ? 60 : 0 },
+  { title: 'Yonko Collector', score: c => c.length >= 50 ? 40 : 0 },
+  { title: 'Warlord of the Sea', score: c => c.length >= 20 ? 20 : 0 },
+  { title: 'Rising Supernova', score: c => c.length >= 5 && c.length < 20 ? 2 : 0 },
+  { title: 'Rookie Pirate', score: c => c.length < 5 ? 2 : 0 },
+  // Fit anyone, when nothing else does
+  { title: 'Grand Line Collector', score: () => 1 },
+  { title: 'Treasure Hunter', score: () => 1 },
+  { title: 'New World Navigator', score: () => 1 },
+  { title: 'Keeper of Grails', score: () => 1 },
+  { title: 'Straw Hat Archivist', score: () => 1 },
 ]
 
 const WISHLIST: Rule[] = [
-  { title: 'Grail Hunter', when: always },
-  { title: 'On the Hunt', when: always },
-  { title: 'Treasure Seeker', when: always },
-  { title: 'Chasing One Piece', when: always },
-  { title: 'Dreamer of the Grand Line', when: always },
-  { title: 'Top 8 Dreamer', when: has('Top 8 alt art') },
-  { title: 'Manga Chaser', when: has('Manga rare') },
-  { title: 'Serial Seeker', when: has('Serial number') },
-  { title: 'Low Pop Chaser', when: c => c.some(x => x.copies <= 50) },
-  { title: c => `Seeking ${favourite(c)}`, when: c => !!favourite(c) },
+  { title: 'Serial Seeker', score: kinds(10, 'Serial number') },
+  { title: 'Top 8 Dreamer', score: kinds(8, 'Top 8 alt art') },
+  { title: 'Manga Chaser', score: kinds(8, 'Manga rare') },
+  { title: 'Low Pop Chaser', score: c => c.filter(x => x.copies <= 50).length * 6 },
+  { title: c => `Seeking ${favourite(c)?.[0]}`, score: devotion },
+  { title: 'Grail Hunter', score: () => 1 },
+  { title: 'On the Hunt', score: () => 1 },
+  { title: 'Treasure Seeker', score: () => 1 },
+  { title: 'Chasing One Piece', score: () => 1 },
+  { title: 'Dreamer of the Grand Line', score: () => 1 },
 ]
 
-/** Every title this list has earned, most specific first. */
+/** Every title this list has earned, best match first. */
 export function titlesFor(cards: TitleCard[], kind: 'collection' | 'wishlist'): string[] {
   const rules = kind === 'collection' ? COLLECTION : WISHLIST
-  const out = rules.filter(r => r.when(cards)).map(r => typeof r.title === 'string' ? r.title : r.title(cards))
-  return [...new Set(out)]
+  const scored = rules.map((r, i) => ({ t: typeof r.title === 'string' ? r.title : r.title(cards), s: r.score(cards), i }))
+    .filter(x => x.s > 0)
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+  return [...new Set(scored.map(x => x.t))]
 }
 
-/** A random earned title, leaning towards the ones the collection did something to earn. */
+/** Another earned title, for the dice: from the better-fitting half when there is a choice. */
 export function randomTitle(titles: string[], not?: string): string {
-  const pool = titles.length > 1 ? titles.filter(t => t !== not) : titles
-  if (!pool.length) return ''
-  // The earned titles come first in the list; give the first half twice the chance.
-  const weighted = pool.flatMap((t, i) => i < pool.length / 2 ? [t, t] : [t])
-  return weighted[Math.floor(Math.random() * weighted.length)]
+  const fitting = titles.filter(t => t !== not)
+  const pool = fitting.slice(0, Math.max(3, Math.ceil(fitting.length / 2)))
+  return pool[Math.floor(Math.random() * pool.length)] ?? titles[0] ?? ''
 }

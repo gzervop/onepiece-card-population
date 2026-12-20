@@ -974,25 +974,23 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
       : [{ value: String(cards.length), label: cards.length === 1 ? 'Card wanted' : 'Cards wanted' }]
     const title = kind === 'collection' ? (who ? listTitle(who, 'collection') : 'My collection') : (who ? listTitle(who, 'wishlist') : 'My wishlist')
     return shareImage({
-      name: title, badge, stats, label: kind === 'collection' ? 'rarest' : 'wanted', format, giveaway,
+      name: title, badge, stats, label: kind === 'collection' ? 'rarest' : 'wanted', format,
       cards: cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })),
     })
   }
-  // Picture options: its shape, the collector title on the gold plaque, and a giveaway ribbon.
+  // Picture options: its shape and the collector title on the gold plaque.
   const [format, setFormat] = useState<ShareFormat>(() => matchMedia('(max-width: 700px)').matches ? 'portrait' : 'wide')
-  const [giveaway, setGiveaway] = useState(false)
   const idKey = ids.join(',')
   const titles = useMemo(() => titlesFor(cards.map(c => ({ name: c.name, variant: c.variant, copies: rarity(c) })), kind),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the card ids decide the titles
     [kind, idKey])
-  // A random earned title to start with, and again when the cards change and the chosen one no longer fits.
-  const autoBadge = useMemo(() => randomTitle(titles), [titles])
+  // The title that best matches the cards, unless the collector picked another that still fits.
   const [pickedBadge, setBadge] = useState('')
-  const badge = pickedBadge === 'none' ? '' : titles.includes(pickedBadge) ? pickedBadge : autoBadge
+  const badge = pickedBadge === 'none' ? '' : titles.includes(pickedBadge) ? pickedBadge : titles[0] ?? ''
   const fileName = `opgrails-${kind}-${format}.png`
   // A live preview of the share picture, redrawn shortly after the cards, the name or the options change.
   const [preview, setPreview] = useState('')
-  const previewKey = shared || !cards.length ? '' : `${who}|${cards.slice(0, 3).map(c => c.id).join(',')}|${cards.length}|${format}|${badge}|${giveaway}`
+  const previewKey = shared || !cards.length ? '' : `${who}|${cards.slice(0, 3).map(c => c.id).join(',')}|${cards.length}|${format}|${badge}`
   useEffect(() => {
     if (!previewKey) return
     let url = '', stale = false
@@ -1120,7 +1118,6 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
                   </select>
                   <button className="chip st-roll" onClick={() => setBadge(randomTitle(titles, badge))} aria-label="Random title" title="Random title">🎲</button>
                 </div>
-                <label className="share-giveaway"><input type="checkbox" checked={giveaway} onChange={e => setGiveaway(e.target.checked)} /> Giveaway ribbon <span className="meta">adds “Like · Follow · Tag a friend to enter”</span></label>
                 <div className="col-share-bar">
                   <button className="own-wide" onClick={share}><span aria-hidden="true">↗</span> Share</button>
                   <button className="chip" onClick={copy}>Copy link</button>

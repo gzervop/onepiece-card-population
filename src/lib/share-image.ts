@@ -18,8 +18,6 @@ export interface ShareOptions {
   label: 'rarest' | 'wanted'
   cards: ShareCard[]
   format: ShareFormat
-  /** Adds a GIVEAWAY ribbon and a line on how to enter. */
-  giveaway: boolean
 }
 
 type G = CanvasRenderingContext2D & { letterSpacing?: string }
@@ -294,22 +292,6 @@ function ribbon(g: G, text: string, cx: number, y: number, size: number) {
   spacing(g, 0); g.textAlign = 'left'
 }
 
-/** Red sash across the top right corner. */
-function giveawaySash(g: G, W: number, size: number) {
-  g.save()
-  g.translate(W - size * 2.4, size * 2.4); g.rotate(Math.PI / 4)
-  const w = size * 9, h = size * 1.5
-  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.shadowOffsetY = 4
-  const red = g.createLinearGradient(0, -h / 2, 0, h / 2)
-  red.addColorStop(0, '#e2382c'); red.addColorStop(1, '#9e1b14')
-  g.fillStyle = red; g.fillRect(-w / 2, -h / 2, w, h)
-  g.shadowColor = 'transparent'
-  g.fillStyle = GOLD_LIGHT; g.fillRect(-w / 2, -h / 2 + 4, w, 2); g.fillRect(-w / 2, h / 2 - 6, w, 2)
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `400 ${size}px ${NUM_FONT}`; spacing(g, size * 0.12)
-  g.fillText('GIVEAWAY', 0, 2)
-  g.restore(); spacing(g, 0)
-}
-
 function logo(g: G, x: number, y: number, size: number, align: 'left' | 'center') {
   g.font = `400 ${size}px ${NAME_FONT}`
   const textW = g.measureText('OPGrails').width, wr = size * 0.6
@@ -329,8 +311,6 @@ function kicker(g: G, text: string, x: number, y: number, size: number, align: C
 function ribbonText(label: ShareOptions['label'], n: number) {
   return label === 'rarest' ? (n === 1 ? 'MY RAREST CARD' : `MY ${n} RAREST`) : (n === 1 ? 'MOST WANTED' : `MY ${n} MOST WANTED`)
 }
-
-const ENTER = 'Like · Follow · Tag a friend to enter'
 
 /** Returns a PNG of the picture, or null where the browser can't draw or export it. */
 export async function shareImage(o: ShareOptions): Promise<Blob | null> {
@@ -355,7 +335,6 @@ export async function shareImage(o: ShareOptions): Promise<Blob | null> {
     } else y += 12
     y += nameText(g, o.name, left, y, colW, 66, 'left') + 86
     statsRow(g, o.stats, left, y, 52)
-    if (o.giveaway) { g.font = `600 18px ${BODY_FONT}`; g.fillStyle = CREAM; g.fillText(ENTER, left, H - 118) }
     logo(g, left, H - 54, 42, 'left')
     g.font = `600 15px ${BODY_FONT}`; g.fillStyle = 'rgba(255,248,232,.6)'; g.textAlign = 'right'; g.fillText('opgrails.com', W - 52, H - 44); g.textAlign = 'left'
     const ch = 380
@@ -380,13 +359,8 @@ export async function shareImage(o: ShareOptions): Promise<Blob | null> {
     const statSize = story ? 76 : 60
     const sw = statsRow(g, o.stats, 0, 0, statSize, true)
     statsRow(g, o.stats, cx - sw / 2, ribbonY + (story ? 200 : 140), statSize)
-    if (o.giveaway) {
-      g.font = `600 ${story ? 32 : 26}px ${BODY_FONT}`; g.fillStyle = CREAM; g.textAlign = 'center'
-      g.fillText(ENTER, cx, H - (story ? 140 : 100)); g.textAlign = 'left'
-    }
     g.font = `600 ${story ? 24 : 20}px ${BODY_FONT}`; g.fillStyle = 'rgba(255,248,232,.65)'; g.textAlign = 'center'; spacing(g, 2)
     g.fillText('opgrails.com', cx, H - (story ? 80 : 54)); g.textAlign = 'left'; spacing(g, 0)
   }
-  if (o.giveaway) giveawaySash(g, W, o.format === 'story' ? 40 : o.format === 'portrait' ? 34 : 28)
   try { return await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/png')) } catch { return null }
 }
