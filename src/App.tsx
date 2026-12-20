@@ -9,7 +9,8 @@ import { buildCards, eventMonths, rarityCount, type CardView, type ObtainLine } 
 import { gradedFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
-import { shareImage, type ShareStat } from './lib/share-image'
+import { shareImage, SHARE_SIZE, type ShareFormat, type ShareStat } from './lib/share-image'
+import { randomTitle, titlesFor } from './lib/collector-titles'
 import { BuyTab, MarketBadges, MarketMenu, SellTab, useMarket, useMarketCounts } from './Market'
 import { COLLECTION_PATH, WISHLIST_PATH, ListsContext, cardCode, readShared, shareHash, useLists, useListsState, type ListKind } from './lib/collection'
 
@@ -972,12 +973,26 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
         ...PROGRESS_ALWAYS.filter(v => have(v) > 0).slice(0, 2).map(v => ({ value: `${have(v)}/${VARIANT_TOTALS.get(v) ?? 0}`, label: SHORT_VARIANT[v] ?? v }))]
       : [{ value: String(cards.length), label: cards.length === 1 ? 'Card wanted' : 'Cards wanted' }]
     const title = kind === 'collection' ? (who ? listTitle(who, 'collection') : 'My collection') : (who ? listTitle(who, 'wishlist') : 'My wishlist')
-    return shareImage(title, stats, kind === 'collection' ? 'rarest' : 'wanted', cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })))
+    return shareImage({
+      name: title, badge, stats, label: kind === 'collection' ? 'rarest' : 'wanted', format, giveaway,
+      cards: cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })),
+    })
   }
-  const fileName = `opgrails-${kind}.png`
-  // A live preview of the share picture, redrawn shortly after the cards or the name change.
+  // Picture options: its shape, the collector title on the gold plaque, and a giveaway ribbon.
+  const [format, setFormat] = useState<ShareFormat>(() => matchMedia('(max-width: 700px)').matches ? 'portrait' : 'wide')
+  const [giveaway, setGiveaway] = useState(false)
+  const idKey = ids.join(',')
+  const titles = useMemo(() => titlesFor(cards.map(c => ({ name: c.name, variant: c.variant, copies: rarity(c) })), kind),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the card ids decide the titles
+    [kind, idKey])
+  // A random earned title to start with, and again when the cards change and the chosen one no longer fits.
+  const autoBadge = useMemo(() => randomTitle(titles), [titles])
+  const [pickedBadge, setBadge] = useState('')
+  const badge = pickedBadge === 'none' ? '' : titles.includes(pickedBadge) ? pickedBadge : autoBadge
+  const fileName = `opgrails-${kind}-${format}.png`
+  // A live preview of the share picture, redrawn shortly after the cards, the name or the options change.
   const [preview, setPreview] = useState('')
-  const previewKey = shared || !cards.length ? '' : `${who}|${cards.slice(0, 3).map(c => c.id).join(',')}|${cards.length}`
+  const previewKey = shared || !cards.length ? '' : `${who}|${cards.slice(0, 3).map(c => c.id).join(',')}|${cards.length}|${format}|${badge}|${giveaway}`
   useEffect(() => {
     if (!previewKey) return
     let url = '', stale = false
@@ -1082,14 +1097,30 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
             {mine && cards.length > 0 && (
               <section className="ins side-share">
                 <h3>Share your {kind}</h3>
+                <div className="share-formats" role="group" aria-label="Picture shape">
+                  {([['wide', 'Wide'], ['portrait', 'Portrait'], ['story', 'Story']] as const).map(([v, t]) => (
+                    <button key={v} className="chip" aria-pressed={format === v} onClick={() => setFormat(v)}>
+                      <span className={`sf-ico sf-${v}`} aria-hidden="true" />{t}
+                    </button>
+                  ))}
+                </div>
                 {preview && (
-                  <button className="share-preview" onClick={'share' in navigator ? share : download} aria-label="Share this picture">
-                    <img src={preview} alt={`Share picture: ${text.mine} with ${kind === 'collection' ? 'your three rarest cards' : 'your three most wanted cards'}`} width={1200} height={630} />
+                  <button className={`share-preview sp-${format}`} onClick={'share' in navigator ? share : download} aria-label="Share this picture">
+                    <img src={preview} alt={`Share picture: ${text.mine}${badge ? `, ${badge},` : ''} with ${kind === 'collection' ? 'your three rarest cards' : 'your three most wanted cards'}`} width={SHARE_SIZE[format][0]} height={SHARE_SIZE[format][1]} />
                   </button>
                 )}
                 <label className="col-name">Shared as
                   <input type="text" maxLength={40} placeholder="your name" value={l.name} onChange={e => l.setName(e.target.value)} aria-label="Your name on the shared page" />
                 </label>
+                <div className="col-name share-title">
+                  <label htmlFor="share-title">Title</label>
+                  <select id="share-title" value={badge || 'none'} onChange={e => setBadge(e.target.value)}>
+                    {titles.map(t => <option key={t} value={t}>{t}</option>)}
+                    <option value="none">No title</option>
+                  </select>
+                  <button className="chip st-roll" onClick={() => setBadge(randomTitle(titles, badge))} aria-label="Random title" title="Random title">🎲</button>
+                </div>
+                <label className="share-giveaway"><input type="checkbox" checked={giveaway} onChange={e => setGiveaway(e.target.checked)} /> Giveaway ribbon <span className="meta">adds “Like · Follow · Tag a friend to enter”</span></label>
                 <div className="col-share-bar">
                   <button className="own-wide" onClick={share}><span aria-hidden="true">↗</span> Share</button>
                   <button className="chip" onClick={copy}>Copy link</button>
@@ -1101,7 +1132,7 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
                   <p className="col-msg">“{message}”</p>
                   <input className="col-link" readOnly value={link} aria-label="Share link" onFocus={e => e.currentTarget.select()} />
                   <button className="link" onClick={copyMessage}>Copy message</button>
-                  <p className="col-help">On phones, Share sends this message with a picture of your three rarest cards. Saved in this browser; share again after adding cards.</p>
+                  <p className="col-help">On phones, Share sends this message with a picture of your three rarest cards. Pick Portrait for an Instagram or Facebook post, Story for stories and reels. Saved in this browser; share again after adding cards.</p>
                 </details>
               </section>
             )}
