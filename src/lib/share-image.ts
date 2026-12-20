@@ -236,7 +236,12 @@ function card(g: G, c: ShareCard, img: HTMLImageElement | null, cx: number, cy: 
   g.shadowColor = 'transparent'
   g.save(); roundRect(g, 0, 0, cw, ch, r); g.clip()
   g.fillStyle = '#f5eedc'; g.fillRect(0, 0, cw, ch)
-  if (img) g.drawImage(img, 0, 0, cw, ch)
+  if (img) {
+    // Fill the card without stretching: crop the picture's longer side to the card's 5:7 shape.
+    const ir = img.naturalWidth / img.naturalHeight, cr = cw / ch
+    const sw = ir > cr ? img.naturalHeight * cr : img.naturalWidth, sh = ir > cr ? img.naturalHeight : img.naturalWidth / cr
+    g.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, cw, ch)
+  }
   else {
     g.fillStyle = '#2a1d10'; g.textAlign = 'center'
     g.font = `400 ${cw * 0.15}px ${NUM_FONT}`; g.fillText(fit(g, c.cardNumber, cw - 24), cw / 2, ch / 2 - 10)
