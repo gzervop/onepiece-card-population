@@ -114,7 +114,7 @@ ${ldJson(ld)}
 ${s.body}
     </main>
     <footer class="foot">
-      <p><a href="${up}">All prize cards</a> · ${nav(POPULATION_PATH, 'One Piece card population')} · ${nav(PSA_PATH, 'One Piece PSA population')} · ${nav(BROWSE_PATH, 'Browse by set, character or artist')} · ${nav(GUIDE_PATH, 'How rare are prize cards?')} · ${nav(FOR_SALE_PATH, 'Cards for sale')} · ${nav(WANTED_PATH, 'Cards wanted')} · ${nav(MARKET_PATH, 'How the marketplace works')} · ${nav(ABOUT_PATH, 'About OPGrails')}</p>
+      <p><a href="${up}">All prize cards</a> · ${nav(POPULATION_PATH, 'One Piece card population')} · ${nav(PSA_PATH, 'One Piece PSA population')} · ${nav(BROWSE_PATH, 'Browse by set, character or artist')} · ${nav(GUIDE_PATH, 'How rare are prize cards?')} · ${nav(FOR_SALE_PATH, 'Cards for sale')} · ${nav(WANTED_PATH, 'Cards wanted')} · ${nav(MARKET_PATH, 'How the marketplace works')} · ${nav(ABOUT_PATH, 'About OPGrails')} · <a href="https://www.instagram.com/op_grails/" rel="me noopener" target="_blank">Instagram @op_grails</a></p>
       <p>Card names and images belong to their rights holders; images load from the official site.</p>
     </footer>
   </body>

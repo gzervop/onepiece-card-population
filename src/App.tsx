@@ -9,7 +9,8 @@ import { buildCards, eventMonths, rarityCount, type CardView, type ObtainLine } 
 import { gradedFor } from './lib/psa'
 import { SITE_TITLE, cardLabels, cardPath, cardTitle } from './lib/seo'
 import { buildHubs, hubsForCard, type Hub } from './lib/hubs'
-import { shareImage, type ShareStat } from './lib/share-image'
+import { shareImage, SHARE_SIZE, type ShareFormat, type ShareStat } from './lib/share-image'
+import { randomTitle, titlesFor } from './lib/collector-titles'
 import { BuyTab, MarketBadges, MarketMenu, SellTab, useMarket, useMarketCounts } from './Market'
 import { COLLECTION_PATH, WISHLIST_PATH, ListsContext, cardCode, readShared, shareHash, useLists, useListsState, type ListKind } from './lib/collection'
 
@@ -37,6 +38,7 @@ const BY_ID = new Map(ALL_CARDS.map(c => [c.id, c]))
 const BY_CODE = new Map(ALL_CARDS.map(c => [cardCode(c.id), c.id]))
 const COLLECTION_HREF = ROOT + COLLECTION_PATH
 const WISHLIST_HREF = ROOT + WISHLIST_PATH
+const INSTAGRAM = 'https://www.instagram.com/op_grails/'
 const LIST_HREF: Record<ListKind, string> = { collection: COLLECTION_HREF, wishlist: WISHLIST_HREF }
 /** Which list page this address is, if any. */
 const listPageFromUrl = (): ListKind | null => {
@@ -966,18 +968,31 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
   /** A picture of the three rarest cards, for the share sheet and for download. */
   const picture = () => {
     const have = (v: Variant) => cards.filter(c => c.variant === v).length
-    // The card count, then up to two Top cut counts the collector has started on (a 0 says nothing worth sharing).
+    // The card count, up to two Top cut counts the collector has started on, and manga rares (a 0 says nothing worth sharing).
     const stats: ShareStat[] = kind === 'collection'
       ? [{ value: String(cards.length), label: cards.length === 1 ? 'Prize card' : 'Prize cards' },
-        ...PROGRESS_ALWAYS.filter(v => have(v) > 0).slice(0, 2).map(v => ({ value: `${have(v)}/${VARIANT_TOTALS.get(v) ?? 0}`, label: SHORT_VARIANT[v] ?? v }))]
+        ...PROGRESS_ALWAYS.filter(v => have(v) > 0).slice(0, 2).map(v => ({ value: `${have(v)}/${VARIANT_TOTALS.get(v) ?? 0}`, label: SHORT_VARIANT[v] ?? v })),
+        ...(have('Manga rare') > 0 ? [{ value: `${have('Manga rare')}/${VARIANT_TOTALS.get('Manga rare') ?? 0}`, label: 'Manga' }] : [])]
       : [{ value: String(cards.length), label: cards.length === 1 ? 'Card wanted' : 'Cards wanted' }]
     const title = kind === 'collection' ? (who ? listTitle(who, 'collection') : 'My collection') : (who ? listTitle(who, 'wishlist') : 'My wishlist')
-    return shareImage(title, stats, kind === 'collection' ? 'rarest' : 'wanted', cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })))
+    return shareImage({
+      name: title, badge, stats, label: kind === 'collection' ? 'rarest' : 'wanted', format,
+      cards: cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })),
+    })
   }
-  const fileName = `opgrails-${kind}.png`
-  // A live preview of the share picture, redrawn shortly after the cards or the name change.
+  // Picture options: its shape and the collector title on the gold plaque.
+  const [format, setFormat] = useState<ShareFormat>(() => matchMedia('(max-width: 700px)').matches ? 'portrait' : 'wide')
+  const idKey = ids.join(',')
+  const titles = useMemo(() => titlesFor(cards.map(c => ({ name: c.name, variant: c.variant, copies: rarity(c) })), kind),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the card ids decide the titles
+    [kind, idKey])
+  // The title that best matches the cards, unless the collector picked another that still fits.
+  const [pickedBadge, setBadge] = useState('')
+  const badge = pickedBadge === 'none' ? '' : titles.includes(pickedBadge) ? pickedBadge : titles[0] ?? ''
+  const fileName = `opgrails-${kind}-${format}.png`
+  // A live preview of the share picture, redrawn shortly after the cards, the name or the options change.
   const [preview, setPreview] = useState('')
-  const previewKey = shared || !cards.length ? '' : `${who}|${cards.slice(0, 3).map(c => c.id).join(',')}|${cards.length}`
+  const previewKey = shared || !cards.length ? '' : `${who}|${cards.slice(0, 3).map(c => c.id).join(',')}|${cards.length}|${format}|${badge}`
   useEffect(() => {
     if (!previewKey) return
     let url = '', stale = false
@@ -1082,26 +1097,42 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
             {mine && cards.length > 0 && (
               <section className="ins side-share">
                 <h3>Share your {kind}</h3>
+                <div className="share-formats" role="group" aria-label="Picture shape">
+                  {([['wide', 'Wide'], ['portrait', 'Portrait'], ['story', 'Story']] as const).map(([v, t]) => (
+                    <button key={v} className="chip" aria-pressed={format === v} onClick={() => setFormat(v)}>
+                      <span className={`sf-ico sf-${v}`} aria-hidden="true" />{t}
+                    </button>
+                  ))}
+                </div>
                 {preview && (
-                  <button className="share-preview" onClick={'share' in navigator ? share : download} aria-label="Share this picture">
-                    <img src={preview} alt={`Share picture: ${text.mine} with ${kind === 'collection' ? 'your three rarest cards' : 'your three most wanted cards'}`} width={1200} height={630} />
+                  <button className={`share-preview sp-${format}`} onClick={'share' in navigator ? share : download} aria-label="Share this picture">
+                    <img src={preview} alt={`Share picture: ${text.mine}${badge ? `, ${badge},` : ''} with ${kind === 'collection' ? 'your three rarest cards' : 'your three most wanted cards'}`} width={SHARE_SIZE[format][0]} height={SHARE_SIZE[format][1]} />
                   </button>
                 )}
                 <label className="col-name">Shared as
                   <input type="text" maxLength={40} placeholder="your name" value={l.name} onChange={e => l.setName(e.target.value)} aria-label="Your name on the shared page" />
                 </label>
+                <div className="col-name share-title">
+                  <label htmlFor="share-title">Title</label>
+                  <select id="share-title" value={badge || 'none'} onChange={e => setBadge(e.target.value)}>
+                    {titles.map(t => <option key={t} value={t}>{t}</option>)}
+                    <option value="none">No title</option>
+                  </select>
+                  <button className="chip st-roll" onClick={() => setBadge(randomTitle(titles, badge))} aria-label="Random title" title="Random title">🎲</button>
+                </div>
                 <div className="col-share-bar">
                   <button className="own-wide" onClick={share}><span aria-hidden="true">↗</span> Share</button>
                   <button className="chip" onClick={copy}>Copy link</button>
                   <button className="chip" onClick={download}>Save picture</button>
                 </div>
                 <span className="col-note" role="status">{note}</span>
+                <p className="share-tag">Posting it? Tag <a href={INSTAGRAM} rel="noopener" target="_blank">@op_grails</a> on Instagram.</p>
                 <details className="col-more">
                   <summary>Link and message</summary>
                   <p className="col-msg">“{message}”</p>
                   <input className="col-link" readOnly value={link} aria-label="Share link" onFocus={e => e.currentTarget.select()} />
                   <button className="link" onClick={copyMessage}>Copy message</button>
-                  <p className="col-help">On phones, Share sends this message with a picture of your three rarest cards. Saved in this browser; share again after adding cards.</p>
+                  <p className="col-help">On phones, Share sends this message with a picture of your three rarest cards. Pick Portrait for an Instagram or Facebook post, Story for stories and reels. Saved in this browser; share again after adding cards.</p>
                 </details>
               </section>
             )}
@@ -1425,7 +1456,7 @@ export default function App() {
         )}
         {limit < groups.length && <div ref={more} className="more"><button className="link" onClick={() => setLimit(n => n + BATCH)}>Show more cards ({groups.length - limit} left)</button></div>}
         <footer className="foot">
-          <nav className="foot-links"><a href={ROOT + 'one-piece-card-population/'}>One Piece card population</a><a href={ROOT + 'one-piece-psa-population/'}>PSA population</a><a href={ROOT + 'browse/'}>Browse by set, character or artist</a><a href={ROOT + 'guides/how-rare-are-one-piece-prize-cards/'}>How rare are prize cards?</a><a href={ROOT + 'about/'}>About OPGrails</a></nav>
+          <nav className="foot-links"><a href={ROOT + 'one-piece-card-population/'}>One Piece card population</a><a href={ROOT + 'one-piece-psa-population/'}>PSA population</a><a href={ROOT + 'browse/'}>Browse by set, character or artist</a><a href={ROOT + 'guides/how-rare-are-one-piece-prize-cards/'}>How rare are prize cards?</a><a href={ROOT + 'about/'}>About OPGrails</a><a href={INSTAGRAM} rel="me noopener" target="_blank">Instagram @op_grails</a></nav>
           Card names and images belong to their rights holders; images load from the official site. <button className="link" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="footer">How the counts work</button>
         </footer>
         </div>
