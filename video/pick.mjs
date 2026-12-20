@@ -173,6 +173,36 @@ export const stories = {
   // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
   // The rarest final count is the OP09-069 Law (48); the Dec 2026 Mihawk shows 40 but is still being given out.
   // Not tied to one card's own facts, so it has its own key; "card" is the card shown.
+  'top32': {
+    card: 'OP02-096_rg23',
+    countdown: true,
+    hook: { top: 'Only', big: '2', bottom: 'Top 32 cards ever made' },
+    items: [
+      { card: 'OP02-096_rg23', mark: '1 of 2', tier: 'Top 32 alt art', short: 'Kuzan', name: 'Kuzan', sub: 'OP02-096 · Championship 2023 Regionals', count: 736, unit: 'copies<br>given out',
+        voice: 'The first one: Kuzan, from the twenty twenty three Regionals! Seven hundred thirty six copies!' },
+      { card: 'OP03-013_rg23', mark: '2 of 2', tier: 'Top 32 alt art', short: 'Marco', name: 'Marco', sub: 'OP03-013 · Championship 2023 Regionals', count: 768, unit: 'copies<br>given out',
+        voice: 'And the second: Marco, from the last Regionals of twenty twenty three! Seven hundred sixty eight!' },
+    ],
+    end: { note: 'No Top 32 alt art has been made since 2023', text: 'Do you have one of them?' },
+    voice: {
+      hook: 'Did you know? Only two Top 32 prize cards were ever made!',
+      cta: 'None since twenty twenty three! Do you have one of them?',
+    },
+    caption: [
+      'Only 2 Top 32 prize cards were ever made 🏴‍☠️',
+      '',
+      'OP02-096 Kuzan: Top 32 at the Championship 2023 Regionals (July – October 2023), 736 copies given out',
+      'OP03-013 Marco: Top 32 at the Championship 2023 Regionals (October – December 2023), 768 copies given out',
+      '',
+      'Both were given out at the 2023 Regionals, and no Top 32 alt art has been made since.',
+      '',
+      'Do you have one of them? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #kuzan #marco #opgrails',
+    ].join('\n'),
+  },
   'rarest-2023': {
     card: 'OP01-025_tc23',
     countdown: true,

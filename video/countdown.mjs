@@ -4,11 +4,11 @@ import { FONTS, WHEEL, esc, W, H } from './shared.mjs'
 /** t: { hook, items: [{ rank, tier, name, sub, count, unit }], end: { top, text } }; S from countdownTimes(). */
 export function countdownPage(t, imgs, S) {
   const items = t.items.map((x, i) => `<div class="item" id="it${i}">
-  <div class="rank"><b>#${x.rank}</b><span>${esc(x.tier)}</span></div>
+  <div class="rank"><b>${esc(x.mark ?? "#" + x.rank)}</b><span>${esc(x.tier)}</span></div>
   <div class="cws">${imgs[i].map((src, j) => `<div class="cw"><img class="im${i}" src="${src}"><div class="shine"><i class="sh${i}"></i></div></div>`).join('')}</div>
   <div class="name">${esc(x.name)}</div><div class="sub">${esc(x.sub)}</div>
   <div class="pop"><div class="num" id="n${i}">0</div><div class="unit">${x.unit}</div></div></div>`).join('')
-  const row = t.items.map((x, i) => `<div class="rc${imgs[i].length > 1 ? ' two' : ''}" id="rc${i}"><div class="ri">${imgs[i].map(src => `<img src="${src}">`).join('')}</div><b>#${x.rank}</b><div class="rt">${esc(x.short)}</div><div class="rn">${esc(x.count.toLocaleString('en-US'))}${x.atLeast ? '+' : ''}</div></div>`).join('')
+  const row = t.items.map((x, i) => `<div class="rc${imgs[i].length > 1 ? ' two' : ''}" id="rc${i}"><div class="ri">${imgs[i].map(src => `<img src="${src}">`).join('')}</div><b>${esc(x.mark ?? "#" + x.rank)}</b><div class="rt">${esc(x.short)}</div><div class="rn">${esc(x.count.toLocaleString('en-US'))}${x.atLeast ? '+' : ''}</div></div>`).join('')
   return `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
 *{box-sizing:border-box;margin:0}
 html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#efe6d2;font-family:Inter,sans-serif}
@@ -39,7 +39,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#e
 .rc{width:310px;text-align:center;position:relative}
 .ri{display:flex;justify-content:center;align-items:center;height:441px}.rc.two{width:330px}.rc.two .ri img{width:175px;margin:0 -6px}.rc.two .ri img:first-child{transform:rotate(-5deg)}.rc.two .ri img:last-child{transform:rotate(5deg) translateY(10px)}
 .rc img{display:block;width:310px;border-radius:16px;box-shadow:0 0 0 3px rgba(232,180,60,.85),0 20px 60px rgba(0,0,0,.6)}
-.rc b{position:absolute;top:-28px;left:50%;transform:translateX(-50%);font:400 60px/1 Anton,sans-serif;color:#0b1724;background:#e8b43c;padding:6px 20px;border-radius:14px}
+.rc b{white-space:nowrap;position:absolute;top:-28px;left:50%;transform:translateX(-50%);font:400 60px/1 Anton,sans-serif;color:#0b1724;background:#e8b43c;padding:6px 20px;border-radius:14px}
 .rc .rt{font:800 32px/1.2 Inter,sans-serif;text-transform:uppercase;margin-top:22px;color:#a9b4c2}
 .rc .rn{font:400 80px/1 Anton,sans-serif;color:#e8b43c;margin-top:6px}
 .end{position:absolute;left:60px;right:60px;top:1000px;text-align:center}
