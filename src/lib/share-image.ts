@@ -201,10 +201,17 @@ function nameText(g: G, name: string, x: number, y: number, width: number, size:
   return px * 0.95 + (lines.length - 1) * lh
 }
 
+/** The stat size, from `size` down, at which the row fits the width. */
+function statSize(g: G, stats: ShareStat[], size: number, max: number): number {
+  let px = size
+  while (px > 24 && statsRow(g, stats, 0, 0, px, true) > max) px -= 2
+  return px
+}
+
 /** Stats in a row: big numbers, small gold labels, thin gold rules between. Returns the row's width. */
 function statsRow(g: G, stats: ShareStat[], x: number, y: number, size: number, measureOnly = false): number {
   let sx = x
-  stats.slice(0, 3).forEach((st, i) => {
+  stats.slice(0, 4).forEach((st, i) => {
     if (i) { if (!measureOnly) { g.fillStyle = 'rgba(242,182,90,.5)'; g.fillRect(sx, y - size * 0.82, 2, size * 1.35) } sx += size * 0.5 }
     const [num, of] = st.value.split('/')
     g.font = `400 ${size}px ${NUM_FONT}`
@@ -334,7 +341,7 @@ export async function shareImage(o: ShareOptions): Promise<Blob | null> {
       y += plaque(g, o.badge, left + colW / 2 - 14, y, colW - 30, 24) + 22
     } else y += 12
     y += nameText(g, o.name, left, y, colW, 66, 'left') + 86
-    statsRow(g, o.stats, left, y, 52)
+    statsRow(g, o.stats, left, y, statSize(g, o.stats, 52, colW))
     logo(g, left, H - 54, 42, 'left')
     g.font = `600 15px ${BODY_FONT}`; g.fillStyle = 'rgba(255,248,232,.6)'; g.textAlign = 'right'; g.fillText('opgrails.com  ·  @op_grails', W - 52, H - 44); g.textAlign = 'left'
     const ch = 380
@@ -356,9 +363,9 @@ export async function shareImage(o: ShareOptions): Promise<Blob | null> {
     fan(g, cards, imgs, cx, cardsY, ch, story ? 255 : 215)
     const ribbonY = cardsY + ch / 2 + (story ? 70 : 52)
     if (n) ribbon(g, ribbonText(o.label, n), cx, ribbonY, story ? 40 : 32)
-    const statSize = story ? 76 : 60
-    const sw = statsRow(g, o.stats, 0, 0, statSize, true)
-    statsRow(g, o.stats, cx - sw / 2, ribbonY + (story ? 200 : 140), statSize)
+    const ss = statSize(g, o.stats, story ? 76 : 60, W - 160)
+    const sw = statsRow(g, o.stats, 0, 0, ss, true)
+    statsRow(g, o.stats, cx - sw / 2, ribbonY + (story ? 200 : 140), ss)
     g.font = `600 ${story ? 24 : 20}px ${BODY_FONT}`; g.fillStyle = 'rgba(255,248,232,.65)'; g.textAlign = 'center'; spacing(g, 2)
     g.fillText('opgrails.com  ·  @op_grails', cx, H - (story ? 80 : 54)); g.textAlign = 'left'; spacing(g, 0)
   }

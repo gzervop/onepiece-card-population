@@ -968,10 +968,11 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
   /** A picture of the three rarest cards, for the share sheet and for download. */
   const picture = () => {
     const have = (v: Variant) => cards.filter(c => c.variant === v).length
-    // The card count, then up to two Top cut counts the collector has started on (a 0 says nothing worth sharing).
+    // The card count, up to two Top cut counts the collector has started on, and manga rares (a 0 says nothing worth sharing).
     const stats: ShareStat[] = kind === 'collection'
       ? [{ value: String(cards.length), label: cards.length === 1 ? 'Prize card' : 'Prize cards' },
-        ...PROGRESS_ALWAYS.filter(v => have(v) > 0).slice(0, 2).map(v => ({ value: `${have(v)}/${VARIANT_TOTALS.get(v) ?? 0}`, label: SHORT_VARIANT[v] ?? v }))]
+        ...PROGRESS_ALWAYS.filter(v => have(v) > 0).slice(0, 2).map(v => ({ value: `${have(v)}/${VARIANT_TOTALS.get(v) ?? 0}`, label: SHORT_VARIANT[v] ?? v })),
+        ...(have('Manga rare') > 0 ? [{ value: `${have('Manga rare')}/${VARIANT_TOTALS.get('Manga rare') ?? 0}`, label: 'Manga' }] : [])]
       : [{ value: String(cards.length), label: cards.length === 1 ? 'Card wanted' : 'Cards wanted' }]
     const title = kind === 'collection' ? (who ? listTitle(who, 'collection') : 'My collection') : (who ? listTitle(who, 'wishlist') : 'My wishlist')
     return shareImage({
