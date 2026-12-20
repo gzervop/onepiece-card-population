@@ -38,6 +38,7 @@ const BY_ID = new Map(ALL_CARDS.map(c => [c.id, c]))
 const BY_CODE = new Map(ALL_CARDS.map(c => [cardCode(c.id), c.id]))
 const COLLECTION_HREF = ROOT + COLLECTION_PATH
 const WISHLIST_HREF = ROOT + WISHLIST_PATH
+const INSTAGRAM = 'https://www.instagram.com/op_grails/'
 const LIST_HREF: Record<ListKind, string> = { collection: COLLECTION_HREF, wishlist: WISHLIST_HREF }
 /** Which list page this address is, if any. */
 const listPageFromUrl = (): ListKind | null => {
@@ -1124,6 +1125,7 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
                   <button className="chip" onClick={download}>Save picture</button>
                 </div>
                 <span className="col-note" role="status">{note}</span>
+                <p className="share-tag">Posting it? Tag <a href={INSTAGRAM} rel="noopener" target="_blank">@op_grails</a> on Instagram.</p>
                 <details className="col-more">
                   <summary>Link and message</summary>
                   <p className="col-msg">“{message}”</p>
@@ -1453,7 +1455,7 @@ export default function App() {
         )}
         {limit < groups.length && <div ref={more} className="more"><button className="link" onClick={() => setLimit(n => n + BATCH)}>Show more cards ({groups.length - limit} left)</button></div>}
         <footer className="foot">
-          <nav className="foot-links"><a href={ROOT + 'one-piece-card-population/'}>One Piece card population</a><a href={ROOT + 'one-piece-psa-population/'}>PSA population</a><a href={ROOT + 'browse/'}>Browse by set, character or artist</a><a href={ROOT + 'guides/how-rare-are-one-piece-prize-cards/'}>How rare are prize cards?</a><a href={ROOT + 'about/'}>About OPGrails</a></nav>
+          <nav className="foot-links"><a href={ROOT + 'one-piece-card-population/'}>One Piece card population</a><a href={ROOT + 'one-piece-psa-population/'}>PSA population</a><a href={ROOT + 'browse/'}>Browse by set, character or artist</a><a href={ROOT + 'guides/how-rare-are-one-piece-prize-cards/'}>How rare are prize cards?</a><a href={ROOT + 'about/'}>About OPGrails</a><a href={INSTAGRAM} rel="me noopener" target="_blank">Instagram @op_grails</a></nav>
           Card names and images belong to their rights holders; images load from the official site. <button className="link" onClick={() => setShowInfo(true)} data-umami-event="Info panel" data-umami-event-from="footer">How the counts work</button>
         </footer>
         </div>

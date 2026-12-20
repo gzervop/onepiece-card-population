@@ -336,7 +336,7 @@ export async function shareImage(o: ShareOptions): Promise<Blob | null> {
     y += nameText(g, o.name, left, y, colW, 66, 'left') + 86
     statsRow(g, o.stats, left, y, 52)
     logo(g, left, H - 54, 42, 'left')
-    g.font = `600 15px ${BODY_FONT}`; g.fillStyle = 'rgba(255,248,232,.6)'; g.textAlign = 'right'; g.fillText('opgrails.com', W - 52, H - 44); g.textAlign = 'left'
+    g.font = `600 15px ${BODY_FONT}`; g.fillStyle = 'rgba(255,248,232,.6)'; g.textAlign = 'right'; g.fillText('opgrails.com  ·  @op_grails', W - 52, H - 44); g.textAlign = 'left'
     const ch = 380
     fan(g, cards, imgs, 850, 270, ch, 175)
     if (n) ribbon(g, ribbonText(o.label, n), 850, H - 140, 28)
@@ -360,7 +360,7 @@ export async function shareImage(o: ShareOptions): Promise<Blob | null> {
     const sw = statsRow(g, o.stats, 0, 0, statSize, true)
     statsRow(g, o.stats, cx - sw / 2, ribbonY + (story ? 200 : 140), statSize)
     g.font = `600 ${story ? 24 : 20}px ${BODY_FONT}`; g.fillStyle = 'rgba(255,248,232,.65)'; g.textAlign = 'center'; spacing(g, 2)
-    g.fillText('opgrails.com', cx, H - (story ? 80 : 54)); g.textAlign = 'left'; spacing(g, 0)
+    g.fillText('opgrails.com  ·  @op_grails', cx, H - (story ? 80 : 54)); g.textAlign = 'left'; spacing(g, 0)
   }
   try { return await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/png')) } catch { return null }
 }
