@@ -173,6 +173,34 @@ export const stories = {
   // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
   // The rarest final count is the OP09-069 Law (48); the Dec 2026 Mihawk shows 40 but is still being given out.
   // Not tied to one card's own facts, so it has its own key; "card" is the card shown.
+  'flame-auction': {
+    card: 'TROPHY_ff-na',
+    hook: { top: 'One card sold for', big: '$269K', bottom: 'at a US auction' },
+    fact: 'Only the champion of the Flame-Flame Fruit Coliseum in Dallas (Sept 2026, up to 5,000 players) got this 1/1 trophy card. Graded PSA 10, it sold at Goldin on Dec 16, 2026 for $269,620.',
+    factSource: 'Goldin Fall Pop Culture Elite Auction (Auction Report); official event page',
+    voice: {
+      hook: 'Two hundred sixty nine thousand dollars... for one single card!',
+      card: 'The Flame-Flame Fruit trophy card! Only one copy exists!',
+      fact: 'Only the champion of the Flame-Flame Fruit Coliseum in Dallas got it. Graded PSA ten, it just sold at Goldin for two hundred sixty nine thousand dollars!',
+    },
+    cta: {
+      text: 'Would you pay that for one card?',
+      voice: 'So... would you pay that much for one card?',
+    },
+    caption: [
+      'One card. One copy. $269,620. 🔥',
+      '',
+      'The Flame-Flame Fruit Coliseum North America Champion trophy card is a true 1/1: only the champion of the Flame-Flame Fruit Coliseum at BCG Fest Dallas (September 19-20, 2026, up to 5,000 players) received it.',
+      '',
+      'Graded PSA 10, it sold at Goldin\'s Fall Pop Culture Elite Auction on December 16, 2026 for $269,620.',
+      '',
+      'Would you pay that for one card? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #flameflamefruit #goldin #opgrails',
+    ].join('\n'),
+  },
   'top32': {
     card: 'OP02-096_rg23',
     countdown: true,
