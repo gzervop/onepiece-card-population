@@ -173,6 +173,35 @@ export const stories = {
   // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
   // The rarest final count is the OP09-069 Law (48); the Dec 2026 Mihawk shows 40 but is still being given out.
   // Not tied to one card's own facts, so it has its own key; "card" is the card shown.
+  'tc-dec26-luffy': {
+    card: 'OP16-015_tc-dec26',
+    hook: { top: 'Only', big: '832', bottom: 'of this Luffy will exist' },
+    stat: { num: '640', unit: 'copies<br>so far', count: false },
+    fact: '10 of the 13 Treasure Cup December events are done. The last 3 (Orlando, London, Melbourne) are in January, so it ends at 832 copies: the second rarest Top 64 of 2026.',
+    factSource: 'OPGrails count from the official event page, December 2026',
+    voice: {
+      hook: 'Only eight hundred thirty two of this Luffy will ever exist!',
+      card: 'The Top 64 Luffy from Treasure Cup December! Six hundred forty given out so far!',
+      fact: 'The last three events are in January. Then it ends at eight hundred thirty two... the second rarest Top 64 of the year!',
+    },
+    cta: {
+      text: 'Are you chasing this Luffy?',
+      voice: 'So... are you chasing this Luffy? Tell me in the comments!',
+    },
+    caption: [
+      'The newest Treasure Cup Luffy: only 640 copies so far 🏴‍☠️',
+      '',
+      'OP16-015 Monkey.D.Luffy is the Top 64 prize of Treasure Cup December 2026. 10 of its 13 events are done, so 640 copies have been given out.',
+      '',
+      'The last 3 events (Orlando, London and Melbourne) are in January. When they are done, it will end at 832 copies: the second rarest Top 64 card of 2026, after the March Treasure Cup Garp.',
+      '',
+      'Are you chasing this Luffy? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #treasurecup #luffy #opgrails',
+    ].join('\n'),
+  },
   'flame-auction': {
     card: 'TROPHY_ff-na',
     hook: { top: 'One card sold for', big: '$269K', bottom: 'at a US auction' },
