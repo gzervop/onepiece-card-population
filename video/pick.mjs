@@ -204,12 +204,12 @@ export const stories = {
   'rarest-boa': {
     card: 'OP16-032_tc-aug26',
     hook: { top: 'The rarest Boa Hancock', big: '146', bottom: 'copies given out' },
-    fact: 'The Top 8 prize of Treasure Cup August 2026: 8 copies at each of 18 events, plus 2 at the Gen Con Treasure Cup. The other Boa prize card, the Regionals Top 64, has over 2,100.',
+    fact: 'The Top 8 prize of Treasure Cup August 2026: 8 copies at each of 18 events, plus 2 at the Gen Con Treasure Cup. The Regionals Top 64 Boa has over 2,100.',
     factSource: 'OPGrails count from the official event pages',
     voice: {
       hook: 'The rarest Boa Hancock prize card... only one hundred forty six copies!',
       card: 'This Top 8 Boa, from Treasure Cup August!',
-      fact: 'Eight copies at each of eighteen events, plus two at Gen Con. The other Boa prize card? Over two thousand one hundred!',
+      fact: 'Eight copies at each of eighteen events, plus two at Gen Con. The Regionals Top 64 Boa? Over two thousand one hundred!',
     },
     cta: {
       text: 'Is she in your collection?',
@@ -220,7 +220,9 @@ export const stories = {
       '',
       'OP16-032 Boa Hancock was the Top 8 prize of Treasure Cup August 2026: 8 copies at each of 18 events, plus 2 at the Gen Con Treasure Cup.',
       '',
-      'The other Boa prize card, the OP14-112 Regionals Top 64 alt art, has over 2,100 copies.',
+      'For comparison, the OP14-112 Regionals Top 64 Boa has over 2,100 copies.',
+      '',
+      'Store winner promos, like the OP-15 Release Event Boa, are given at every participating store, so their count isn\'t known and they aren\'t in this ranking.',
       '',
       'Is she in your collection? 👇 Comment below!',
       '',
