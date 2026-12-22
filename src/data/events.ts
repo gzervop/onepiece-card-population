@@ -679,5 +679,30 @@ events.push(
   storeWin('store-heroines-vol2-2026', 'Heroines Battle Vol.2', SC + 'heroines-battle-vol2.html', '2026-11-06', '2026-12-06', one('EB03-006_hb2'), 'The Winner got the EB03-006 Nami Winner version; every player got the regular participation version.'),
 )
 
+// Pre-release winner cards. The official site calls these Release Events from OP-10 on; OP-09, OP-17 and OP-18 launched with an anniversary event.
+const releaseWin = (...a: Parameters<typeof storeWin>): EventSeries => ({ ...storeWin(...a), collectedOn: '2026-12-22' })
+/** The 4th Anniversary events also gave each store 1 extra Winner Card to hand to any participant. */
+const withLucky = (e: EventSeries): EventSeries => ({ ...e, prizeTiers: [...e.prizeTiers, { ...e.prizeTiers[0], label: 'Lucky Prize (1 participant per store)' }] })
+events.push(
+  releaseWin('store-pr-op02', 'OP-02 Pre-Release Tournament', SC + '2023/store_tournament_op02/', '2023-03-03', '2023-03-09', one('P-025_pr02'), 'The Winner got the Gold Stamp P-025 Smoker; every player got the regular P-025.'),
+  releaseWin('store-pr-op03', 'OP-03 Pre-Release Tournament', SC + '2023/store_tournament_op03/', '2023-06-23', '2023-06-29', one('ST01-009_pr03'), 'The Winner got the Silver Foil + Gold Stamp ST01-009 Vivi.'),
+  releaseWin('store-pr-op07', 'OP-07 Pre-Release Tournament', SC + '2024/store_tournament_op07/', '2024-06-21', '2024-06-27', one('P-067_pr07'), 'The Winner got the Silver Foil + Gold Stamp P-067 Kid.'),
+  releaseWin('store-pr-op08', 'OP-08 Pre-Release Tournament', SC + '2024/store_tournament_op08/', '2024-09-06', '2024-09-12', one('P-071_pr08'), 'The Winner got the Silver Foil + Gold Stamp P-071 Marco.'),
+  releaseWin('store-re-st15-20', '[ST-15]~[ST-20] Deck Limited Battle (Release Event)', SC + '2024/deckbattle_st15-20/', '2024-10-25', '2024-11-15',
+    pack(['OP02-022_st15re', 'OP02-034_st15re', 'OP03-116_st15re', 'OP07-040_st15re', 'P-045_st15re', 'ST06-006_st15re']), 'The Winner got 1 Winner Pack (1 card, 6 types, silver foil).'),
+  releaseWin('store-2nd-anniv', '2nd Anniversary Tournament (OP-09)', SC + '2024/2nd_anniversary_tournament/', '2024-12-06', '2024-12-27',
+    ['ST13-001_ann2', 'ST13-002_ann2', 'ST13-003_ann2'].map(printingId => ({ printingId, copiesPerPlayer: 1 })), 'The Winner got a set of 3 Leader cards with the 2nd Anniversary gold stamp (Sabo, Ace, Luffy).'),
+  releaseWin('store-re-op10', 'OP-10 Release Event', SC + '2025/store_tournament_op10/', '2025-03-14', '2025-03-20', one('P-084_re10'), 'The Winner got the Silver Foil + Gold Stamp P-084 Buggy.'),
+  releaseWin('store-re-op11', 'OP-11 Release Event', SC + '2025/store_tournament_op11/', '2025-05-30', '2025-06-05', one('P-081_re11'), 'The Winner got the Silver Foil + Gold Stamp P-081 Mihawk.'),
+  releaseWin('store-re-op12', 'OP-12 Release Event', SC + '2025/store_tournament_op12/', '2025-08-15', '2025-08-21', one('P-092_re12'), 'The Winner got the Silver Foil + Gold Stamp P-092 Koby.'),
+  releaseWin('store-re-op14', 'OP14-EB04 Release Event', SC + '2026/store-tournament-op14/', '2026-01-09', '2026-01-15', one('P-096_re14'), 'The Winner got the P-096 Girl Winner version.'),
+  releaseWin('store-re-op15', 'OP15-EB04 Release Event', SC + '2026/store-tournament-op15/', '2026-03-27', '2026-04-02', one('P-115_re15'), 'The Winner got the P-115 Boa Hancock Winner version.'),
+  releaseWin('store-re-op16', 'OP-16 Release Event', SC + 'store-tournament-op16.html', '2026-06-05', '2026-06-11', one('P-135_re16'), 'The Winner got the P-135 Luffy Winner version.'),
+  withLucky(releaseWin('store-4th-anniv-op17', '4th Anniversary Event (OP-17 Release Event)', SC + 'store-tournament-op17.html', '2026-08-21', '2026-09-13', one('P-110_ann4'), 'The Winner got the Silver Foil + Gold Stamp P-110 Luffy. Each store gave 1 more to a participant as a Lucky Prize.')),
+  withLucky(releaseWin('store-4th-anniv-op18', '4th Anniversary Event (OP-18 Release Event)', SC + 'store-tournament-op18.html', '2026-11-20', '2026-12-17', one('P-161_ann4'), 'The Winner got the Silver Foil + Gold Stamp P-161 Luffy. Each store gave 1 more to a participant as a Lucky Prize.')),
+  releaseWin('store-re-st37-38', 'ST-37 & ST-38 Release Event', SC + 'store-tournament-st37-38.html', '2026-12-18', '2027-01-10', one('OP14-083_st37re'), 'The Winner Pack holds the OP14-083 Ms. Wednesday Winner version.'),
+  releaseWin('store-re-eb06', 'EB-06 Release Event', SC + 'store-tournament-eb06.html', '2027-01-29', '2027-02-04', one('EB02-017_eb06re'), 'The Winner gets the Silver Foil + Gold Stamp EB02-017 Nami.'),
+)
+
 // Random packs at the Championship Finals, shown as equal-odds estimates (see packs.ts).
 events.push(...packEvents(events))
