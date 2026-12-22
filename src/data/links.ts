@@ -437,4 +437,8 @@ export const marketLinks: Record<string, { tcgplayer?: number; cardmarket?: stri
   'OP03-116_rg24': { cardmarket: 'Special-Tournaments-Promos/Shirahoshi-OP03-116-V1?language=1' },
   'ST10-013_rg24': { cardmarket: 'Special-Tournaments-Promos/EustassCaptainKid-ST10-013?language=1' },
   'OP02-098_tc24': { cardmarket: 'Special-Tournaments-Promos/Koby-OP02-098-V7?language=1' },
+  'P-025_pr02': { tcgplayer: 482216 },
+  'P-045_st15re': { tcgplayer: 588179 },
+  'OP03-116_st15re': { tcgplayer: 588173 },
+  'ST06-006_st15re': { tcgplayer: 588181 },
 }
