@@ -28,6 +28,7 @@ export type Variant =
   | 'Uncut sheet'
   | 'Jumbo card'
   | 'Manga rare'
+  | 'SP'
   | 'Gold SP'
   | 'Silver SP'
   | 'SSP'
@@ -71,6 +72,8 @@ export interface Printing {
   boosterEstimate?: { mid: number; low: number; high: number; set: string
     /** English PSA graded copies when read; left out when there are too few to go by. */
     graded?: number; ownOdds?: boolean
+    /** SP cards: average PSA count of the set's two most graded SPs, which the estimate is worked out from (see sp.ts). */
+    setTop?: number
     /** Young sets: months since the English release, and how much the PSA count is scaled up to where it should end up. */
     growth?: { months: number; factor: number }
     /** How the number was reached when it isn't the usual set average, e.g. "averaged across the gold and silver versions". */

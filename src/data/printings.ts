@@ -1,6 +1,7 @@
 import type { Color, Printing } from './types'
 import { packPrintings } from './packs.ts'
 import { mangaPrintings } from './manga.ts'
+import { spPrintings } from './sp.ts'
 import { artists } from './artists.ts'
 
 // Image URLs are the official ones from en.onepiece-cardgame.com event pages.
@@ -447,6 +448,7 @@ printings.push(
 
 printings.push(...packPrintings)
 printings.push(...mangaPrintings)
+printings.push(...spPrintings)
 
 const overrides: Record<string, Printing['populationOverride']> = {
   'OP08-106_serial': { value: 1200, note: 'Serial print run: numbered up to 1,200' },

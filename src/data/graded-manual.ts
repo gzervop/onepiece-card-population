@@ -4,6 +4,8 @@
 //
 // Example:
 //   'OP15-119_rs2': [{ grader: 'PSA', total: 84, g10: 40, g9: 32, checked: '2026-12-06' }],
+import { spGraded } from './sp.ts'
+
 export interface ManualGraded {
   grader: 'PSA' | 'BGS' | 'CGC'
   /** All copies graded by this grader. */
@@ -17,6 +19,8 @@ export interface ManualGraded {
 }
 
 export const gradedManual: Record<string, ManualGraded[]> = {
+  // SP cards (English), PSA population report read 22 Dec 2026 (see sp.ts)
+  ...spGraded,
   // Gold/silver SP and crew parallels (English), PSA population report read 10 Dec 2026
   'OP05-119_op11-gold': [{ grader: 'PSA', total: 1049, g10: 848, checked: '2026-12-10' }],
   'OP05-119_op11-silver': [{ grader: 'PSA', total: 1175, g10: 916, checked: '2026-12-10' }],
