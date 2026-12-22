@@ -348,7 +348,7 @@ function marketPage(): SitePage {
 // The listings change every day, so the page is a shell and a small script fills it from the API
 // (GET /api/market) and the card list the build writes (market-cards.json).
 
-function marketListPage(kind: 'sale' | 'wanted'): SitePage {
+function marketListPage(kind: 'sale' | 'wanted', cards: CardView[], labels: Map<string, string>): SitePage {
   const sale = kind === 'sale'
   const path = sale ? FOR_SALE_PATH : WANTED_PATH
   const up = '../'
@@ -410,6 +410,11 @@ function marketListPage(kind: 'sale' | 'wanted'): SitePage {
       <div id="mk-out"><p class="note">Loading…</p></div>
       <noscript><p class="note">This list needs JavaScript. You can still open any card and look at its Buy and Sell tabs.</p></noscript>
       <p>${other} · <a href="${up}">Browse all prize cards</a></p>
+      <section class="related">
+      <h2>${sale ? 'Rare prize cards collectors look for' : 'Rare prize cards worth asking for'}</h2>
+      <p class="note">The list above changes every day and can be empty. These are the rarest fully counted prize cards on OPGrails; open one to ${sale ? 'ask about a copy or list your own' : 'see who has one or post a request'}.</p>
+      ${tiles(cards.filter(c => fullyCounted(c) && rarity(c) !== Infinity && imagePath(c)).sort(byRarity).slice(0, 12), up, labels)}
+      </section>
       <script type="module">
 ${script}
       </script>`,
@@ -684,8 +689,8 @@ export function sitePages(cards: CardView[], hubs: Hub[], labels: Map<string, st
     browsePage(cards, hubs),
     aboutPage(cards),
     marketPage(),
-    marketListPage('sale'),
-    marketListPage('wanted'),
+    marketListPage('sale', cards, labels),
+    marketListPage('wanted', cards, labels),
     guidePage(cards, labels),
     ...[...hubs].sort((a, b) => a.kind === 'set' && b.kind === 'set' ? setOrder(a, b) : 0).map(h => hubPage(h, hubs, labels)),
   ]
