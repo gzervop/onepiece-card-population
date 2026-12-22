@@ -1,4 +1,4 @@
-import type { Printing } from './types'
+import type { Color, Printing } from './types'
 import { packPrintings } from './packs.ts'
 import { mangaPrintings } from './manga.ts'
 import { artists } from './artists.ts'
@@ -394,7 +394,7 @@ const EV = SITE + '/images/events/'
 const wp = (id: string, num: string, name: string, desc: string, img: string, cat: Printing['category'] = 'Character'): Printing =>
   ({ id, cardNumber: num, name, variant: 'Winner promo', category: cat, description: desc, imageUrl: img })
 printings.push(
-  wp('P-001_spr22', 'P-001', 'Monkey.D.Luffy', 'Super Pre-Release Event 2022 Winner Card (Silver Foil Ver.)', EV + '2022/officialevents/super_pre-release/card_06.png', 'Leader'),
+  wp('P-001_spr22', 'P-001', 'Monkey.D.Luffy', 'Super Pre-Release Event 2022 Winner Card (Silver Foil Ver.)', EV + '2022/officialevents/super_pre-release/card_06.png'),
   wp('P-036_pr04', 'P-036', 'Monkey.D.Luffy', 'OP-04 Pre-Release Tournament Winner (Silver Foil + Gold Stamp)', EV + '2023/store_tournament_op04/card_02.png?1'),
   wp('P-041_1st', 'P-041', 'Monkey.D.Luffy', '1st Anniversary Tournament Winner (Silver Foil + Gold Stamp)', PRIZE + 'P-041.png?v2'),
   wp('P-045_pr06', 'P-045', 'Roronoa Zoro', 'OP-06 Pre-Release Tournament Winner (Silver Foil + Gold Stamp)', EV + '2024/store_tournament_op06/card_02.png?1'),
@@ -407,6 +407,31 @@ printings.push(
   wp('EB03-006_hb2', 'EB03-006', 'Nami', 'Heroines Battle Vol.2 Winner', 'https://en.onepiece-cardgame.com/onepiececg/bccard/en/news/2026/10/08/Xzk5KF4NIj8FhKM7/EB03-006_win.webp'),
   ...([['OP06-101', 'O-Nami'], ['EB01-027', 'Mr.1(Daz.Bonez)'], ['ST16-005', 'Monkey.D.Luffy'], ['OP09-002', 'Uta'], ['OP09-069', 'Trafalgar Law'], ['OP10-085', 'Jesus Burgess']] as const).map(([n, name], i) =>
     wp(`${n}_bdp`, n, name, 'Beginners Deck Party [ST-23]~[ST-28] Winner Pack (random pull, 6 cards in the pack, silver foil)', PRIZE + `winner_pack_st23-28/0${i + 1}.png`)),
+)
+
+// Pre-release winner cards (called Release Events from OP-10 on), plus the anniversary events that launched OP-09, OP-17 and OP-18.
+const relWin = (id: string, num: string, name: string, color: Color | Color[], desc: string, img: string, cat: Printing['category'] = 'Character'): Printing =>
+  ({ ...wp(id, num, name, desc, img, cat), colors: [color].flat() })
+const FOIL = '(Silver Foil + Gold Stamp)'
+printings.push(
+  relWin('P-025_pr02', 'P-025', 'Smoker', 'Black', 'OP-02 Pre-Release Tournament Winner (Gold Stamp)', EV + '2023/store_tournament_op02/card_02.png'),
+  relWin('ST01-009_pr03', 'ST01-009', 'Nefeltari Vivi', 'Red', `OP-03 Pre-Release Tournament Winner ${FOIL}`, EV + '2023/store_tournament_op03/card_02.png?1'),
+  relWin('P-067_pr07', 'P-067', 'Eustass"Captain"Kid', 'Green', `OP-07 Pre-Release Tournament Winner ${FOIL}`, EV + '2024/store_tournament_op07/card_02.png'),
+  relWin('P-071_pr08', 'P-071', 'Marco', 'Blue', `OP-08 Pre-Release Tournament Winner ${FOIL}`, EV + '2024/store_tournament_op08/card_02.png'),
+  ...([['OP02-022', 'Whitebeard Pirates', 'Red'], ['OP02-034', 'Tony Tony.Chopper', 'Green'], ['OP03-116', 'Shirahoshi', 'Yellow'], ['OP07-040', 'Crocodile', 'Blue'], ['P-045', 'Roronoa Zoro', 'Purple'], ['ST06-006', 'Tashigi', 'Black']] as const).map(([n, name, color], i) =>
+    relWin(`${n}_st15re`, n, name, color, '[ST-15]~[ST-20] Release Event Winner Pack (random pull, 6 cards in the pack, silver foil)', PRIZE + `winner_pack_st15-20/0${i + 1}.png`, n === 'OP02-022' ? 'Event' : 'Character')),
+  ...([['ST13-001', 'Sabo', ['Red', 'Yellow']], ['ST13-002', 'Portgas.D.Ace', ['Blue', 'Yellow']], ['ST13-003', 'Monkey.D.Luffy', ['Black', 'Yellow']]] as [string, string, Color[]][]).map(([n, name, colors]) =>
+    relWin(`${n}_ann2`, n, name, colors, '2nd Anniversary Tournament (OP-09) Winner Card Set (Gold Stamp)', PRIZE + `${n}.png?v2`, 'Leader')),
+  relWin('P-084_re10', 'P-084', 'Buggy', 'Blue', `OP-10 Release Event Winner ${FOIL}`, EV + '2025/store_tournament_op10/card_03.png'),
+  relWin('P-081_re11', 'P-081', 'Dracule Mihawk', 'Blue', `OP-11 Release Event Winner ${FOIL}`, EV + '2025/store_tournament_op11/card_03.png'),
+  relWin('P-092_re12', 'P-092', 'Koby', 'Red', `OP-12 Release Event Winner ${FOIL}`, EV + '2025/store_tournament_op12/card_03.png'),
+  relWin('P-096_re14', 'P-096', 'Girl', 'Blue', 'OP14-EB04 Release Event Winner', EV + '2026/store-tournament-op14/card_02.png'),
+  relWin('P-115_re15', 'P-115', 'Boa Hancock', 'Yellow', 'OP15-EB04 Release Event Winner', EV + '2026/store-tournament-op15/card_03.png'),
+  relWin('P-135_re16', 'P-135', 'Monkey.D.Luffy', 'Green', 'OP-16 Release Event Winner', NEWS + '2026/05/01/yl0fiMuHcNlWRbjk/batch_P-135_win.png'),
+  relWin('P-110_ann4', 'P-110', 'Monkey.D.Luffy', 'Blue', `4th Anniversary Event (OP-17 Release Event) Winner ${FOIL}`, NEWS + '2026/07/22/5lEtOP1crQt7YWnS/batch_P110_win.webp'),
+  relWin('P-161_ann4', 'P-161', 'Monkey.D.Luffy', 'Yellow', `4th Anniversary Event (OP-18 Release Event) Winner ${FOIL}`, NEWS + '2026/10/23/wUl9RkNJbK2CJ9hm/batch_P-161_win.webp'),
+  relWin('OP14-083_st37re', 'OP14-083', 'Ms. Wednesday', 'Black', 'ST-37 & ST-38 Release Event Winner Pack', NEWS + '2026/11/09/gMtO03F3M6HnvwAO/OP14-083_win.webp'),
+  relWin('EB02-017_eb06re', 'EB02-017', 'Nami', 'Green', `EB-06 Release Event Winner ${FOIL}`, NEWS + '2026/12/16/k4qzuv31igxBXRji/batch_EB02-017_win.webp'),
 )
 
 // 3on3 Cup 2023 alt-arts and the Pirates League 2025 textured event card.
