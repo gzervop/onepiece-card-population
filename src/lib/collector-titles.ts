@@ -1,6 +1,6 @@
 // Collector titles for the share picture, like "Top 8 Legend" or "Manga Collector".
 // Each title scores how well it describes a collection: how many of its cards earn it, times
-// how hard those cards are to get. The best match is the default; the others are offered too.
+// how hard those cards are to get. The best match is the default; the dice rolls among the good fits.
 
 import type { Variant } from '../data/types'
 
@@ -13,6 +13,7 @@ const count = (c: TitleCard[], ...v: Variant[]) => c.filter(x => v.includes(x.va
 /** Cards of these kinds, times how prized they are. */
 const kinds = (weight: number, ...v: Variant[]) => (c: TitleCard[]) => count(c, ...v) * weight
 const TOP = /^Top \d+ alt art$/
+const STRAW_HATS = /\b(Luffy|Zoro|Nami|Usopp|Sanji|Chopper|Robin|Franky|Brook|Jinbe)\b/
 
 /** The character with the most cards, and how many, when at least three. */
 function favourite(c: TitleCard[]): [string, number] | null {
@@ -45,11 +46,29 @@ const COLLECTION: Rule[] = [
   { title: 'Promo Pirate', score: kinds(3, 'Promo', 'Winner promo') },
   { title: 'Low Pop Royalty', score: c => c.filter(x => x.copies <= 50).length * 7 },
   { title: 'One in a Hundred', score: c => c.filter(x => x.copies <= 100).length * 4 },
-  // A collection built around one character
+  { title: 'Silver SP Seeker', score: kinds(6, 'Silver SP') },
+  { title: 'SSP Royalty', score: kinds(9, 'SSP') },
+  { title: 'Top 32 Survivor', score: kinds(4, 'Top 32 alt art') },
+  { title: 'Top 64 Grinder', score: kinds(3, 'Top 64 alt art') },
+  { title: 'Trophy Case Curator', score: c => count(c, 'Trophy') >= 2 ? count(c, 'Trophy') * 15 : 0 },
+  { title: 'Podium Regular', score: c => count(c, 'Champion') && count(c, 'Finalist') ? count(c, 'Champion', 'Finalist') * 10 : 0 },
+  { title: 'Numbered Elite', score: kinds(10, 'Serial number') },
+  { title: 'Panel Perfectionist', score: kinds(7, 'Manga rare') },
+  { title: 'Parallel Pirate', score: kinds(4, 'Crew parallel') },
+  { title: 'Big Card Energy', score: kinds(4, 'Jumbo card') },
+  { title: "Winner's Circle", score: kinds(5, 'Winner promo') },
+  { title: 'Pop Under Ten', score: c => c.filter(x => x.copies <= 10).length * 9 },
+  { title: 'Ultra Rare Hunter', score: c => c.filter(x => x.copies <= 25).length * 8 },
+  { title: 'Rarity Connoisseur', score: c => c.filter(x => x.copies <= 200).length * 2 },
+  // Its characters
   { title: c => `${favourite(c)?.[0]} Devotee`, score: devotion },
+  { title: c => `${favourite(c)?.[0]} Fan Club`, score: c => devotion(c) * 0.9 },
+  { title: 'Straw Hat Loyalist', score: c => { const n = c.filter(x => STRAW_HATS.test(x.name)).length; return n >= 2 ? n * 4 : 0 } },
+  { title: 'Crew of Many Faces', score: c => { const n = new Set(c.map(x => x.name)).size; return n >= 10 ? n : 0 } },
   // Its size
   { title: 'Pirate King Hoard', score: c => c.length >= 100 ? 60 : 0 },
   { title: 'Yonko Collector', score: c => c.length >= 50 ? 40 : 0 },
+  { title: 'Fleet Admiral', score: c => c.length >= 30 ? 30 : 0 },
   { title: 'Warlord of the Sea', score: c => c.length >= 20 ? 20 : 0 },
   { title: 'Rising Supernova', score: c => c.length >= 5 && c.length < 20 ? 2 : 0 },
   { title: 'Rookie Pirate', score: c => c.length < 5 ? 2 : 0 },
@@ -59,6 +78,8 @@ const COLLECTION: Rule[] = [
   { title: 'New World Navigator', score: () => 1 },
   { title: 'Keeper of Grails', score: () => 1 },
   { title: 'Straw Hat Archivist', score: () => 1 },
+  { title: 'Sea of Grails', score: () => 1 },
+  { title: 'Will of D. Collector', score: () => 1 },
 ]
 
 const WISHLIST: Rule[] = [
@@ -83,9 +104,9 @@ export function titlesFor(cards: TitleCard[], kind: 'collection' | 'wishlist'): 
   return [...new Set(scored.map(x => x.t))]
 }
 
-/** Another earned title, for the dice: from the better-fitting half when there is a choice. */
+/** Another earned title, for the dice: from the better-fitting half (at least five) when there is a choice. */
 export function randomTitle(titles: string[], not?: string): string {
   const fitting = titles.filter(t => t !== not)
-  const pool = fitting.slice(0, Math.max(3, Math.ceil(fitting.length / 2)))
+  const pool = fitting.slice(0, Math.max(5, Math.ceil(fitting.length / 2)))
   return pool[Math.floor(Math.random() * pool.length)] ?? titles[0] ?? ''
 }

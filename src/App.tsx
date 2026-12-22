@@ -988,7 +988,7 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
     [kind, idKey])
   // The title that best matches the cards, unless the collector picked another that still fits.
   const [pickedBadge, setBadge] = useState('')
-  const badge = pickedBadge === 'none' ? '' : titles.includes(pickedBadge) ? pickedBadge : titles[0] ?? ''
+  const badge = titles.includes(pickedBadge) ? pickedBadge : titles[0] ?? ''
   const fileName = `opgrails-${kind}-${format}.png`
   // A live preview of the share picture, redrawn shortly after the cards, the name or the options change.
   const [preview, setPreview] = useState('')
@@ -1113,12 +1113,8 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
                   <input type="text" maxLength={40} placeholder="your name" value={l.name} onChange={e => l.setName(e.target.value)} aria-label="Your name on the shared page" />
                 </label>
                 <div className="col-name share-title">
-                  <label htmlFor="share-title">Title</label>
-                  <select id="share-title" value={badge || 'none'} onChange={e => setBadge(e.target.value)}>
-                    {titles.map(t => <option key={t} value={t}>{t}</option>)}
-                    <option value="none">No title</option>
-                  </select>
-                  <button className="chip st-roll" onClick={() => setBadge(randomTitle(titles, badge))} aria-label="Random title" title="Random title">🎲</button>
+                  <span>Title <b>{badge}</b></span>
+                  <button className="chip st-roll" onClick={() => setBadge(randomTitle(titles, badge))} title="Roll a new title"><span aria-hidden="true">🎲</span> New title</button>
                 </div>
                 <div className="col-share-bar">
                   <button className="own-wide" onClick={share}><span aria-hidden="true">↗</span> Share</button>
