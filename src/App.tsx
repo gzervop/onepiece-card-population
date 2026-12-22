@@ -43,6 +43,8 @@ const INSTAGRAM = 'https://www.instagram.com/op_grails/'
 const IN_APP_BROWSER = typeof navigator !== 'undefined' && /Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|Bytedance|Snapchat|Line\/|Twitter|Pinterest/i.test(navigator.userAgent)
 /** A phone or tablet: saving goes through the share sheet so the picture lands in Photos. */
 const CAN_DOWNLOAD = typeof HTMLAnchorElement !== 'undefined' && 'download' in HTMLAnchorElement.prototype
+/** Browsers that can put a picture on the clipboard. */
+const CAN_COPY_IMAGE = typeof ClipboardItem !== 'undefined' && typeof navigator !== 'undefined' && !!navigator.clipboard?.write
 const TOUCH = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
 const LIST_HREF: Record<ListKind, string> = { collection: COLLECTION_HREF, wishlist: WISHLIST_HREF }
 /** Which list page this address is, if any. */
@@ -1047,6 +1049,15 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 60000)
   }
+  /** Puts the picture on the clipboard, to paste into a post or a chat. */
+  const copyPicture = async () => {
+    try {
+      // The picture goes in as a promise so Safari still counts the tap while it's fetched.
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pictureNow().then(b => b ?? Promise.reject(new Error('no picture'))) })])
+      setNote('Picture copied')
+    } catch { setNote('Your browser could not copy the picture; use Save picture') }
+    setTimeout(() => setNote(''), 2500)
+  }
   const copyMessage = async () => {
     try { await navigator.clipboard.writeText(`${message}\n${link}`); setNote('Message copied') } catch { setNote('Copy the link below') }
     setTimeout(() => setNote(''), 2500)
@@ -1154,8 +1165,9 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
                 </div>
                 <div className="col-share-bar">
                   <button className="own-wide" onClick={share}><span aria-hidden="true">↗</span> Share</button>
-                  <button className="chip" onClick={copy}>Copy link</button>
                   <button className="chip" onClick={download}>Save picture</button>
+                  {CAN_COPY_IMAGE && <button className="chip" onClick={copyPicture}>Copy picture</button>}
+                  <button className="chip sb-link" onClick={copy}>Copy link</button>
                 </div>
                 <span className="col-note" role="status">{note}</span>
                 {viewer && (
