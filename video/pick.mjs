@@ -173,6 +173,62 @@ export const stories = {
   // Source: the site's count on 2026-12-10: 21 Top 8 alt art cards given out so far, 3,445 copies in total.
   // The rarest final count is the OP09-069 Law (48); the Dec 2026 Mihawk shows 40 but is still being given out.
   // Not tied to one card's own facts, so it has its own key; "card" is the card shown.
+  'rarest-nami': {
+    card: 'OP10-033_CSW1',
+    hook: { top: 'The rarest Nami', big: '12', bottom: 'copies ever given out' },
+    fact: 'Only the 2 champions of the CS 25-26 Finals Season 1 (Rungis, Aug 2025, and Dallas, Sept 2025) got this Champion Nami: 6 copies each. The Finalist version has 130.',
+    factSource: 'OPGrails count from the official Finals Season 1 page',
+    voice: {
+      hook: 'This is the rarest Nami card... only twelve copies!',
+      card: 'The Champion Nami, from the twenty twenty five Finals!',
+      fact: 'Only two players won it: the Finals champions in France and in Dallas. Six copies each. The Finalist version? One hundred thirty!',
+    },
+    cta: {
+      text: 'Would you trade your whole binder for it?',
+      voice: 'So... would you trade your whole binder for it?',
+    },
+    caption: [
+      'The rarest Nami: only 12 copies 🍊',
+      '',
+      'The OP10-033 Nami Champion card went only to the 2 champions of the Championship 25-26 Finals Season 1: Rungis, France (August 2025) and Dallas, USA (September 2025). Each champion got 6 copies.',
+      '',
+      'The Finalist version of the same Nami has 130 copies.',
+      '',
+      'Would you trade your whole binder for it? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #nami #championship #opgrails',
+    ].join('\n'),
+  },
+  'rarest-boa': {
+    card: 'OP16-032_tc-aug26',
+    hook: { top: 'The rarest Boa Hancock', big: '146', bottom: 'copies given out' },
+    fact: 'The Top 8 prize of Treasure Cup August 2026: 8 copies at each of 18 events, plus 2 at the Gen Con Treasure Cup. The other Boa prize card, the Regionals Top 64, has over 2,100.',
+    factSource: 'OPGrails count from the official event pages',
+    voice: {
+      hook: 'The rarest Boa Hancock prize card... only one hundred forty six copies!',
+      card: 'This Top 8 Boa, from Treasure Cup August!',
+      fact: 'Eight copies at each of eighteen events, plus two at Gen Con. The other Boa prize card? Over two thousand one hundred!',
+    },
+    cta: {
+      text: 'Is she in your collection?',
+      voice: 'So... is she in your collection?',
+    },
+    caption: [
+      'The rarest Boa Hancock: only 146 copies 🐍',
+      '',
+      'OP16-032 Boa Hancock was the Top 8 prize of Treasure Cup August 2026: 8 copies at each of 18 events, plus 2 at the Gen Con Treasure Cup.',
+      '',
+      'The other Boa prize card, the OP14-112 Regionals Top 64 alt art, has over 2,100 copies.',
+      '',
+      'Is she in your collection? 👇 Comment below!',
+      '',
+      'Population of every One Piece prize card: link in bio 👉 opgrails.com',
+      '',
+      '#onepiececardgame #onepiecetcg #boahancock #treasurecup #opgrails',
+    ].join('\n'),
+  },
   'tc-dec26-luffy': {
     card: 'OP16-015_tc-dec26',
     hook: { top: 'Only', big: '832', bottom: 'of this Luffy will exist' },
