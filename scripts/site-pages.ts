@@ -180,9 +180,11 @@ function hubPage(h: Hub, hubs: Hub[], labels: Map<string, string>): SitePage {
   const relHtml = related.filter(([, xs]) => xs.length).map(([t, xs]) => `      <section class="related"><h2>${esc(t)}</h2><ul class="chips">${xs.map(x => `<li>${hubLink(x, up)}</li>`).join('')}</ul></section>`).join('\n')
   const title = hubTitle(h)
   const heading = h.kind === 'set' ? (h.key === 'P' ? 'P promo prize cards' : `${h.key} prize cards`) : h.kind === 'character' ? `${h.key} prize and promo cards` : `Prize cards illustrated by ${h.key}`
-  const pageTitle = h.kind === 'artist' ? `${h.key}: One Piece prize cards they illustrated | OPGrails` : `${heading.replace(/ cards$/, ' card')} population: how many exist | OPGrails`
+  // Set and character pages are named the way people search: "OP08 card population", "Luffy PSA pop".
+  const subject = h.kind === 'set' ? (h.key === 'P' ? 'One Piece P promo' : `One Piece ${h.key}`) : `${h.key} One Piece`
+  const pageTitle = h.kind === 'artist' ? `${h.key}: One Piece prize cards they illustrated | OPGrails` : `${subject} Card Population & PSA Pop | OPGrails`
   const rarest = [...h.cards].sort(byRarity)[0]
-  const description = `${h.cards.length} One Piece Card Game ${h.kind === 'artist' ? `prize cards illustrated by ${h.key}` : heading.replace(/ cards$/, ' cards')}, with how many copies of each were given out${rarest && rarity(rarest) !== Infinity ? `. Rarest: ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${popText(rarest)})` : ''}.`
+  const description = `${h.kind === 'artist' ? '' : `${subject} card population: `}${h.cards.length} One Piece Card Game ${h.kind === 'artist' ? `prize cards illustrated by ${h.key}` : heading.replace(/ cards$/, ' cards')}, with how many copies of each were given out${rarest && rarity(rarest) !== Infinity ? `. Rarest: ${rarest.name} ${rarest.cardNumber} ${rarest.variant} (${popText(rarest)})` : ''}.`
   const url = SITE_URL + h.path
   const html = page({
     path: h.path, title: pageTitle, description,
@@ -191,7 +193,8 @@ function hubPage(h: Hub, hubs: Hub[], labels: Map<string, string>): SitePage {
       '@type': 'CollectionPage', '@id': url, url, name: heading, description, inLanguage: 'en', isPartOf: { '@id': `${SITE_URL}#website` },
       mainEntity: { '@type': 'ItemList', numberOfItems: h.cards.length, itemListElement: [...h.cards].sort(byRarity).map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE_URL + cardPath(c), name: labels.get(c.id) })) },
     }],
-    body: `      <h1>${esc(heading)}</h1>
+    body: `      <h1>${esc(h.kind === 'artist' ? heading : `${subject} card population`)}</h1>
+      <p class="note">${esc(heading)}: how many copies of each were given out, with PSA graded counts where known.</p>
       ${hubIntro(h, up, labels)}
       ${tiles(h.cards, up, labels)}
 ${relHtml}
