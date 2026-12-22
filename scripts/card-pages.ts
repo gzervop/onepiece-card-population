@@ -156,6 +156,8 @@ export function cardPages(): Plugin {
         html = setMeta(html, 'property', 'og:title', ogTitle)
         html = setMeta(html, 'property', 'og:description', desc)
         html = setMeta(html, 'property', 'og:url', SITE_URL + path)
+        // Each visitor's own list: empty for a search engine, so keep it out of the index (Google reported it as a soft 404).
+        html = setMeta(html, 'name', 'robots', 'noindex, follow')
         html = html.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${SITE_URL + path}" />`)
         mkdirSync(join(out, path), { recursive: true })
         writeFileSync(join(out, path, 'index.html'), html)
