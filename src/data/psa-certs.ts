@@ -8,4 +8,5 @@
 // are added together. Printings left out show no PSA API line (hand-entered numbers in
 // graded-manual.ts still show).
 export const psaCerts: Record<string, { certs: string[]; note?: string }> = {
+  'OP01-120_serial': { certs: ['120457501'], note: '2023 ONE PIECE PROMOS 120 SHANKS OFFICIAL EVENT SERIALIZED TOP PRIZE' },
 }
