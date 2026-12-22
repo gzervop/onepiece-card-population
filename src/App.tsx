@@ -39,6 +39,13 @@ const BY_CODE = new Map(ALL_CARDS.map(c => [cardCode(c.id), c.id]))
 const COLLECTION_HREF = ROOT + COLLECTION_PATH
 const WISHLIST_HREF = ROOT + WISHLIST_PATH
 const INSTAGRAM = 'https://www.instagram.com/op_grails/'
+/** Instagram, Facebook, TikTok, Snapchat and similar apps open links in their own browser, which can't save files. */
+const IN_APP_BROWSER = typeof navigator !== 'undefined' && /Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|Bytedance|Snapchat|Line\/|Twitter|Pinterest/i.test(navigator.userAgent)
+/** A phone or tablet: saving goes through the share sheet so the picture lands in Photos. */
+const CAN_DOWNLOAD = typeof HTMLAnchorElement !== 'undefined' && 'download' in HTMLAnchorElement.prototype
+/** Browsers that can put a picture on the clipboard. */
+const CAN_COPY_IMAGE = typeof ClipboardItem !== 'undefined' && typeof navigator !== 'undefined' && !!navigator.clipboard?.write
+const TOUCH = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
 const LIST_HREF: Record<ListKind, string> = { collection: COLLECTION_HREF, wishlist: WISHLIST_HREF }
 /** Which list page this address is, if any. */
 const listPageFromUrl = (): ListKind | null => {
@@ -995,7 +1002,7 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
   const badge = titles.includes(pickedBadge) ? pickedBadge : titles[0] ?? ''
   const fileName = `opgrails-${kind}-${format}.png`
   // A live preview of the share picture, redrawn shortly after the cards, the name or the options change.
-  const [preview, setPreview] = useState('')
+  const [preview, setPreview] = useState<{ key: string; url: string; blob: Blob } | null>(null)
   const previewKey = shared || !cards.length ? '' : `${who}|${showcase.map(c => c.id).join(',')}|${cards.length}|${format}|${badge}`
   useEffect(() => {
     if (!previewKey) return
@@ -1004,24 +1011,52 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
       const blob = await picture()
       if (stale || !blob) return
       url = URL.createObjectURL(blob)
-      setPreview(url)
+      setPreview({ key: previewKey, url, blob })
     }, 300)
     return () => { stale = true; clearTimeout(t); if (url) URL.revokeObjectURL(url) }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- previewKey covers everything the picture shows
   }, [previewKey])
+  // The buttons use the picture already drawn for the preview, so the browser still counts the tap
+  // when the share sheet or download starts (phones drop it after a second or so of drawing).
+  const pictureNow = async () => preview?.key === previewKey ? preview.blob : picture()
+  // Shown full size when the browser can't save files (the in-app browsers of Instagram, Facebook, TikTok…):
+  // pressing and holding the picture saves it there.
+  const [viewer, setViewer] = useState('')
+  // A data: address, which in-app browsers' press-and-hold menus save more reliably than a blob: one.
+  const showViewer = (blob: Blob) => { const r = new FileReader(); r.onload = () => setViewer(String(r.result)); r.readAsDataURL(blob) }
+  const closeViewer = () => setViewer('')
   const share = async () => {
     if (!navigator.share) { copy(); return }
-    const blob = await picture()
+    const blob = await pictureNow()
     const file = blob && new File([blob], fileName, { type: 'image/png' })
     const data: ShareData = { title: text.shareTitle(who), text: `${message}\n${link}`, ...(file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : { url: link }) }
     try { await navigator.share(data) } catch { /* closed */ }
   }
   const download = async () => {
-    const blob = await picture()
+    const blob = await pictureNow()
     if (!blob) { setNote('Your browser could not make the picture'); return }
+    if (IN_APP_BROWSER) { showViewer(blob); return }
+    // Phones: the share sheet with only the picture offers Save Image (iPhone) or saving to the gallery (Android),
+    // which puts it in Photos; a download would land in Files, or nowhere.
+    const file = new File([blob], fileName, { type: 'image/png' })
+    if (TOUCH && navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }) } catch (e) { if ((e as Error).name !== 'AbortError') showViewer(blob) }
+      return
+    }
     const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob); a.download = fileName; a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+    a.href = URL.createObjectURL(blob); a.download = fileName
+    if (!CAN_DOWNLOAD) { URL.revokeObjectURL(a.href); showViewer(blob); return }
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+  }
+  /** Puts the picture on the clipboard, to paste into a post or a chat. */
+  const copyPicture = async () => {
+    try {
+      // The picture goes in as a promise so Safari still counts the tap while it's fetched.
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pictureNow().then(b => b ?? Promise.reject(new Error('no picture'))) })])
+      setNote('Picture copied')
+    } catch { setNote('Your browser could not copy the picture; use Save picture') }
+    setTimeout(() => setNote(''), 2500)
   }
   const copyMessage = async () => {
     try { await navigator.clipboard.writeText(`${message}\n${link}`); setNote('Message copied') } catch { setNote('Copy the link below') }
@@ -1110,7 +1145,7 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
                 </div>
                 {preview && (
                   <button className={`share-preview sp-${format}`} onClick={'share' in navigator ? share : download} aria-label="Share this picture">
-                    <img src={preview} alt={`Share picture: ${text.mine}${badge ? `, ${badge},` : ''} with ${kind === 'collection' ? 'your three rarest cards' : 'your three most wanted cards'}`} width={SHARE_SIZE[format][0]} height={SHARE_SIZE[format][1]} />
+                    <img src={preview.url} alt={`Share picture: ${text.mine}${badge ? `, ${badge},` : ''} with ${kind === 'collection' ? 'your three rarest cards' : 'your three most wanted cards'}`} width={SHARE_SIZE[format][0]} height={SHARE_SIZE[format][1]} />
                   </button>
                 )}
                 <label className="col-name">Shared as
@@ -1130,10 +1165,18 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
                 </div>
                 <div className="col-share-bar">
                   <button className="own-wide" onClick={share}><span aria-hidden="true">↗</span> Share</button>
-                  <button className="chip" onClick={copy}>Copy link</button>
                   <button className="chip" onClick={download}>Save picture</button>
+                  {CAN_COPY_IMAGE && <button className="chip" onClick={copyPicture}>Copy picture</button>}
+                  <button className="chip sb-link" onClick={copy}>Copy link</button>
                 </div>
                 <span className="col-note" role="status">{note}</span>
+                {viewer && (
+                  <div className="save-view" role="dialog" aria-modal="true" aria-label="Save the picture" onClick={closeViewer}>
+                    <p>Press and hold the picture, then choose <b>Save</b> or <b>Add to Photos</b>.</p>
+                    <img src={viewer} alt="Your share picture" onClick={e => e.stopPropagation()} />
+                    <button className="own-wide" onClick={closeViewer}>Done</button>
+                  </div>
+                )}
                 <p className="share-tag">Posting it? Tag <a href={INSTAGRAM} rel="noopener" target="_blank">@op_grails</a> on Instagram.</p>
                 <details className="col-more">
                   <summary>Link and message</summary>
