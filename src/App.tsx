@@ -976,11 +976,15 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
       : [{ value: String(cards.length), label: cards.length === 1 ? 'Card wanted' : 'Cards wanted' }]
     const title = kind === 'collection' ? (who ? listTitle(who, 'collection') : 'My collection') : (who ? listTitle(who, 'wishlist') : 'My wishlist')
     return shareImage({
-      name: title, badge, stats, label: kind === 'collection' ? 'rarest' : 'wanted', format,
-      cards: cards.slice(0, 3).map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })),
+      name: title, badge, stats, label: kind === 'collection' ? (front ? 'picked' : 'rarest') : 'wanted', format,
+      cards: showcase.map(c => ({ name: c.name, cardNumber: c.cardNumber, variant: SHORT_VARIANT[c.variant] ?? c.variant, copies: copiesOf(c), img: imgSrc(c) || null })),
     })
   }
-  // Picture options: its shape and the collector title on the gold plaque.
+  // Picture options: its shape, the card in front and the collector title on the gold plaque.
+  const [frontId, setFrontId] = useState('')
+  // The chosen front card, when it's still in the list and isn't already the rarest one in front.
+  const front = frontId && frontId !== cards[0]?.id ? cards.find(c => c.id === frontId) : undefined
+  const showcase = front ? [front, ...cards.filter(c => c !== front).slice(0, 2)] : cards.slice(0, 3)
   const [format, setFormat] = useState<ShareFormat>(() => matchMedia('(max-width: 700px)').matches ? 'portrait' : 'wide')
   const idKey = ids.join(',')
   const titles = useMemo(() => titlesFor(cards.map(c => ({ name: c.name, variant: c.variant, copies: rarity(c) })), kind),
@@ -992,7 +996,7 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
   const fileName = `opgrails-${kind}-${format}.png`
   // A live preview of the share picture, redrawn shortly after the cards, the name or the options change.
   const [preview, setPreview] = useState('')
-  const previewKey = shared || !cards.length ? '' : `${who}|${cards.slice(0, 3).map(c => c.id).join(',')}|${cards.length}|${format}|${badge}`
+  const previewKey = shared || !cards.length ? '' : `${who}|${showcase.map(c => c.id).join(',')}|${cards.length}|${format}|${badge}`
   useEffect(() => {
     if (!previewKey) return
     let url = '', stale = false
@@ -1112,6 +1116,14 @@ function ListPage({ kind, f, onOpen, topRef }: { kind: ListKind; f: Filters; onO
                 <label className="col-name">Shared as
                   <input type="text" maxLength={40} placeholder="your name" value={l.name} onChange={e => l.setName(e.target.value)} aria-label="Your name on the shared page" />
                 </label>
+                {kind === 'collection' && cards.length > 1 && (
+                  <label className="col-name share-front">In front
+                    <select value={front?.id ?? ''} onChange={e => setFrontId(e.target.value)}>
+                      <option value="">Rarest card</option>
+                      {cards.slice(1).map(c => <option key={c.id} value={c.id}>{c.name} {c.cardNumber} · {SHORT_VARIANT[c.variant] ?? c.variant}</option>)}
+                    </select>
+                  </label>
+                )}
                 <div className="col-name share-title">
                   <span>Title <b>{badge}</b></span>
                   <button className="chip st-roll" onClick={() => setBadge(randomTitle(titles, badge))} title="Roll a new title"><span aria-hidden="true">🎲</span> New title</button>

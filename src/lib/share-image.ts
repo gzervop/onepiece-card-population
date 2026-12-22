@@ -15,7 +15,8 @@ export interface ShareOptions {
   /** The collector title on the gold plaque, e.g. "Top 8 Legend"; empty for none. */
   badge: string
   stats: ShareStat[]
-  label: 'rarest' | 'wanted'
+  /** What the cards are: the rarest, the collector's own pick in front of the next rarest, or the most wanted. */
+  label: 'rarest' | 'picked' | 'wanted'
   cards: ShareCard[]
   format: ShareFormat
 }
@@ -316,6 +317,7 @@ function kicker(g: G, text: string, x: number, y: number, size: number, align: C
 }
 
 function ribbonText(label: ShareOptions['label'], n: number) {
+  if (label === 'picked') return n === 1 ? 'MY GRAIL' : 'MY GRAILS'
   return label === 'rarest' ? (n === 1 ? 'MY RAREST CARD' : `MY ${n} RAREST`) : (n === 1 ? 'MOST WANTED' : `MY ${n} MOST WANTED`)
 }
 
