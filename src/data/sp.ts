@@ -3,6 +3,7 @@ import type { Category, Color, Printing } from './types'
 
 // SP cards pulled from booster packs: every card with rarity "SP CARD" on the official English
 // card list (read 22 Dec 2026), except the 3rd Anniversary gold and silver ones, which are in manga.ts.
+// Pictures are Limitless TCG's, each compared with the official one.
 // OP01, OP02, EB01, EB02 and PRB01 have none; EB04's are listed under the OP14 and OP15 boxes.
 //
 // PSA population (English, read 22 Dec 2026) is in each row. PSA files SPs under the set they were
@@ -18,9 +19,9 @@ import type { Category, Color, Printing } from './types'
 // Cross-check: this gives about 5 to 11 SPs per manga rare in most sets, steady from set to set.
 // OP18 is a month old with a handful graded, so it uses OP17's number.
 const READ = '2026-12-22'
-const IMG = 'https://en.onepiece-cardgame.com/images/cardlist/card/'
+const IMG = 'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/'
 
-/** Official image id, name, category, color, PSA graded, PSA 10, PSA 9, style. */
+/** Limitless TCG image id (its numbering differs from the official list's), name, category, color, PSA graded, PSA 10, PSA 9, style. */
 type Row = [string, string, Category, Color, number, number, number, string?]
 interface SpSet { name: string; released: string; sameAs?: string; cards: Row[] }
 
@@ -36,7 +37,7 @@ const SETS: Record<string, SpSet> = {
     ['OP01-078_p2', 'Boa Hancock', 'Character', 'Blue', 3379, 2965, 322],
     ['OP02-004_p2', 'Edward.Newgate', 'Character', 'Red', 1366, 1179, 149],
     ['OP02-085_p2', 'Magellan', 'Character', 'Purple', 776, 677, 81],
-    ['OP02-099_p2', 'Sakazuki', 'Character', 'Black', 990, 883, 83],
+    ['OP02-099_p3', 'Sakazuki', 'Character', 'Black', 990, 883, 83],
   ] },
   OP05: { name: 'Awakening of the New Era', released: '2023-12-08', cards: [
     ['OP01-016_p4', 'Nami', 'Character', 'Red', 3769, 3452, 255],
@@ -55,7 +56,7 @@ const SETS: Record<string, SpSet> = {
     ['OP05-091_p2', 'Rebecca', 'Character', 'Black', 1954, 1784, 141],
   ] },
   OP07: { name: '500 Years in the Future', released: '2024-06-28', cards: [
-    ['OP01-035_p2', 'Okiku', 'Character', 'Green', 746, 675, 56],
+    ['OP01-035_p4', 'Okiku', 'Character', 'Green', 746, 675, 56],
     ['OP01-073_p2', 'Donquixote Doflamingo', 'Character', 'Blue', 1348, 1187, 127],
     ['OP03-003_p1', 'Izo', 'Character', 'Red', 698, 621, 64],
     ['OP03-078_p2', 'Issho', 'Character', 'Black', 686, 622, 46],
@@ -64,17 +65,17 @@ const SETS: Record<string, SpSet> = {
   ] },
   OP08: { name: 'Two Legends', released: '2024-09-13', cards: [
     ['OP02-013_p3', 'Portgas.D.Ace', 'Character', 'Red', 2894, 2589, 257],
-    ['OP03-112_p4', 'Charlotte Pudding', 'Character', 'Yellow', 2002, 1808, 162],
-    ['ST02-007_p2', 'Jewelry Bonney', 'Character', 'Green', 2465, 2184, 228],
-    ['ST03-004_p1', 'Gecko Moria', 'Character', 'Blue', 1339, 1182, 128],
-    ['ST04-005_p1', 'Queen', 'Character', 'Purple', 1183, 1052, 108],
-    ['ST06-006_p2', 'Tashigi', 'Character', 'Black', 1742, 1556, 155],
+    ['OP03-112_p2', 'Charlotte Pudding', 'Character', 'Yellow', 2002, 1808, 162],
+    ['ST02-007_p4', 'Jewelry Bonney', 'Character', 'Green', 2465, 2184, 228],
+    ['ST03-004_p2', 'Gecko Moria', 'Character', 'Blue', 1339, 1182, 128],
+    ['ST04-005_p2', 'Queen', 'Character', 'Purple', 1183, 1052, 108],
+    ['ST06-006_p4', 'Tashigi', 'Character', 'Black', 1742, 1556, 155],
   ] },
   OP09: { name: 'Emperors in the New World', released: '2024-12-13', cards: [
     ['OP04-119_p2', 'Donquixote Rosinante', 'Character', 'Green', 1227, 1100, 101],
-    ['OP05-067_p4', 'Zoro-Juurou', 'Character', 'Purple', 2420, 2177, 196],
+    ['OP05-067_p3', 'Zoro-Juurou', 'Character', 'Purple', 2420, 2177, 196],
     ['OP05-093_p2', 'Rob Lucci', 'Character', 'Black', 1120, 1020, 87],
-    ['OP05-119_p6', 'Monkey.D.Luffy', 'Character', 'Purple', 3948, 3485, 367, 'WANTED poster'],
+    ['OP05-119_p3', 'Monkey.D.Luffy', 'Character', 'Purple', 3948, 3485, 367, 'WANTED poster'],
     ['OP07-015_p2', 'Monkey.D.Dragon', 'Character', 'Red', 1403, 1260, 127],
     ['OP07-051_p3', 'Boa Hancock', 'Character', 'Blue', 2416, 2192, 185],
     ['OP08-106_p2', 'Nami', 'Character', 'Yellow', 2718, 2479, 182],
@@ -84,7 +85,7 @@ const SETS: Record<string, SpSet> = {
   ] },
   OP10: { name: 'Royal Blood', released: '2025-03-21', cards: [
     ['EB01-056_p2', 'Charlotte Flampe', 'Character', 'Yellow', 865, 722, 131],
-    ['OP07-021_p2', 'Urouge', 'Character', 'Green', 672, 609, 51],
+    ['OP07-021_p1', 'Urouge', 'Character', 'Green', 672, 609, 51],
     ['ST12-012_p1', 'Charlotte Pudding', 'Character', 'Blue', 1202, 1061, 115],
     ['ST14-003_p1', 'Sanji', 'Character', 'Black', 1799, 1512, 244],
     ['ST15-002_p1', 'Edward.Newgate', 'Character', 'Red', 2813, 2478, 266],
@@ -100,7 +101,7 @@ const SETS: Record<string, SpSet> = {
   ] },
   OP12: { name: 'Legacy of the Master', released: '2025-08-22', cards: [
     ['OP06-050_p2', 'Tashigi', 'Character', 'Blue', 1636, 1455, 155],
-    ['OP09-013_p2', 'Yasopp', 'Character', 'Red', 1495, 1340, 129],
+    ['OP09-013_p1', 'Yasopp', 'Character', 'Red', 1495, 1340, 129],
     ['OP09-037_p2', 'Lim', 'Character', 'Green', 1205, 1126, 66],
     ['OP10-082_p2', 'Kuzan', 'Character', 'Black', 1612, 1465, 125],
     ['ST13-011_p2', 'Portgas.D.Ace', 'Character', 'Yellow', 2846, 2535, 250],
@@ -119,10 +120,10 @@ const SETS: Record<string, SpSet> = {
     ['OP13-120_p4', 'Sabo', 'Character', 'Black', 2103, 1876, 186, 'WANTED poster'],
   ] },
   OP14: { name: "The Azure Sea's Seven", released: '2026-01-16', cards: [
-    ['EB01-003_p5', 'Kid & Killer', 'Character', 'Red', 1613, 1419, 162],
+    ['EB01-003_p3', 'Kid & Killer', 'Character', 'Red', 1613, 1419, 162],
     ['EB01-023_p1', 'Edward Weevil', 'Character', 'Blue', 933, 814, 98],
     ['EB04-039_p1', 'Eustass"Captain"Kid', 'Character', 'Purple', 1581, 1397, 156],
-    ['OP06-093_p5', 'Perona', 'Character', 'Black', 1721, 1511, 177],
+    ['OP06-093_p4', 'Perona', 'Character', 'Black', 1721, 1511, 177],
     ['OP07-046_p2', 'Sengoku', 'Character', 'Blue', 1243, 1085, 137],
     ['OP10-065_p1', 'Sugar', 'Character', 'Purple', 1390, 1233, 127],
     ['OP12-030_p2', 'Dracule Mihawk', 'Character', 'Green', 2051, 1816, 205],
@@ -132,7 +133,7 @@ const SETS: Record<string, SpSet> = {
   OP15: { name: "Adventure on Kami's Island", released: '2026-04-03', cards: [
     ['EB02-052_p2', 'Enel', 'Character', 'Yellow', 1072, 898, 164],
     ['EB04-003_p1', 'Smoker & Tashigi', 'Character', 'Red', 851, 691, 147],
-    ['OP11-106_p2', 'Zeus', 'Character', 'Yellow', 2092, 1862, 207],
+    ['OP11-106_p3', 'Zeus', 'Character', 'Yellow', 2092, 1862, 207],
     ['OP12-014_p2', 'Boa Hancock', 'Character', 'Red', 2395, 2078, 282],
     ['OP13-031_p1', 'Trafalgar Law', 'Character', 'Green', 1133, 939, 179],
     ['OP13-042_p2', 'Edward.Newgate', 'Character', 'Blue', 1088, 963, 114],
@@ -144,9 +145,9 @@ const SETS: Record<string, SpSet> = {
     ['EB04-054_p1', 'Bartholomew Kuma', 'Character', 'Yellow', 481, 458, 18],
     ['OP10-045_p2', 'Cavendish', 'Character', 'Blue', 293, 277, 10],
     ['OP11-067_p3', 'Charlotte Katakuri', 'Character', 'Purple', 513, 482, 29],
-    ['OP14-029_p1', 'Tashigi', 'Character', 'Green', 500, 470, 26],
+    ['OP14-029_p2', 'Tashigi', 'Character', 'Green', 500, 470, 26],
     ['OP14-084_p2', 'Ms. All Sunday', 'Character', 'Black', 3402, 3167, 189],
-    ['ST15-005_p5', 'Portgas.D.Ace', 'Character', 'Red', 1458, 1357, 84],
+    ['ST15-005_p4', 'Portgas.D.Ace', 'Character', 'Red', 1458, 1357, 84],
   ] },
   OP17: { name: "The World's Strongest Warriors", released: '2026-08-28', cards: [
     ['EB04-007_p2', 'Roronoa Zoro', 'Character', 'Red', 868, 770, 85],
@@ -154,14 +155,14 @@ const SETS: Record<string, SpSet> = {
     ['OP13-028_p2', 'Shanks', 'Character', 'Green', 630, 469, 149],
     ['OP14-108_p3', 'Silvers Rayleigh', 'Character', 'Yellow', 233, 213, 18],
     ['OP16-098_p2', 'Yamato', 'Character', 'Black', 442, 393, 42],
-    ['P-084_p1', 'Buggy', 'Character', 'Blue', 447, 282, 158],
+    ['P-084_p2', 'Buggy', 'Character', 'Blue', 447, 282, 158],
     ['P-107_p1', 'Gol.D.Roger', 'Character', 'Purple', 323, 282, 35],
     ['ST27-005_p1', 'Marshall.D.Teach', 'Character', 'Black', 513, 347, 160],
     ['ST31-004_p1', 'Monkey.D.Luffy', 'Character', 'Red', 1250, 860, 367],
     ['ST32-002_p1', 'Kouzuki Oden', 'Character', 'Green', 238, 210, 22],
   ] },
   OP18: { name: 'The Dominance of God', released: '2026-11-20', sameAs: 'OP17', cards: [
-    ['OP13-012_p1', 'Nefeltari Vivi', 'Character', 'Red', 13, 8, 5],
+    ['OP13-012_p2', 'Nefeltari Vivi', 'Character', 'Red', 13, 8, 5],
     ['OP13-113_p2', 'Lilith', 'Character', 'Yellow', 3, 3, 0],
     ['OP17-040_p2', 'Edward.Newgate', 'Character', 'Blue', 7, 6, 0],
     ['OP18-084_p2', 'Saint Gunko', 'Character', 'Black', 10, 8, 2],
@@ -183,21 +184,21 @@ const SETS: Record<string, SpSet> = {
     ['EB05-006_p2', 'Miss Buckingham Stussy', 'Character', 'Red', 36, 28, 7],
     ['EB05-016_p2', 'Nico Robin', 'Character', 'Green', 98, 71, 25],
     ['EB05-031_p1', 'Vinsmoke Reiju', 'Character', 'Purple', 34, 31, 3],
-    ['OP01-016_p10', 'Nami', 'Character', 'Red', 117, 89, 27],
-    ['OP14-033_p3', 'Perona', 'Character', 'Green', 33, 27, 5],
+    ['OP01-016_p8', 'Nami', 'Character', 'Red', 117, 89, 27],
+    ['OP14-033_p4', 'Perona', 'Character', 'Green', 33, 27, 5],
     ['OP17-081_p1', 'Gerd', 'Character', 'Black', 19, 15, 4],
     ['OP17-109_p1', 'Charlotte Pudding', 'Character', 'Yellow', 34, 27, 5],
-    ['ST17-004_p1', 'Boa Hancock', 'Character', 'Blue', 158, 135, 22],
+    ['ST17-004_p2', 'Boa Hancock', 'Character', 'Blue', 158, 135, 22],
   ] },
   PRB02: { name: 'Premium Booster One Piece Card The Best Vol.2', released: '2025-10-03', cards: [
     ['EB02-061_p3', 'Monkey.D.Luffy', 'Character', 'Purple', 2149, 1897, 222],
     ['OP05-091_p4', 'Rebecca', 'Character', 'Black', 987, 801, 179],
     ['OP06-007_p2', 'Shanks', 'Character', 'Red', 1568, 1396, 157],
-    ['OP06-047_p2', 'Charlotte Pudding', 'Character', 'Blue', 934, 822, 106],
+    ['OP06-047_p4', 'Charlotte Pudding', 'Character', 'Blue', 934, 822, 106],
     ['OP08-023_p2', 'Carrot', 'Character', 'Green', 757, 655, 92],
-    ['OP09-020_p2', 'Come On!! We\'ll Fight You!!', 'Event', 'Red', 1601, 1374, 205],
-    ['OP09-057_p2', 'Cross Guild', 'Event', 'Blue', 1633, 1399, 214],
-    ['OP09-078_p2', 'Gum-Gum Giant', 'Event', 'Purple', 2027, 1552, 426],
+    ['OP09-020_p1', 'Come On!! We\'ll Fight You!!', 'Event', 'Red', 1601, 1374, 205],
+    ['OP09-057_p1', 'Cross Guild', 'Event', 'Blue', 1633, 1399, 214],
+    ['OP09-078_p1', 'Gum-Gum Giant', 'Event', 'Purple', 2027, 1552, 426],
     ['OP09-096_p1', 'My Era...Begins!!', 'Event', 'Black', 1183, 994, 182],
     ['OP10-119_p3', 'Trafalgar Law', 'Character', 'Yellow', 1006, 842, 151],
   ] },
@@ -227,7 +228,8 @@ export const spPrintings: Printing[] = Object.entries(SETS).flatMap(([code, set]
   return set.cards.map(([image, name, category, color, graded, , , style]): Printing => ({
     id: spId(image, code), cardNumber: cardNumber(image), name, variant: 'SP', category, colors: [color],
     description: `${style ? `${style} SP` : 'SP'}, ${set.name} (${code})`,
-    imageUrl: `${IMG}${image}.png`,
+    imageUrl: `${IMG}${image.split('-')[0]}/${image}_EN.webp`,
+    imageCredit: 'Image: Limitless TCG.',
     boosterEstimate: { ...boosterEstimate, ...(set.sameAs ? {} : { graded }) },
   }))
 })
