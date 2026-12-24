@@ -1,18 +1,18 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "certs": {
     "120457501": {
       "spec": 9945149,
       "description": "2023 ONE PIECE PROMOS 120 SHANKS OFFICIAL EVENT SERIALIZED TOP PRIZE",
-      "total": 407,
+      "total": 408,
       "grades": {
         "6": 5,
         "7": 3,
-        "8": 6,
+        "8": 7,
         "9": 30,
         "10": 361
       },
-      "checked": "2026-12-23"
+      "checked": "2026-12-24"
     }
   }
 }
