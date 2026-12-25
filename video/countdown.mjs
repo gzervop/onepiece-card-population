@@ -8,7 +8,7 @@ export function countdownPage(t, imgs, S) {
   <div class="cws">${imgs[i].map((src, j) => `<div class="cw"><img class="im${i}" src="${src}"><div class="shine"><i class="sh${i}"></i></div></div>`).join('')}</div>
   <div class="name">${esc(x.name)}</div><div class="sub">${esc(x.sub)}</div>
   <div class="pop"><div class="num" id="n${i}">0</div><div class="unit">${x.unit}</div></div></div>`).join('')
-  const row = t.items.map((x, i) => `<div class="rc${imgs[i].length > 1 ? ' two' : ''}" id="rc${i}"><div class="ri">${imgs[i].map(src => `<img src="${src}">`).join('')}</div><b>${esc(x.mark ?? "#" + x.rank)}</b><div class="rt">${esc(x.short)}</div><div class="rn">${esc(x.count.toLocaleString('en-US'))}${x.atLeast ? '+' : ''}</div></div>`).join('')
+  const row = t.items.map((x, i) => x.bonus ? '' : `<div class="rc${imgs[i].length > 1 ? ' two' : ''}" id="rc${i}"><div class="ri">${imgs[i].map(src => `<img src="${src}">`).join('')}</div><b>${esc(x.mark ?? "#" + x.rank)}</b><div class="rt">${esc(x.short)}</div><div class="rn">${esc(x.count.toLocaleString('en-US'))}${x.atLeast ? '+' : ''}</div></div>`).join('')
   return `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
 *{box-sizing:border-box;margin:0}
 html,body{width:${W}px;height:${H}px;overflow:hidden;background:#0b1724;color:#efe6d2;font-family:Inter,sans-serif}
@@ -81,7 +81,7 @@ COUNTS.forEach((_, i) => {
   document.querySelectorAll('.sh' + i).forEach((el, j) => { el.id = 'sh' + i + '_' + j; track(el.id, [[0, { left: '-60%' }], [a + 0.9, { left: '-60%' }, 'ease-in-out'], [a + 1.8, { left: '130%' }], [D, { left: '130%' }]]) })
 })
 // The end screen: all of them in a row, then the question.
-COUNTS.forEach((_, i) => track('rc' + i, [[0, low(80)], [E + i * 0.15, low(80)], [E + 0.5 + i * 0.15, show], [D, show]]))
+COUNTS.forEach((_, i) => document.getElementById('rc' + i) && track('rc' + i, [[0, low(80)], [E + i * 0.15, low(80)], [E + 0.5 + i * 0.15, show], [D, show]]))
 track('end', [[0, low(50)], [E + 0.5, low(50)], [E + 1, show], [D, show]])
 anims.forEach(a => a.pause())
 const ease = x => 1 - Math.pow(1 - x, 3)
