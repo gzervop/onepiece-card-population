@@ -10,9 +10,10 @@ const map = {}
 mkdirSync('public/mirror', { recursive: true })
 for (const { id, url } of (await printingImages())) {
   try {
-    const r = await fetch(url, { headers: UA })
+    const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30_000) })
     const corp = (r.headers.get('cross-origin-resource-policy') ?? '').toLowerCase()
-    if (!r.ok || !corp || corp === 'cross-origin') continue
+    // Close the download when the image isn't copied: open ones kept the deploy waiting after the last image.
+    if (!r.ok || !corp || corp === 'cross-origin') { await r.body?.cancel(); continue }
     const ext = (new URL(url).pathname.match(/\.(png|webp|jpe?g|gif)$/i) ?? ['', 'png'])[1].toLowerCase()
     const file = `mirror/${id.replace(/[^\w.-]/g, '_')}.${ext}`
     writeFileSync(`public/${file}`, Buffer.from(await r.arrayBuffer()))
@@ -22,3 +23,5 @@ for (const { id, url } of (await printingImages())) {
 }
 writeFileSync('src/data/mirrored.json', JSON.stringify(map, null, 2) + '\n')
 console.log(Object.keys(map).length, 'images mirrored')
+// Don't wait for connections that are still open.
+process.exit(0)
