@@ -36,7 +36,7 @@ const COLLECTION: Rule[] = [
   { title: 'Top 8 Legend', score: kinds(8, 'Top 8 alt art') },
   { title: 'Manga Collector', score: kinds(8, 'Manga rare') },
   { title: 'Gold Rush Collector', score: kinds(7, 'Gold SP') },
-  { title: 'SP Specialist', score: kinds(6, 'Gold SP', 'Silver SP', 'SSP') },
+  { title: 'SP Specialist', score: kinds(6, 'SP', 'Gold SP', 'Silver SP', 'SSP') },
   { title: 'Uncut Connoisseur', score: kinds(6, 'Uncut sheet') },
   { title: 'Top Cut Veteran', score: c => new Set(c.filter(x => TOP.test(x.variant)).map(x => x.variant)).size >= 2 ? c.filter(x => TOP.test(x.variant)).length * 5 : 0 },
   { title: 'Top 16 Contender', score: kinds(5, 'Top 16 alt art') },
